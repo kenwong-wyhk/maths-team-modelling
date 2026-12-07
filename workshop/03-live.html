@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 3 Live: Graphs and networks</title>
+<link rel="stylesheet" href="../sessions/live/live.css">
+<style>
+/* Styles for this lesson only. Shared styles live in sessions/live/live.css. */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem .6rem; }
+.card { border: 0.07rem solid var(--frame); padding: .2rem .7rem .3rem; font-size: .9rem; line-height: 1.16; display: flex; flex-direction: column; gap: .2rem; }
+.card .n { font-family: var(--font-display); font-size: 1.1rem; color: var(--blue); line-height: 1; }
+.card .tag { align-self: flex-start; font-size: .95rem; font-weight: 400; padding: 0 .6rem; border: 0.07rem solid var(--ink-muted); color: var(--ink-muted); margin-top: auto; }
+.card .tag.yes { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.card.new { border-color: var(--blue); }
+.votes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; font-size: 1.15rem; }
+.votes .btns { gap: .35rem; margin-top: .3rem; flex-wrap: wrap; }
+.votes .btn { padding: .05rem .45rem; font-size: 1rem; }
+.split2 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 2.2rem; align-items: center; min-height: 0; }
+.split2 .stack p { margin: 0; }
+.tasks { margin: 0; padding-left: 1.3em; font-size: 1.25rem; display: flex; flex-direction: column; gap: .4rem; }
+.src { font-size: 1rem; color: var(--ink-muted); margin: .2rem 0 0; }
+.sheet.short { height: 52vh !important; }
+.small-list p { font-size: 1.1rem; margin: 0 0 .35rem; }
+table.read { font-size: 1.2rem; border-collapse: collapse; }
+table.read th { font-size: 1.05rem; }
+table.read th, table.read td { padding: .15rem .8rem; text-align: right; border-bottom: 0.07rem solid var(--frame); }
+table.read th:first-child, table.read td:first-child { text-align: left; }
+table.read td b { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; }
+.btns.small .btn { font-size: 1.2rem; padding: .2rem .8rem; }
+.slider { display: grid; grid-template-columns: auto minmax(0, 1fr) 4.5em; gap: 1rem; align-items: center; font-size: 1.3rem; }
+.slider input { width: 100%; }
+.slider b { font-family: var(--font-display); font-weight: 400; font-size: 2rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* the moving pictures (assets/network-demos.js) */
+.plan svg { max-height: 68vh; }
+.plan.mid svg { max-height: 44vh; }
+.clock { display: flex; align-items: flex-end; gap: 1.2rem; }
+.clock b { font-family: var(--font-display); font-weight: 400; font-size: 4.2rem; color: var(--blue); line-height: 1; font-variant-numeric: tabular-nums; min-width: 2.6em; }
+.clock span { font-size: 1.2rem; line-height: 1.35; font-variant-numeric: tabular-nums; padding-bottom: .3rem; }
+.clock small { display: block; color: var(--ink-muted); font-size: 1.1rem; }
+.say { font-size: 1.25rem; min-height: 3.9em; }
+.say b { color: var(--blue); }
+.btn:disabled { opacity: .35; pointer-events: none; }
+.chart svg { max-height: 30vh; }
+table.read.tight { font-size: 1.1rem; }
+.sweep svg { max-height: 66vh; }
+@media (max-width: 800px) { .cards, .split2, .votes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-reading="03.html">
+
+<!-- 1 Title -->
+<section class="scene blue title">
+  <span class="cross-v"></span><span class="cross-h"></span>
+  <div class="body">
+    <p class="kicker in" style="--i:5">Maths Team · Model Workshop 3 of 6</p>
+    <h1 class="display huge in" style="--i:7">Graphs and networks</h1>
+    <p class="in" style="--i:9">Six hundred people, one building, a fire alarm. Where will it jam?</p>
+    <p class="kicker in" style="--i:14">Scroll down to begin</p>
+  </div>
+  <div class="foot bare"><h2></h2></div>
+</section>
+
+<!-- 2 Which problems need this model? The deck grows by four cards. -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="180"></button></div><p>Sixteen problems, four new. <strong>Which are about places joined by ways?</strong> Which words told you?</p></div>
+    <div class="cards">
+      <div class="card in" style="--i:2"><span class="n">1</span>Which of six districts should get Hong Kong's next public swimming pool?<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:2"><span class="n">2</span>How many people will visit Hong Kong in 2035?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card in" style="--i:2"><span class="n">3</span>Is a family suitable to keep a pet? (IMMC 2024)<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:2"><span class="n">4</span>Best format for a new international sports league? (IMMC 2025)<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:3"><span class="n">5</span>How long does it take to empty the school hall after assembly?<span class="tag yes" data-step="1">network</span></div>
+      <div class="card in" style="--i:3"><span class="n">6</span>How fast would flu spread through a class of 30?<span class="tag" data-step="2">Workshops 4 and 5</span></div>
+      <div class="card in" style="--i:3"><span class="n">7</span>Rank ten Hong Kong beaches for a family day out.<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:3"><span class="n">8</span>What is the cheapest way to hire coaches for Sports Day?<span class="tag" data-step="2">Workshop 6</span></div>
+      <div class="card in" style="--i:4"><span class="n">9</span>When will Hong Kong's population reach 8 million?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card in" style="--i:4"><span class="n">10</span>What will be the highest temperature recorded in Hong Kong in 2036?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card in" style="--i:4"><span class="n">11</span>Which MTR line should get new trains first?<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:4"><span class="n">12</span>How many tickets will the school sell for next year's concert?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card new in" style="--i:5"><span class="n">13</span>What is the quickest way from school to Kai Tak Stadium by public transport?<span class="tag yes" data-step="1">network</span></div>
+      <div class="card new in" style="--i:5"><span class="n">14</span>In what order should a school bus pick up students at nine stops?<span class="tag yes" data-step="1">network</span></div>
+      <div class="card new in" style="--i:5"><span class="n">15</span>How many fans a minute can leave a stadium through its gates and footbridges?<span class="tag yes" data-step="1">network</span></div>
+      <div class="card new in" style="--i:5"><span class="n">16</span>How much will the school's electricity bill be next year?<span class="tag" data-step="2">Workshop 2</span></div>
+    </div>
+    <p class="note" data-step="1">The words: <strong>route, way, order, from … to, through</strong>. Places joined by roads, doors or links.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"><h2>1 | Which model?</h2></div>
+</section>
+
+<!-- 3 The problem, and a gut feeling from each team -->
+<section class="scene" data-enter="alarm">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan mid" style="--i:1"><div id="alarmPlan"></div><p class="src">A made-up building, drawn from above. The numbers in this lesson are made up, but of a realistic size.</p></div>
+      <div class="stack">
+        <p class="in" style="--i:2">A fire drill during a hall event. The alarm rings. <strong>600 students</strong> in the hall on the second floor must all reach the playground.</p>
+        <p class="in" style="--i:3">Your client, the school's safety officer, asks:</p>
+        <p class="display in" style="--i:4;font-size:2.5rem;line-height:1.15">How long until the last student is out? <span class="blue-text">Where will it jam?</span></p>
+      </div>
+    </div>
+    <div class="row" data-step="1"><div><div class="who">Team</div><button class="timer" data-sec="60"></button></div>
+      <div><p><strong>Gut feeling, in minutes?</strong> One minute, no sums. I will keep your answer.</p>
+        <div class="votes" id="votes" style="margin-top:.4rem"></div></div></div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>2 | Fire drill</h2></div>
+</section>
+
+<!-- 4 Dots and lines -->
+<section class="scene" data-enter="graph">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="graphPlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Turn the building into a <strong>graph</strong>: a <strong>dot</strong> for each place, a <strong>line</strong> for each way between two places. Where the lines are on the page does not matter. Only which dots they join.</p>
+        <div class="btns small choice in" style="--i:3"><button class="btn" type="button" data-lab="time">Walking time</button><button class="btn" type="button" data-lab="cap">People per second</button></div>
+        <p data-step="1">Each line carries numbers: the <strong>walking time</strong> in seconds, and how many people a second can get through it, its <strong>capacity</strong>. A wider door or stair has a bigger capacity.</p>
+        <p class="note" data-step="2">Where is the lift? <strong>There is no line for it</strong>: in a fire, nobody uses the lift. What you leave out is part of your model.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>3 | Dots and lines</h2></div>
+</section>
+
+<!-- 5 One person: the quickest route, step by step -->
+<section class="scene" data-enter="path">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="pathPlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">First, <strong>one person</strong>. What is the quickest way out? The rule, one dot at a time:</p>
+        <p class="in" style="--i:2">Of the dots not yet fixed, <strong>fix the one with the smallest time</strong>. From it, add each line's time. Write the new time beside a dot only if it is smaller.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="pathNext">Next step</button><button class="btn" type="button" id="pathAgain">Start again</button></div>
+        <p class="say in" style="--i:3" id="pathSay">H is where we start: 0 seconds.</p>
+        <p class="note" data-step="1">This is <strong>Dijkstra's method</strong>. Map apps use the same idea on millions of dots. With many dots, the AI does it in a blink.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>4 | One person</h2></div>
+</section>
+
+<!-- 6 Everyone takes the quickest route -->
+<section class="scene" data-enter="crowd">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="crowdPlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Now all 600, and <strong>everyone takes the quickest route</strong>: H, E, A, P. Each dot is one student.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="crowdGo">Sound the alarm</button></div>
+        <div class="clock in" style="--i:4"><b id="crowdClock">0:00</b><span><small>since the alarm</small><span id="crowdDone">0 of 600 on the playground</span></span></div>
+        <p data-step="1">One person: 58 seconds. 600 people: <strong>10 minutes 56 seconds</strong>. The jam is at the top of Stair A. It takes 1 person a second, so 600 people need at least 600 seconds.</p>
+        <p class="note" data-step="2">The quickest route for one person is not the best plan for 600.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>5 | Everyone at once</h2></div>
+</section>
+
+<!-- 7 Share the routes -->
+<section class="scene" data-enter="split">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="splitPlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Send some by the <strong>west route</strong>: west door, Stair B, west path. <strong>Move the slider</strong>: the computer runs the drill for each choice.</p>
+        <div class="slider in" style="--i:3"><span>Sent west</span><input type="range" min="0" max="600" step="10" value="0" id="splitSlider"><b id="splitOut">0</b></div>
+        <div class="in chart" style="--i:3" id="splitChart"></div>
+        <div class="btns in" style="--i:4"><button class="btn" type="button" id="splitGo">Run this drill</button><span id="splitClock" style="font-size:1.25rem"></span></div>
+        <p class="note" data-step="1">Best: <strong>290 west, 310 east: 6:06</strong>. Both stairs stay busy, and the two routes finish together.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>6 | Share the routes</h2></div>
+</section>
+
+<!-- 8 Cut the building -->
+<section class="scene" data-enter="cut">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="cutPlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">How fast could <strong>any</strong> plan be? <strong>Click lines to cut them</strong>, until nobody can get from the hall to the playground.</p>
+        <div class="btns small in" style="--i:3"><button class="btn" type="button" data-cut="east doors,west door">Hall doors</button><button class="btn" type="button" data-cut="east path,west path">Paths</button><button class="btn" type="button" data-cut="Stair A,Stair B">Stairs</button><button class="btn" type="button" data-cut="">Clear</button></div>
+        <p class="say in" style="--i:3" id="cutSay">Nothing cut yet.</p>
+        <p data-step="1">Every student must cross a cut line, so no plan beats the smallest cut, <strong>2.5 people a second</strong>. It is the building's speed limit: the <strong>maximum flow</strong>.</p>
+        <p class="note" data-step="2">In a chain, the slowest part decides. In a network, the smallest cut decides.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>7 | Cut the building</h2></div>
+</section>
+
+<!-- 9 The speed limit, and a plan that reaches it -->
+<section class="scene" data-enter="limit">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="limitPlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Estimate: 600 ÷ 2.5 = 240 s, plus about a minute of walking: <strong>about 5 minutes</strong>.</p>
+        <p class="in" style="--i:3">Keep both stairs busy to the end: Stair A takes 240 people, Stair B 360. The west door can pass only 240, so <strong>120 go along the 2/F corridor</strong> to Stair B.</p>
+        <div class="btns in" style="--i:4"><button class="btn" type="button" id="limitGo">Run this plan</button></div>
+        <div class="clock in" style="--i:4"><b id="limitClock">0:00</b><span><small>since the alarm</small><span id="limitDone">0 of 600 on the playground</span></span></div>
+        <p data-step="1" id="gut">Your gut feelings were …</p>
+        <p class="note" data-step="2">Quickest route for each: 10:56. Two routes: 6:06. Three routes, planned with the cut: <strong>5:20</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>8 | The speed limit</h2></div>
+</section>
+
+<!-- 10 Widen one thing -->
+<section class="scene" data-enter="widen">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="widePlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The client can widen <strong>one</strong> door, corridor, stair or path, so that it takes 0.5 more people a second. Each team: which one? Then <strong>click it</strong>.</p>
+        <p class="say in" style="--i:3" id="wideSay">Nothing widened yet. Speed limit: 2.5 people a second.</p>
+        <p class="note" data-step="1">Only a stair helps. Widen anything outside the smallest cut and the speed limit does not move. Widen a stair: 3.0, and the smallest cut moves.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>9 | Widen one thing</h2></div>
+</section>
+
+<!-- 11 Visit every room -->
+<section class="scene" data-enter="sweep">
+  <div class="body">
+    <div class="split2">
+      <div class="in sweep" style="--i:1" id="sweep"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">After the drill, a teacher checks every room: from S, visit rooms 1 to 7 once each, then back to S. <strong>Which order is shortest?</strong></p>
+        <div class="btns small in" style="--i:3"><button class="btn" type="button" id="swNear">Nearest room first</button><button class="btn" type="button" id="swUncross">Uncross</button><button class="btn" type="button" id="swAll">Try every order</button></div>
+        <p class="say in" style="--i:3" id="swSay">Length of the route: 0 m</p>
+        <table class="read tight" data-step="1">
+          <tr><th>Rooms</th><th>Orders</th><th>Try all, at a billion a second</th></tr>
+          <tr><td>7</td><td>2,520</td><td>a blink</td></tr>
+          <tr><td>15</td><td>654 billion</td><td>11 minutes</td></tr>
+          <tr><td>20</td><td>1.2 × 10<sup>18</sup></td><td>38 years</td></tr>
+          <tr><td>25</td><td>7.8 × 10<sup>24</sup></td><td>250 million years</td></tr>
+        </table>
+        <p class="note" data-step="2">The <strong>travelling salesman problem</strong>. With many rooms, use quick rules and say the route is good, not best.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>10 | Visit every room</h2></div>
+</section>
+
+<!-- 12 Team time with an AI agent -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="1200"></button></div>
+      <div><p>Twenty minutes. Open the <a href="03.html#ai">reading version, section 3</a>, and copy the prompts from there. The AI does every sum; your job is to check it.</p>
+      <ol class="tasks" style="margin-top:.7rem">
+        <li><strong>Test 1: the building in words.</strong> The AI turns the description into a list of lines. It must give 8 lines, and no line for the lift.</li>
+        <li><strong>Tests 2 and 3.</strong> Quickest route: H, E, A, P in 58 seconds. Speed limit: 2.5 people a second, cut at the two stairs.</li>
+        <li><strong>The client's questions.</strong> How long to empty the hall? Which one thing should we widen? What if the west door is locked?</li>
+        <li><strong>Your own hall.</strong> Put the numbers from your Hall Problem Team Paper into the same steps. Where is your smallest cut?</li>
+      </ol></div></div>
+    <div class="cycle jobs in" style="--n:4;--i:2">
+      <div class="node"><h3>Data lead</h3><p>Types the prompts, runs the sheet or code.</p></div>
+      <div class="node"><h3>Modeller</h3><p>Checks every answer: add along a route, add across a cut.</p></div>
+      <div class="node"><h3>Team lead</h3><p>Decides what is a dot and what is a line, and why.</p></div>
+      <div class="node"><h3>Writer</h3><p>Keeps the AI Log, and writes the answer for the client.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>11 | Team time with an AI</h2></div>
+</section>
+
+<!-- 13 Break it -->
+<section class="scene" data-enter="break">
+  <div class="body">
+    <div class="split2">
+      <div class="in plan" style="--i:1" id="breakPlan"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">A plan that works only when everything goes right is not ready. <strong>Break it.</strong></p>
+        <div class="btns small choice in" style="--i:3"><button class="btn" type="button" data-break="door">West door locked</button><button class="btn" type="button" data-break="smoke">Smoke in the 2/F corridor</button><button class="btn" type="button" data-break="nobody">Nobody follows the plan</button></div>
+        <p class="say in" style="--i:3" id="breakSay">Choose what goes wrong.</p>
+        <div class="clock in" style="--i:4"><b id="breakClock">0:00</b><span><small>since the alarm</small><span id="breakDone">0 of 600 on the playground</span></span></div>
+        <p class="note" data-step="1">Find the new smallest cut, then plan again. And people must know the plan: signs, practice, a teacher at each door.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>12 | Break it</h2></div>
+</section>
+
+<!-- 14 Winning papers -->
+<section class="scene">
+  <div class="body">
+    <div class="two">
+      <div class="in" style="--i:1">
+        <div class="sheet short"><div class="page">
+          <img src="../assets/papers/immc2026-team2026025-road-graph.png" alt="Part of a paper on protecting a national park: camps, gates and road junctions form the dots of a road graph, and each line is weighted by travel time rather than length. Figure 1 shows the park as a grid of squares and as a road graph.">
+        </div></div>
+        <p class="cap">Team 2026025, International Mathematical Modeling Challenge 2026, page 7: the park's roads as a graph. Shown for study in class.</p>
+      </div>
+      <div class="stack">
+        <div class="row in" style="--i:2"><div><div class="who">Team</div><button class="timer" data-sec="360"></button></div><p><strong>Dots? Lines? The number on each line, and where it comes from?</strong></p></div>
+        <div class="small-list in" style="--i:2"><p>Junior A: HiMCM sweep paper, PDF pp. 104–106. Junior B: volleyball paper, p. 17. Seniors: park paper, pp. 7, 9–11.</p></div>
+        <div class="small-list" data-step="1">
+          <p><strong>Sweep, HiMCM 2025:</strong> rooms and corridor corners are dots. Nearest room first; round a blocked corridor with A*, a quicker Dijkstra.</p>
+          <p><strong>Volleyball, 2025017:</strong> 20 capitals, 190 pairs. On each line: flight time from the distance and a Boeing 737's speed, plus rest days.</p>
+          <p><strong>Park, 2026025:</strong> camps, gates and junctions are dots; each line is a travel time, not a length. 89.6% of the park within 4 hours.</p>
+        </div>
+        <p class="note" data-step="2">All three won. A judge would still ask: where does each line's number come from?</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>13 | In winning papers</h2></div>
+</section>
+
+<!-- 15 Model Card and exit slip -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Alone</div><button class="timer" data-sec="240"></button></div><p><strong>Model Card 3: Graphs and networks.</strong> Use the template on the <a href="models.html">Model Cards page</a>. Your own words: when to use it, how it works, the AI test, two strengths, two weak points, one winning paper.</p></div>
+    <div class="row" data-step="1"><div><div class="who">Exit slip</div><button class="timer" data-sec="60"></button></div><p>(1) One sign in a problem that tells you to draw a graph. (2) Why is the quickest route for one person not the best plan for 600?</p></div>
+    <p class="display big blue-text" data-step="2" style="font-size:2.6rem">Next: Workshop 4, Change over time.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>14 | Model Card</h2></div>
+</section>
+
+<script src="../sessions/live/live.js"></script>
+<script src="../assets/network-demos.js"></script>
+<script>
+(function () {
+  /* EDIT: the three team names. Names typed on a board in a Phase One session are remembered on this computer. */
+  var TEAMS = ["Junior Team A", "Junior Team B", "Senior Team"];
+  try {
+    var kept = JSON.parse(localStorage.getItem("wyhk-maths-team-names"));
+    if (Array.isArray(kept) && kept.length === TEAMS.length) TEAMS = kept.map(function (n, i) { return n || TEAMS[i]; });
+  } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var N = NetworkDemos, R = N.ROUTES, mmss = N.mmss, fmt1 = N.fmt1;
+  var SPEED = 18; /* milliseconds of screen time for each second of the drill */
+
+  /* Clock beside a drill: time, and how many are out. */
+  function ticker(clock, done) {
+    return function (t, out) {
+      if (clock) $(clock).textContent = mmss(t);
+      if (done) $(done).textContent = out + " of " + N.PEOPLE + " on the playground";
+    };
+  }
+
+  /* Scene 3: the building, and each team's gut feeling. */
+  var RANGES = ["under 2", "2–4", "4–6", "6–10", "over 10"];
+  var votes = TEAMS.map(function () { return null; });
+  TEAMS.forEach(function (team, i) {
+    var cell = document.createElement("div"), name = document.createElement("span"); name.textContent = team;
+    var g = document.createElement("div"); g.className = "btns";
+    RANGES.forEach(function (t) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t;
+      b.addEventListener("click", function () {
+        votes[i] = votes[i] === t ? null : t;
+        each(g.children, function (o) { o.classList.toggle("on", o.textContent === votes[i]); });
+      });
+      g.appendChild(b);
+    });
+    cell.appendChild(name); cell.appendChild(g); $("votes").appendChild(cell);
+  });
+  N.building($("alarmPlan"), { graph: 0 });
+
+  /* Scene 4: the plan turns into a graph. */
+  var g4 = N.building($("graphPlan"), { graph: 0 });
+  function lab4(mode) {
+    g4.labels(mode);
+    each(document.querySelectorAll("[data-lab]"), function (b) { b.classList.toggle("on", b.dataset.lab === mode); });
+  }
+  each(document.querySelectorAll("[data-lab]"), function (b) { b.addEventListener("click", function () { lab4(b.dataset.lab); }); });
+  Live.onEnter("graph", function (alive) {
+    g4.plan(1); g4.graph(0, 0); lab4("none");
+    setTimeout(function () {
+      if (!alive()) return;
+      g4.graph(1, 2400, alive, .3).then(function () { if (alive()) lab4("time"); });
+    }, 700);
+  });
+
+  /* Scene 5: Dijkstra's method, one press at a time. */
+  var g5 = N.building($("pathPlan"), { plan: .3, labels: "time" });
+  var dj = N.dijkstra(N.EDGES), djAt = 0, tree = [];
+  function edgeName(u, v) { var e = N.EDGES.filter(function (e) { return (e[1] === u && e[2] === v) || (e[1] === v && e[2] === u); })[0]; return e ? e[0] : null; }
+  function pathReset() {
+    djAt = 0; tree = [];
+    g5.resetMarks();
+    g5.nodeTime("H", "0 s", "normal"); g5.nodeState("H", "next");
+    $("pathSay").innerHTML = "H is where we start: 0 seconds. Every other dot: no time yet.";
+    $("pathNext").disabled = false;
+  }
+  function pathStep() {
+    if (djAt >= dj.steps.length) return;
+    var s = dj.steps[djAt++], u = s.fix;
+    N.EDGES.forEach(function (e) { if (tree.indexOf(e[0]) < 0) g5.markEdge(e[0], "off"); });
+    if (s.via) { tree.push(edgeName(s.via, u)); g5.markEdge(edgeName(s.via, u), "path"); }
+    g5.nodeState(u, "fixed"); g5.nodeTime(u, s.time + " s", "fixed");
+    var said = ["<b>Fix " + u + " at " + s.time + " s.</b>"], parts = [];
+    s.checks.forEach(function (c) {
+      g5.markEdge(c.edge, "check");
+      if (c.better) { g5.nodeTime(c.node, c.time + " s", "normal"); g5.nodeState(c.node, "next"); }
+      parts.push(c.node + ": " + s.time + " + " + (c.time - s.time) + " = " + c.time + (c.better ? (c.old === null ? ", write it" : ", smaller than " + c.old + ", write it") : ", not smaller than " + c.old + ", keep " + c.old));
+    });
+    if (parts.length) said.push("From " + u + ", " + parts.join("; ") + ".");
+    if (u === "P") {
+      N.EDGES.forEach(function (e) { g5.markEdge(e[0], "off"); });
+      g5.markPath(dj.path);
+      said = ["<b>Fix P at " + s.time + " s.</b> Follow the lines back: <b>H → E → A → P, " + s.time + " seconds.</b> The west route takes 76."];
+      $("pathNext").disabled = true;
+    }
+    $("pathSay").innerHTML = said.join(" ");
+  }
+  $("pathNext").addEventListener("click", pathStep);
+  $("pathAgain").addEventListener("click", pathReset);
+  Live.onEnter("path", pathReset);
+
+  /* Scene 6: everyone by the quickest route. */
+  var g6 = N.building($("crowdPlan"), { plan: .3, labels: "cap" });
+  var simEast = N.simulate(N.EDGES, [R.east], [N.PEOPLE]);
+  Live.onEnter("crowd", function () { g6.showStart(simEast); ticker("crowdClock", "crowdDone")(0, 0); });
+  $("crowdGo").addEventListener("click", function () { g6.play(simEast, null, ticker("crowdClock", "crowdDone"), SPEED); });
+
+  /* Scene 7: share the crowd between the east and west routes. */
+  var g7 = N.building($("splitPlan"), { plan: .3, labels: "cap" });
+  var chart = N.splitChart($("splitChart"));
+  function splitSim(w) { return N.simulate(N.EDGES, [R.east, R.west], [N.PEOPLE - w, w]); }
+  function showSplit(w) {
+    $("splitOut").textContent = w;
+    var end = chart.at(w);
+    g7.showStart(splitSim(w));
+    $("splitClock").textContent = "Last one out: " + mmss(end);
+  }
+  $("splitSlider").addEventListener("input", function () { showSplit(+this.value); });
+  $("splitGo").addEventListener("click", function () {
+    var w = +$("splitSlider").value;
+    g7.play(splitSim(w), null, function (t) { $("splitClock").textContent = "Time since the alarm: " + mmss(t); }, SPEED);
+  });
+  Live.onEnter("split", function () { $("splitSlider").value = 0; showSplit(0); });
+
+  /* Scene 8: cut lines until nobody can get out. */
+  var g8 = N.building($("cutPlan"), { plan: .3, labels: "cap" });
+  var cutNow = [];
+  function upper(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function showCuts(list) {
+    cutNow = list.slice();
+    g8.cut(cutNow);
+    var total = 0;
+    N.EDGES.forEach(function (e) { if (cutNow.indexOf(e[0]) >= 0) total += e[4]; });
+    if (!cutNow.length) $("cutSay").textContent = "Nothing cut yet.";
+    else if (N.separates(N.EDGES, cutNow)) $("cutSay").innerHTML = "<b>Blocked.</b> " + upper(cutNow.join(" + ")) + ": at most <b>" + fmt1(total) + " people a second</b> can get out.";
+    else $("cutSay").innerHTML = upper(cutNow.join(" + ")) + ". There is still a way out: keep cutting.";
+  }
+  g8.onEdgeClick(function (name) {
+    var i = cutNow.indexOf(name), list = cutNow.slice();
+    if (i >= 0) list.splice(i, 1); else list.push(name);
+    showCuts(list);
+  });
+  each(document.querySelectorAll("[data-cut]"), function (b) {
+    b.addEventListener("click", function () { showCuts(b.dataset.cut ? b.dataset.cut.split(",") : []); });
+  });
+  Live.onEnter("cut", function () { showCuts([]); });
+
+  /* Scene 9: three routes, planned with the smallest cut, and the gut feelings. */
+  var g9 = N.building($("limitPlan"), { plan: .3, labels: "cap" });
+  var simThree = N.simulate(N.EDGES, [R.east, R.west, R.corridor], [240, 240, 120]);
+  Live.onEnter("limit", function () {
+    g9.cut(["Stair A", "Stair B"]); g9.showStart(simThree); ticker("limitClock", "limitDone")(0, 0);
+    var said = TEAMS.map(function (t, i) { return votes[i] ? t + ": " + votes[i] : null; }).filter(Boolean);
+    $("gut").textContent = said.length ? "Your gut feelings, in minutes: " + said.join(" · ") + "." : "Was your gut feeling close?";
+  });
+  $("limitGo").addEventListener("click", function () { g9.play(simThree, null, ticker("limitClock", "limitDone"), SPEED); });
+
+  /* Scene 10: widen one line by 0.5 people a second. */
+  var g10 = N.building($("widePlan"), { plan: .3, labels: "cap" });
+  function smallest(edges) {
+    var all = N.cuts(edges), low = all[0].total;
+    return all.filter(function (c) { return c.total === low; });
+  }
+  function showWide(name) {
+    var edges = N.copyEdges();
+    edges.forEach(function (e) { if (e[0] === name) e[4] += .5; });
+    g10.edges(edges); g10.labels("cap");
+    if (name) g10.markEdge(name, "check");
+    var low = smallest(edges), flow = N.maxFlow(edges).total;
+    g10.cut(low[0].cut);
+    if (!name) { $("wideSay").innerHTML = "Nothing widened yet. Speed limit: <b>2.5 people a second</b>."; return; }
+    var old = N.EDGES.filter(function (e) { return e[0] === name; })[0][4];
+    $("wideSay").innerHTML = "Widen " + (/^Stair/.test(name) ? "" : "the ") + name + ": " + fmt1(old) + " → " + fmt1(old + .5) + ". Speed limit: <b>" + fmt1(flow) + " people a second</b>" +
+      (flow > 2.5 ? ". Smallest cut now: " + low.map(function (c) { return c.cut.join(" + "); }).join(", or ") + "." : ", no change. The jam is not here.");
+  }
+  g10.onEdgeClick(showWide);
+  Live.onEnter("widen", function () { showWide(null); });
+
+  /* Scene 11: the sweep. */
+  var sw = N.sweep($("sweep"));
+  var swBusy = false;
+  function swLen(m) { $("swSay").textContent = "Length of the route: " + fmt1(m) + " m"; }
+  function swRun(fn) { if (swBusy) return; swBusy = true; fn().then(function () { swBusy = false; }, function () { swBusy = false; }); }
+  $("swNear").addEventListener("click", function () {
+    swRun(function () { return sw.nearest(null, function (len, last) { swLen(len); if (last) $("swSay").textContent += ". Look: the route crosses itself."; }); });
+  });
+  $("swUncross").addEventListener("click", function () {
+    swRun(function () {
+      return sw.uncross().then(function (r) {
+        if (!r) { $("swSay").textContent = "Length of the route: " + fmt1(sw.length()) + " m. No crossings left."; return; }
+        swLen(r.len);
+        $("swSay").textContent += r.left ? ". Still " + r.left + " crossing" + (r.left > 1 ? "s" : "") + "." : ". No crossings left.";
+      });
+    });
+  });
+  $("swAll").addEventListener("click", function () {
+    swRun(function () {
+      return sw.all(null, function (n) { $("swSay").textContent = "Trying order " + n.toLocaleString("en-GB") + " of 2,520 …"; }).then(function (r) {
+        $("swSay").textContent = "Best of all 2,520 orders: " + fmt1(r.best.len) + " m. The same as nearest first, then uncross.";
+      });
+    });
+  });
+  Live.onEnter("sweep", function () { sw.reset(); swLen(0); });
+
+  /* Scene 13: break it. */
+  var g13 = N.building($("breakPlan"), { plan: .3, labels: "cap" });
+  var BREAK = {
+    door: { off: "west door", routes: [R.east, R.corridor], counts: [330, 270],
+      say: "Speed limit <b>2.0 a second</b>: the east doors alone. New plan: 330 by Stair A, 270 along the corridor to Stair B." },
+    smoke: { off: "2/F corridor", routes: [R.east, R.west], counts: [310, 290],
+      say: "Speed limit <b>2.0 a second</b>: the west door and Stair A. The three-route plan needs the corridor: back to two routes, 310 east, 290 west." },
+    nobody: { off: null, routes: [R.east], counts: [N.PEOPLE],
+      say: "Everyone runs the way they know, the quickest route. Same building, no plan." }
+  };
+  function showBreak(key) {
+    var b = BREAK[key], shown = N.copyEdges(), used = N.EDGES.filter(function (e) { return e[0] !== b.off; });
+    shown.forEach(function (e) { if (e[0] === b.off) e.locked = true; });
+    g13.edges(shown); g13.labels("cap");
+    g13.cut(b.off ? N.cuts(used)[0].cut : []);
+    each(document.querySelectorAll("[data-break]"), function (x) { x.classList.toggle("on", x.dataset.break === key); });
+    $("breakSay").innerHTML = b.say;
+    var sim = N.simulate(used, b.routes, b.counts);
+    return g13.play(sim, null, ticker("breakClock", "breakDone"), SPEED).then(function (full) {
+      if (full) $("breakSay").innerHTML = b.say + " Last one out: <b>" + mmss(sim.end) + "</b>.";
+    });
+  }
+  each(document.querySelectorAll("[data-break]"), function (x) { x.addEventListener("click", function () { showBreak(x.dataset.break); }); });
+  Live.onEnter("break", function () {
+    g13.edges(N.EDGES); g13.labels("cap"); g13.cut([]); g13.hidePeople();
+    each(document.querySelectorAll("[data-break]"), function (x) { x.classList.remove("on"); });
+    $("breakSay").textContent = "Choose what goes wrong."; ticker("breakClock", "breakDone")(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
