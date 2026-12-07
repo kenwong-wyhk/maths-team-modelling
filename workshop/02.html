@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 2: Fitting and forecasting</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../index.html"><img class="wy-signature" src="../assets/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"></a>
+  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 2 of 6 · <a href="02-live.html">Presentation version</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="kicker">Model Workshop 2 of 6 · Fitting and forecasting</p>
+  <h1>Fitting and forecasting: a number for a year that has not happened yet</h1>
+  <p class="lede">Many competition problems ask how many, or when: how many pets in 15 years, how many visitors in 2035, when the population will reach 8 million. Today you learn the model behind all of them: fit a curve to the past, then use it to look ahead. You will see how it works with moving pictures, use it with an AI agent, try to break it, then find it in winning papers. 75 minutes, in your team. This is the reading version: the workshop itself runs from the <a href="02-live.html">presentation version</a>.</p>
+
+  <div class="rule">
+    <p><strong>Today's rule: test the AI first.</strong> The AI does the fitting, but only after it gets the same answers as small examples you understand: the five points and the two test curves below. If it does not, you find out why before you use it. The AI never chooses the shape of your curve: your team does, from a story about how the number grows. Every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Words you will meet</span>
+    <div class="table-wrap">
+    <table class="left">
+      <tr><th>English</th><th>中文</th><th>What it means here</th></tr>
+      <tr><td>fit a curve</td><td>擬合</td><td>find the line or curve that passes as close as possible to the data points</td></tr>
+      <tr><td>gap</td><td>殘差</td><td>for one year: the real value minus the curve's value. The AI may call it the residual</td></tr>
+      <tr><td>least squares</td><td>最小二乘法</td><td>square every gap and add: the best curve makes this total as small as possible</td></tr>
+      <tr><td>regression</td><td>回歸</td><td>another name for fitting by least squares</td></tr>
+      <tr><td>typical gap</td><td>均方根誤差</td><td>about how far the curve usually is from the points: square each gap, find the mean, then take the square root. The AI calls it the RMSE</td></tr>
+      <tr><td>growth factor</td><td>增長因子</td><td>the number you multiply by each year: 1.013 means 1.3% more each year</td></tr>
+      <tr><td>exponential</td><td>指數</td><td>a curve that grows by the same percentage each year</td></tr>
+      <tr><td>logistic</td><td>邏輯斯諦</td><td>a curve that grows fast at first, then more and more slowly, towards a ceiling</td></tr>
+      <tr><td>ceiling (K)</td><td>上限</td><td>the value a logistic curve gets closer and closer to, but never passes</td></tr>
+      <tr><td>polynomial</td><td>多項式</td><td>a curve such as y = a + bx + cx² + dx³. Its degree is the highest power</td></tr>
+      <tr><td>R²</td><td>決定係數</td><td>one number from 0 to 1 for how close a curve is to the points it was fitted to</td></tr>
+      <tr><td>hidden years</td><td>留作測試的年份</td><td>the last few years of data, kept back while you fit, then used to test the forecast</td></tr>
+      <tr><td>extrapolate</td><td>外推</td><td>use a curve for years outside your data</td></tr>
+      <tr><td>forecast range</td><td>預測範圍</td><td>a low and a high value instead of one number, with a reason for each</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <h2 class="wy-section-title"><span class="num">1</span>Which problems need this model?</h2>
+  <p>Last week's eight problems, and four new ones.</p>
+  <div class="table-wrap">
+  <table class="left">
+    <tr><th>Card</th><th>Problem</th></tr>
+    <tr><td>1</td><td>Which of six districts should get Hong Kong's next public swimming pool?</td></tr>
+    <tr><td>2</td><td>How many people will visit Hong Kong in 2035?</td></tr>
+    <tr><td>3</td><td>Is a family suitable to keep a pet? (IMMC 2024)</td></tr>
+    <tr><td>4</td><td>Which format is best for a new international sports league? (IMMC 2025)</td></tr>
+    <tr><td>5</td><td>How long does it take to empty the school hall after assembly?</td></tr>
+    <tr><td>6</td><td>How fast would flu spread through a class of 30?</td></tr>
+    <tr><td>7</td><td>Rank ten Hong Kong beaches for a family day out.</td></tr>
+    <tr><td>8</td><td>What is the cheapest way to hire coaches for Sports Day?</td></tr>
+    <tr><td>9</td><td>When will Hong Kong's population reach 8 million?</td></tr>
+    <tr><td>10</td><td>What will be the highest temperature recorded in Hong Kong in 2036?</td></tr>
+    <tr><td>11</td><td>Which MTR line should get new trains first?</td></tr>
+    <tr><td>12</td><td>How many tickets will the school sell for next year's concert?</td></tr>
+  </table>
+  </div>
+  <ol class="tasks">
+    <li><span class="tag">Team · 3 min</span> Which cards ask you to <strong>predict a number from data</strong>? Write their numbers, and underline the words that told you.</li>
+  </ol>
+  <details>
+    <summary>My answers: open when your team agrees</summary>
+    <p>Cards 2, 9, 10 and 12. The words that tell you: <strong>how many … will</strong>, <strong>when will</strong>, <strong>in 2035</strong>, <strong>next year</strong>. Each asks for a number at a time still to come, and you have data from the past.</p>
+    <p>Card 9 asks "when", not "how many", but it is the same model: fit a curve, then see in which year it reaches 8 million. Card 10 is a prediction too, but the highest temperature jumps up and down from year to year, so a curve gives only the trend, and the answer must be a range. Card 12 has only a few years of data, so keep the shape simple.</p>
+    <p>Card 11 asks you to choose: that is Workshop 1. The other cards are as last week: 1, 3, 4 and 7 are Workshop 1; 5 is Workshop 3; 6 is Workshops 4 and 5; 8 is Workshop 6.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">2</span>How it works</h2>
+  <p>Every fitting and forecasting model has the same six steps.</p>
+  <ol>
+    <li><strong>Plot the data and look at it.</strong> Is there a jump? Find its reason before you fit anything.</li>
+    <li><strong>Choose the shape from a story</strong> about how the number grows. Three stories cover most problems (see the table below). Write t for the number of years after the first year.</li>
+    <li><strong>Fit each shape by least squares.</strong> The computer finds the numbers in the formula that make the total of the squared gaps as small as possible.</li>
+    <li><strong>Look at the gaps.</strong> Gaps that go up and down at random are fine. Long runs of gaps on the same side, too high for many years and then too low for many years, mean the shape is wrong.</li>
+    <li><strong>Test on hidden years.</strong> Fit the curve without the last 10 to 15 years. Use it to forecast those years, then compare with what really happened. A curve that cannot forecast years you already know cannot be trusted with years you do not.</li>
+    <li><strong>Forecast as a range,</strong> with a reason for the low end and the high end, and say how far ahead your forecast can be trusted.</li>
+  </ol>
+  <figure class="tile">
+    <svg viewBox="0 0 690 200" role="img" aria-label="Three small graphs side by side. A straight line rising steadily. An exponential curve that starts flat and rises faster and faster. A logistic curve that rises fast in the middle, then flattens out under a dashed line labelled ceiling K." style="width:100%;height:auto;display:block">
+      <g fill="none" stroke="#231f20" stroke-width="1.2">
+        <path d="M30 20 V150 H210"/><path d="M260 20 V150 H440"/><path d="M490 20 V150 H670"/>
+      </g>
+      <line x1="490" y1="32.4" x2="670" y2="32.4" stroke="#a7a9ac" stroke-width="1" stroke-dasharray="5 4"/>
+      <text x="668" y="26" font-size="12" text-anchor="end" fill="#6d6e71">ceiling K</text>
+      <path d="M30.0,135.3 L31.7,134.6 L33.4,133.8 L35.1,133.1 L36.8,132.4 L38.5,131.6 L40.2,130.9 L41.9,130.1 L43.6,129.4 L45.3,128.7 L47.0,127.9 L48.7,127.2 L50.4,126.5 L52.1,125.7 L53.8,125.0 L55.5,124.3 L57.2,123.5 L58.9,122.8 L60.6,122.1 L62.3,121.3 L64.0,120.6 L65.7,119.9 L67.4,119.1 L69.1,118.4 L70.8,117.6 L72.5,116.9 L74.2,116.2 L75.9,115.4 L77.6,114.7 L79.3,114.0 L81.0,113.2 L82.7,112.5 L84.4,111.8 L86.1,111.0 L87.8,110.3 L89.5,109.6 L91.2,108.8 L92.9,108.1 L94.6,107.4 L96.3,106.6 L98.0,105.9 L99.7,105.1 L101.4,104.4 L103.1,103.7 L104.8,102.9 L106.5,102.2 L108.2,101.5 L109.9,100.7 L111.6,100.0 L113.3,99.3 L115.0,98.5 L116.7,97.8 L118.4,97.1 L120.1,96.3 L121.8,95.6 L123.5,94.9 L125.2,94.1 L126.9,93.4 L128.6,92.6 L130.3,91.9 L132.0,91.2 L133.7,90.4 L135.4,89.7 L137.1,89.0 L138.8,88.2 L140.5,87.5 L142.2,86.8 L143.9,86.0 L145.6,85.3 L147.3,84.6 L149.0,83.8 L150.7,83.1 L152.4,82.4 L154.1,81.6 L155.8,80.9 L157.5,80.1 L159.2,79.4 L160.9,78.7 L162.6,77.9 L164.3,77.2 L166.0,76.5 L167.7,75.7 L169.4,75.0 L171.1,74.3 L172.8,73.5 L174.5,72.8 L176.2,72.1 L177.9,71.3 L179.6,70.6 L181.3,69.9 L183.0,69.1 L184.7,68.4 L186.4,67.6 L188.1,66.9 L189.8,66.2 L191.5,65.4 L193.2,64.7 L194.9,64.0 L196.6,63.2 L198.3,62.5 L200.0,61.8" fill="none" stroke="#004898" stroke-width="2.5" stroke-dasharray="12 7"/>
+      <path d="M260.0,132.4 L261.7,132.0 L263.4,131.7 L265.1,131.3 L266.8,131.0 L268.5,130.6 L270.2,130.2 L271.9,129.8 L273.6,129.4 L275.3,129.1 L277.0,128.6 L278.7,128.2 L280.4,127.8 L282.1,127.4 L283.8,127.0 L285.5,126.5 L287.2,126.1 L288.9,125.6 L290.6,125.1 L292.3,124.7 L294.0,124.2 L295.7,123.7 L297.4,123.2 L299.1,122.6 L300.8,122.1 L302.5,121.6 L304.2,121.0 L305.9,120.5 L307.6,119.9 L309.3,119.3 L311.0,118.7 L312.7,118.1 L314.4,117.5 L316.1,116.9 L317.8,116.3 L319.5,115.6 L321.2,114.9 L322.9,114.3 L324.6,113.6 L326.3,112.9 L328.0,112.2 L329.7,111.4 L331.4,110.7 L333.1,109.9 L334.8,109.2 L336.5,108.4 L338.2,107.6 L339.9,106.8 L341.6,105.9 L343.3,105.1 L345.0,104.2 L346.7,103.3 L348.4,102.4 L350.1,101.5 L351.8,100.6 L353.5,99.7 L355.2,98.7 L356.9,97.7 L358.6,96.7 L360.3,95.7 L362.0,94.6 L363.7,93.6 L365.4,92.5 L367.1,91.4 L368.8,90.2 L370.5,89.1 L372.2,87.9 L373.9,86.7 L375.6,85.5 L377.3,84.3 L379.0,83.0 L380.7,81.7 L382.4,80.4 L384.1,79.0 L385.8,77.7 L387.5,76.3 L389.2,74.9 L390.9,73.4 L392.6,71.9 L394.3,70.4 L396.0,68.9 L397.7,67.4 L399.4,65.8 L401.1,64.1 L402.8,62.5 L404.5,60.8 L406.2,59.1 L407.9,57.3 L409.6,55.6 L411.3,53.7 L413.0,51.9 L414.7,50.0 L416.4,48.1 L418.1,46.1 L419.8,44.1 L421.5,42.1 L423.2,40.0 L424.9,37.9 L426.6,35.7 L428.3,33.5 L430.0,31.3" fill="none" stroke="#d7000f" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"/>
+      <path d="M490.0,135.3 L491.7,134.4 L493.4,133.6 L495.1,132.6 L496.8,131.7 L498.5,130.6 L500.2,129.6 L501.9,128.5 L503.6,127.3 L505.3,126.1 L507.0,124.9 L508.7,123.6 L510.4,122.3 L512.1,120.9 L513.8,119.4 L515.5,118.0 L517.2,116.5 L518.9,114.9 L520.6,113.3 L522.3,111.6 L524.0,110.0 L525.7,108.3 L527.4,106.5 L529.1,104.7 L530.8,102.9 L532.5,101.1 L534.2,99.3 L535.9,97.4 L537.6,95.5 L539.3,93.7 L541.0,91.8 L542.7,89.9 L544.4,88.0 L546.1,86.1 L547.8,84.3 L549.5,82.4 L551.2,80.6 L552.9,78.8 L554.6,77.0 L556.3,75.2 L558.0,73.5 L559.7,71.8 L561.4,70.1 L563.1,68.5 L564.8,66.9 L566.5,65.3 L568.2,63.8 L569.9,62.4 L571.6,61.0 L573.3,59.6 L575.0,58.3 L576.7,57.0 L578.4,55.8 L580.1,54.6 L581.8,53.5 L583.5,52.4 L585.2,51.3 L586.9,50.3 L588.6,49.4 L590.3,48.5 L592.0,47.6 L593.7,46.8 L595.4,46.0 L597.1,45.2 L598.8,44.5 L600.5,43.8 L602.2,43.2 L603.9,42.6 L605.6,42.0 L607.3,41.4 L609.0,40.9 L610.7,40.4 L612.4,39.9 L614.1,39.5 L615.8,39.1 L617.5,38.7 L619.2,38.3 L620.9,38.0 L622.6,37.6 L624.3,37.3 L626.0,37.0 L627.7,36.7 L629.4,36.5 L631.1,36.2 L632.8,36.0 L634.5,35.8 L636.2,35.6 L637.9,35.4 L639.6,35.2 L641.3,35.0 L643.0,34.9 L644.7,34.7 L646.4,34.6 L648.1,34.4 L649.8,34.3 L651.5,34.2 L653.2,34.1 L654.9,34.0 L656.6,33.9 L658.3,33.8 L660.0,33.7" fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+      <g font-size="13" fill="#231f20" text-anchor="middle">
+        <text x="120" y="172">Line</text><text x="350" y="172">Exponential</text><text x="580" y="172">Logistic</text>
+      </g>
+      <g font-size="11" fill="#6d6e71" text-anchor="middle">
+        <text x="120" y="190">the same amount more each year</text>
+        <text x="350" y="190">the same percentage more each year</text>
+        <text x="580" y="190">fast, then slower, towards a ceiling</text>
+      </g>
+    </svg>
+    <figcaption>Three stories, three shapes. Choose from the story first, then let the data test it.</figcaption>
+  </figure>
+  <div class="table-wrap">
+  <table class="left">
+    <tr><th>Shape</th><th>Story</th><th>Formula</th><th>What the numbers mean</th></tr>
+    <tr><td>Line</td><td>the same amount more each year</td><td>P = a + b × t</td><td>a is the value at the start; b is the amount added each year</td></tr>
+    <tr><td>Exponential</td><td>the same percentage more each year: more people bring more growth</td><td>P = A × g<sup>t</sup></td><td>A is the value at the start; g is the growth factor</td></tr>
+    <tr><td>Logistic</td><td>fast at first, then slower, because something runs out: space, money, people still to join</td><td>P = K ÷ (1 + c × g<sup>−t</sup>)</td><td>K is the ceiling; near the start the curve grows by about the factor g each year; c sets where it starts</td></tr>
+  </table>
+  </div>
+  <p>To choose between two curves, compare their <strong>typical gaps</strong>, and look at the pattern of the gaps. Do not choose by R² alone: you will see why in the workshop.</p>
+
+  <div class="tile">
+    <span class="label">Small example: five points</span>
+    <p>The points (0, 1), (1, 3), (2, 2), (3, 5) and (4, 4). Which straight line fits them best?</p>
+  </div>
+  <p><strong>Optional practice.</strong> In the workshop the presentation works all of this out with moving pictures, so you do not need to. If you want to see why the numbers come out as they do, try these tasks on graph paper with a calculator.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone</span> Plot the five points. Draw the flat line y = 3. Work out each gap (point minus line), square it, and add the squares.</li>
+    <li><span class="tag">Alone</span> Now the line through the first and last points, y = 1 + 0.75x. Find its total of squared gaps. Is it better than the flat line?</li>
+    <li><span class="tag">Team</span> The least-squares line is y = 0.8x + 1.4. Find its total of squared gaps. Then check that it passes through the point (mean of the x values, mean of the y values). Every least-squares line does.</li>
+    <li><span class="tag">Team</span> Exponential: 100, 150, 225, 337.5 at x = 0, 1, 2, 3. What is the growth factor? What does the curve give at x = 6?</li>
+    <li><span class="tag">Team</span> Logistic: y = 10 ÷ (1 + 9 × 2<sup>−x</sup>). Work out y at x = 0, 1, 2 and 10. What happens to y when x is very large? Why does y almost double each step at the start?</li>
+  </ol>
+  <details>
+    <summary>My figures: the answers to the practice tasks</summary>
+    <p><strong>Flat line y = 3.</strong> Gaps −2, 0, −1, 2, 1. Squares 4, 0, 1, 4, 1. Total 10.</p>
+    <p><strong>First and last points.</strong> The line gives 1, 1.75, 2.5, 3.25, 4. Gaps 0, 1.25, −0.5, 1.75, 0. Total of squares 4.875. Better than the flat line.</p>
+    <p><strong>Least squares.</strong> The line gives 1.4, 2.2, 3, 3.8, 4.6. Gaps −0.4, 0.8, −1, 1.2, −0.6. Total of squares 3.6: no straight line has a smaller total. The mean of the x values is 2 and the mean of the y values is 3, and 0.8 × 2 + 1.4 = 3. The typical gap is √(3.6 ÷ 5) ≈ 0.85.</p>
+    <p><strong>Exponential.</strong> Each value is 1.5 times the one before, so g = 1.5 and A = 100: y = 100 × 1.5<sup>x</sup>. At x = 6: 100 × 1.5<sup>6</sup> ≈ 1139.06.</p>
+    <p><strong>Logistic.</strong> x = 0: 10 ÷ 10 = 1. x = 1: 10 ÷ 5.5 ≈ 1.82. x = 2: 10 ÷ 3.25 ≈ 3.08. x = 10: 10 ÷ 1.0088 ≈ 9.91. When x is very large, 2<sup>−x</sup> is almost 0, so y gets closer and closer to 10, the ceiling. At the start, 9 × 2<sup>−x</sup> is much bigger than 1, so y is about 10 ÷ (9 × 2<sup>−x</sup>) = (10 ÷ 9) × 2<sup>x</sup>: almost doubling, like an exponential with growth factor 2.</p>
+  </details>
+
+  <h2 class="wy-section-title" id="ai"><span class="num">3</span>With an AI agent</h2>
+  <div class="tile">
+    <span class="label">Problem</span>
+    <p>Your client plans homes, hospital beds and school places for the next twenty years, and needs one number: how many people will live in Hong Kong in 2046?</p>
+  </div>
+  <p>The data: Hong Kong's population in the middle of each year, in thousands, from the Census and Statistics Department (Table 110-01001). Two things to know. From 1996 the department counts the population in a different way, which is part of the jump from 1995 to 1996. The figure for 2026 is provisional: it may still change a little.</p>
+  <pre class="code" style="max-height:14rem;overflow-y:auto">year,thousands
+1961,3168.1
+1962,3305.2
+1963,3420.9
+1964,3504.6
+1965,3597.9
+1966,3629.9
+1967,3722.8
+1968,3802.7
+1969,3863.9
+1970,3959.0
+1971,4045.3
+1972,4123.6
+1973,4241.6
+1974,4377.8
+1975,4461.6
+1976,4518.0
+1977,4583.7
+1978,4667.5
+1979,4929.7
+1980,5063.1
+1981,5183.4
+1982,5264.5
+1983,5345.1
+1984,5397.9
+1985,5456.2
+1986,5524.6
+1987,5580.5
+1988,5627.6
+1989,5686.2
+1990,5704.5
+1991,5752.0
+1992,5800.5
+1993,5901.0
+1994,6035.4
+1995,6156.1
+1996,6435.5
+1997,6489.3
+1998,6543.7
+1999,6606.5
+2000,6665.0
+2001,6714.3
+2002,6744.1
+2003,6730.8
+2004,6783.5
+2005,6813.2
+2006,6857.1
+2007,6916.3
+2008,6957.8
+2009,6972.8
+2010,7024.2
+2011,7071.6
+2012,7150.1
+2013,7178.9
+2014,7229.5
+2015,7291.3
+2016,7336.6
+2017,7393.2
+2018,7452.6
+2019,7507.9
+2020,7481.0
+2021,7413.1
+2022,7346.1
+2023,7536.1
+2024,7524.1
+2025,7498.9
+2026,7518.3</pre>
+  <p>Use the AI agent your coach has set up. If your team cannot use one, your coach types for you on the screen and you tell the coach exactly what to type. Copy each prompt below as it is; change only the parts in square brackets. Where a prompt says [the data], paste the data above, from "year,thousands" to the last line.</p>
+  <p><strong>Team time: 20 minutes.</strong> The Data lead types; everyone checks.</p>
+  <ol class="tasks">
+    <li><span class="tag">Test 1 · a line</span> Five points you know:
+<pre class="code">Fit a straight line by least squares to the points (0, 1), (1, 3), (2, 2), (3, 5), (4, 4).
+Give the equation, each gap (y minus the line), the total of the squared gaps,
+and the value of the line at x = 10.</pre>
+      It must give y = 0.8x + 1.4, a total of 3.6, and 9.4 at x = 10. Do not go on until it does.</li>
+    <li><span class="tag">Test 2 · exponential</span>
+<pre class="code">Fit y = A * g^x to the points (0, 100), (1, 150), (2, 225), (3, 337.5).
+Give A, g and the value at x = 6.</pre>
+      It must give A = 100, g = 1.5 and about 1139.</li>
+    <li><span class="tag">Test 3 · logistic</span>
+<pre class="code">Fit y = K / (1 + c * g^(-x)) by least squares to these points:
+x = 0, 1, 2, 3, 4, 5, 6
+y = 1.00, 1.82, 3.08, 4.71, 6.40, 7.80, 8.77
+Give K, c and g to 2 decimal places.</pre>
+      These points come from K = 10, c = 9, g = 2, rounded. The AI must get close to all three.</li>
+    <li><span class="tag">Hong Kong · three curves</span> Now the real data, with the exact method:
+<pre class="code">Hong Kong's mid-year population, in thousands:
+[the data]
+Let t = year - 1961. Fit three curves to all the years:
+1. Line: P = a + b*t, by least squares.
+2. Exponential: P = A * g^t. Fit a straight line to ln(P) by least squares,
+   as Google Sheets LOGEST does, then A = e^(intercept) and g = e^(slope).
+3. Logistic: P = K / (1 + c * g^(-t)), by least squares on P itself.
+For each curve give: its numbers (a, b or A, g or K, c, g), the typical gap
+(the square root of the mean of the squared gaps, in thousands), R squared,
+and its values in 2026 and 2046 in millions, to 2 decimal places.
+Then give me [Google Sheets formulas / Python code for Google Colab] that work out each curve's
+value and gap for every year, so that I can check them and draw the graph myself.</pre>
+      Junior Teams ask for Google Sheets formulas; the Senior Team asks for Python. Put the formulas or code in and draw the data with all three curves. Do you get the presentation's numbers?</li>
+    <li><span class="tag">Check the logistic</span> In your sheet or code, put the AI's K, c and g in three cells and work out the typical gap. Then add 50 to K, and take 50 away from K. If the AI really found the smallest total of squared gaps, the typical gap must go up both times.</li>
+    <li><span class="tag">Hidden years</span>
+<pre class="code">Using the same data and the same three methods, fit each curve to 1961-2011 only.
+For each curve give: the typical gap on 1961-2011, the typical gap on 2012-2026
+(the years it did not see), its value in 2026, and its value in 2046, in millions.</pre>
+      Which curve does best on the years it did not see? Is it the same curve that had the smallest typical gap on all the years?</li>
+    <li><span class="tag">Every team</span> Write your forecast for 2046 as one sentence with a range, for example "About … to … million, because …". Give a reason for the low end and a reason for the high end. Do not ask the AI for this sentence: it is your team's judgement.</li>
+    <li><span class="tag">Extra · calculator</span> Check one number yourself: the logistic's value in 2046. Use the AI's K, c and g, and t = 2046 − 1961 = 85.</li>
+    <li><span class="tag">Writer</span> Add every prompt to your AI Log, with what came back and how you checked it.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when your sheet or code works</summary>
+    <p><strong>Test 1:</strong> y = 0.8x + 1.4; gaps −0.4, 0.8, −1.0, 1.2, −0.6; total 3.6; 9.4 at x = 10. <strong>Test 2:</strong> A = 100, g = 1.5, 1139.06 at x = 6. <strong>Test 3:</strong> K = 10.00, c = 8.98, g = 2.00. If your AI is far from these, ask it how it fitted the curve, and tell it to try again with a starting guess of K = 10.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Curve, fitted to 1961–2026</th><th>Formula (P in thousands, t = year − 1961)</th><th>Typical gap (thousands)</th><th>R²</th><th>2026</th><th>2046</th></tr>
+      <tr><td>Line</td><td>P = 3545.2 + 70.21 × t</td><td>250</td><td>0.966</td><td>8.11</td><td>9.51</td></tr>
+      <tr><td>Exponential</td><td>P = 3709.3 × 1.01303<sup>t</sup></td><td>408</td><td>0.910</td><td>8.61</td><td>11.15</td></tr>
+      <tr><td>Logistic</td><td>P = 8126.4 ÷ (1 + 1.5814 × 1.04922<sup>−t</sup>)</td><td>81</td><td>0.996</td><td>7.60</td><td>7.92</td></tr>
+    </table>
+    </div>
+    <p>The values for 2026 and 2046 are in millions. The real value in 2026 is 7.52 million.</p>
+    <p>The line grows by about 70 thousand people each year. The exponential grows by 1.3% each year. The logistic has a ceiling of 8.13 million.</p>
+    <p>The line's gaps come in three long runs: the line is too high from 1961 to 1978, too low from 1979 to 2012, and too high again from 2013 to 2026. That pattern says the line is the wrong shape. The logistic's gaps change side much more often.</p>
+    <p>If the AI fitted the exponential to P itself instead of to ln(P), it gets about 3920 × 1.0116<sup>t</sup> and 10.42 million in 2046. That is not wrong, but it is not what we asked for. Ask the AI how it fitted each curve.</p>
+    <p><strong>Check the logistic:</strong> with K = 8076.4 or K = 8176.4 the typical gap goes up from 81 to about 89 thousand. So 8126.4 is the best ceiling for this shape.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Fitted to 1961–2011</th><th>Typical gap, 1961–2011</th><th>Typical gap, 2012–2026 (hidden)</th><th>2026</th><th>2046</th></tr>
+      <tr><td>Line</td><td>145</td><td>713</td><td>8.63</td><td>10.26</td></tr>
+      <tr><td>Exponential</td><td>265</td><td>1559</td><td>9.89</td><td>13.61</td></tr>
+      <tr><td>Logistic (ceiling 8.24 million)</td><td>85</td><td>79</td><td>7.65</td><td>8.00</td></tr>
+    </table>
+    </div>
+    <p>The logistic does best on the hidden years: about 80 thousand out, the same as on the years it saw. On the hidden years the line is out by about 0.7 million and the exponential by about 1.6 million: nine and twenty times as much as the logistic. Here the curve with the smallest typical gap on all the years also passes the test; that does not always happen.</p>
+    <p><strong>By hand:</strong> 1.04922<sup>−85</sup> ≈ 0.01684; 1.5814 × 0.01684 ≈ 0.02663; 8126.4 ÷ 1.02663 ≈ 7916 thousand, about 7.92 million.</p>
+    <p><strong>A forecast sentence</strong>, for example: "About 7.8 to 8.2 million. Our logistic curve says 7.9 million, and on the years it did not see it was out by about 0.1 million; the government's forecast, which follows births, deaths and arrivals year by year, is 8.19 million." The government gives a range too: 7.76 to 8.96 million, in its 2023 projections.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">4</span>Break it</h2>
+  <p>A model you have not tried to break is a model you do not understand. Use your sheet or code: the AI does the sums, you find the reasons.</p>
+  <ol class="tasks">
+    <li><span class="tag">Every team</span> A teammate says: "From 1996 the population was counted in a different way. Use only 1996 to 2026." Fit the three curves again to those years. What happens to each forecast for 2046? Which forecast moves least?</li>
+    <li><span class="tag">Every team</span> The client asks: "And in 2100?" Use your three curves, fitted to 1961–2026. Which answer would you give the client, and why?</li>
+    <li><span class="tag">Extra</span> The R² trap. Four points: 10, 12, 13, 13.5 at x = 0, 1, 2, 3. Ask the AI for "the curve that fits best", and its value at x = 10. Then ask for a straight line and a cubic (degree 3), each with its R² and its value at x = 10. Which has the higher R²? Which forecast would you believe?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>From 1996.</strong> Forecasts for 2046: line 8.41, exponential 8.54, logistic 7.97 million (ceiling 8.40). With all the years they were 9.51, 11.15 and 7.92. The line and the exponential drop by about 1.1 and 2.6 million; the logistic hardly moves. Which years you use is part of your model: say which, and why. Here there is a good reason to start in 1996, because the counting changed; there is also a reason not to, because 31 years is fewer data. Try both and report both.</p>
+    <p><strong>2100.</strong> Line 13.30, exponential 22.44, logistic 8.11 million. Nothing in 66 years of data can tell you which is right. The further ahead you go, the more the answer comes from the shape you chose, and the less from the data. A good answer to the client says how far ahead the forecast can be trusted, about as far ahead as the hidden years you tested, and stops there.</p>
+    <p><strong>The R² trap.</strong> Line: y = 10.40 + 1.15x, R² 0.920, 21.90 at x = 10. Cubic: R² 1.000 (it passes through all four points), but 45.00 at x = 10 and 430 at x = 20. With four points, a cubic can always pass through every one: a high R² only says that the curve is close to the points it has seen, not that it forecasts well. The same thing happens with Hong Kong: a polynomial of degree 6 fitted to 1961–2011 has R² 0.996, and forecasts <strong>−35 million</strong> people in 2046. Choose the shape from the story, test it on hidden years, and tell the AI both.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">5</span>In winning papers</h2>
+  <p>Three winning papers, three forecasts. Each team takes one. You have the first and third papers from Phase One; your coach has printed the page you need from the second. The page numbers are the ones printed on each page.</p>
+  <ul>
+    <li><strong>Junior Team A:</strong> the pet paper, Team 2024030, pages 18 and 19 (and the code on pages 26 and 27).</li>
+    <li><strong>Junior Team B:</strong> the Pui Kiu College pet paper, Team 2024020, page 22. It is free on the <a href="https://immchallenge.org/2024-results/">IMMC 2024 results page</a>.</li>
+    <li><strong>Senior Team:</strong> the volleyball paper, Team 2025017, pages 23 to 25.</li>
+  </ul>
+  <ol class="tasks">
+    <li><span class="tag">Team · 6 min</span> Answer three questions about your paper. (1) Which shape of curve did the team use, and what reason does it give? (2) Where do the numbers in the formula come from? (3) Did the team test its forecast on data the curve had not seen?</li>
+    <li><span class="tag">Writer · 1 min each</span> Tell the other teams your three answers, and the one question a judge would ask.</li>
+  </ol>
+  <details>
+    <summary>What I found: open after the reports</summary>
+    <p><strong>Pet paper, Team 2024030.</strong> A logistic curve for the number of households in each city, with a good story: a city cannot grow for ever. But the ceiling and the growth rate appear only in the code (pages 26–27), with no source: the growth rate is 1% a year, and Shanghai's ceiling is 30 million households, more than Shanghai's 24.2 million people. Shenzhen and New York each get 20 million households; New York has 8.33 million people. The ceilings are so far away that for 15 years the curves hardly bend: Shanghai reaches only 30% of its ceiling, and the forecast is only about 4% below the forecast with no ceiling at all. So the logistic acts like an exponential, and Figure 6.1 looks almost straight. No test on past data. A judge would ask: where does 30 million come from?</p>
+    <p><strong>Pet paper, Pui Kiu College, Team 2024020.</strong> Six factors, each with its own curve over time: two straight lines, three logarithm curves and one exponential. No reason is given for any shape, and the data behind them are not shown. The purchasing-power line has a slope of −437.196796015413: twelve decimal places, for data that are not that exact. The climate curve is a temperature, y = e<sup>0.04(t + 19)</sup> + 12.8 °C, with t the years after 2024. It gives 14.9 °C now and 16.7 °C in 15 years, which is as far as the paper uses it. The same curve gives 57.5 °C in 2100. A judge would ask: why an exponential, and how far ahead can it be trusted?</p>
+    <p><strong>Volleyball paper, Team 2025017.</strong> Not a curve through time, but the same idea: one number, d, in the formula for the chance that one team beats another. The team tried every whole number from 1 to 500 and kept the d with the highest accuracy: d = 121 for football (64.65%), 52 for basketball (72.12%) and 11 for baseball (85.09%). The accuracy is measured on the same matches that were used to choose d, like an R² on years the curve has seen. The paper does not say that any matches were kept back for a test. A judge would ask: how well does d = 11 forecast the next Olympic baseball tournament? A fix: choose d with the matches up to 2016, and test it on 2020.</p>
+    <p>All three papers won. A judge would still ask each team the same two questions: why this shape, and how did you test it?</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">6</span>Your Model Card</h2>
+  <p>Fill in Model Card 2 on its own, in your own words. Use the template on the <a href="models.html">Model Cards page</a>.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone · 4 min</span> Fill in Model Card 2: Fitting and forecasting.</li>
+    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) one sign in a problem that tells you to use this model; (2) two curves fit your data almost equally well, but give very different forecasts. What do you do?</li>
+  </ol>
+
+  <h2 class="wy-section-title"><span class="num">7</span>Senior Team: go further</h2>
+  <p>About 20 minutes more, with the AI writing the code and you doing the checking. Use Google Colab.</p>
+  <ol class="tasks">
+    <li><span class="tag">The starting guess</span> Ask the AI for Python that fits the logistic with <code>scipy.optimize.curve_fit</code>, with t = year − 1961. Run it twice: once with the AI's starting guess, and once with no starting guess at all (delete <code>p0=…</code>). Compare K, c and the forecast for 2046. Then try t = year instead of t = year − 1961. What does this tell you about checking an AI's code?</li>
+    <li><span class="tag">Many hidden-year tests</span> One test on hidden years can be lucky. Ask the AI for code that does this for every end year from 1981 to 2016: fit each curve to 1961 up to that year, forecast 10 years after it, and record the gap. Give the typical 10-year gap for each curve. Which curve wins? Are its gaps mostly too high, or too low?</li>
+    <li><span class="tag">Session 5's trick</span> In Session 5 the share of electric cars had a ceiling of 100%, and the ratio P : (100 − P) grew by the same factor each year. Do the same with a ceiling K for the population: work out ln(P ÷ (K − P)) for every year and fit a straight line to it. Try K = 7600, 8000, 8500, 9000 and 10000 thousand. Which K makes the straightest line (the highest R² for that line)? Compare its growth factor with the g of the logistic.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried all three</summary>
+    <p><strong>The starting guess.</strong> With a sensible guess, such as K = 8000, c = 1.5 and growth rate 0.05, curve_fit gives the same curve as before: K = 8126, 7.92 million in 2046. With no starting guess it starts from 1, 1, 1 and stops at nonsense: K = 5868 thousand, a negative c, and 5.87 million in 2046. With t = year and the sensible guess, c and the growth rate stay at the guess and K becomes 5827. Both times there is no error, only a warning that the "covariance of the parameters could not be estimated", which is easy to miss. Your numbers may differ a little, but the curve will be nonsense. The code ran, but the answers were wrong: check every fitted curve against the data on a graph, and against a test you understand.</p>
+    <p><strong>Many hidden-year tests</strong> (36 tests, end years 1981 to 2016). Typical 10-year gap: logistic 325 thousand, line 533, exponential 1273. The logistic wins again, but by less than in the single test, and the curves are mostly too high: the line and the exponential in all 36 tests, the logistic in 28. None of them knew that growth would slow down. So even the best curve can be out by about 0.3 million 10 years ahead; 20 years ahead, your range should be at least that wide.</p>
+    <p><strong>Session 5's trick.</strong> R² of the straight line through ln(P ÷ (K − P)): K = 7600, 0.951; 8000, 0.994; 8500, 0.991; 9000, 0.986; 10000, 0.975. The straightest is near K = 8000 to 8500; with the least-squares K of 8126 the R² is 0.994 and the ratio grows by a factor of 1.049 each year, almost the same as the logistic's g of 1.0492. The two methods give slightly different curves because the first makes the squared gaps in ln(P ÷ (K − P)) small, and the second makes the squared gaps in P small. The second is what your client cares about.</p>
+  </details>
+
+  <div class="tile">
+    <span class="label">Fitting and forecasting in one box</span>
+    <p><strong>Use it when</strong> the problem asks how many or when, at a time still to come, and you have data from the past.</p>
+    <p><strong>Steps:</strong> plot and look; choose shapes from stories; fit by least squares; look at the pattern of the gaps; test on hidden years; forecast a range.</p>
+    <p><strong>With AI:</strong> tell it the exact shape and method; test it on small examples first; check that its curve really passes close to the data on a graph.</p>
+    <p><strong>Weak points:</strong> the choice of shape matters more than anything else; which years you use changes the answer; a high R² does not mean a good forecast; far ahead, the answer comes from the shape, not the data; a curve knows nothing about events such as 2020–2022.</p>
+    <p><strong>What a judge wants:</strong> a reason for the shape, a test on data the curve did not see, and a range with reasons, not one exact number.</p>
+  </div>
+
+  <p class="note">Model Workshop 2 of 6. Next: Workshop 3, Graphs and networks. If you have done <a href="../labs/02-curves.html">Skills Lab 2</a>, you have already fitted curves in a sheet: today the AI does that part, and you check it.</p>
+</main>
+
+<footer class="site"><div class="wrap"><span>Wah Yan College, Hong Kong · Maths Team</span><span>Model Workshop 2</span></div></footer>
+</body>
+</html>
