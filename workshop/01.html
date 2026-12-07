@@ -9,16 +9,16 @@
 <body>
 <header class="site"><div class="wrap">
   <a href="../index.html"><img class="wy-signature" src="../assets/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"></a>
-  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 1 of 6</div>
+  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 1 of 6 · <a href="01-live.html">Presentation version</a></div>
 </div></header>
 
 <main class="wrap">
   <p class="kicker">Model Workshop 1 of 6 · Scoring and ranking</p>
   <h1>Scoring and ranking: choosing the best option</h1>
-  <p class="lede">Many competition problems ask you to choose the best option, or to put options in order: the best trail, the best league format, which families should keep a pet. Today you learn the model behind all of them. You will do it by hand first, then with an AI agent, then try to break it, then find it in winning papers. 75 minutes, in your team.</p>
+  <p class="lede">Many competition problems ask you to choose the best option, or to put options in order: the best trail, the best league format, which families should keep a pet. Today you learn the model behind all of them. You will see how it works with moving pictures, use it with an AI agent, try to break it, then find it in winning papers. 75 minutes, in your team. This is the reading version: the workshop itself runs from the <a href="01-live.html">presentation version</a>.</p>
 
   <div class="rule">
-    <p><strong>Today's rule: hand first, then AI.</strong> The AI does the long calculations, but only after it gets the same answers as your hand example. If it does not, you find out why before you use it. The AI never chooses your model, and every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
+    <p><strong>Today's rule: test the AI first.</strong> The AI does the long calculations, but only after it gets the same answers as a small example you understand: the three walks below. If it does not, you find out why before you use it. The AI never chooses your model, and every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
   </div>
 
   <div class="tile">
@@ -67,7 +67,7 @@
     <p>Real problems often need two models. In 2024 the pet problem also asked for a prediction; in 2025 the winning league papers also played thousands of pretend seasons on a computer.</p>
   </details>
 
-  <h2 class="wy-section-title"><span class="num">2</span>How it works, by hand</h2>
+  <h2 class="wy-section-title"><span class="num">2</span>How it works</h2>
   <p>Every scoring and ranking model has the same four steps.</p>
   <ol>
     <li><strong>List the criteria.</strong> For each one, say whether a higher value or a lower value is better.</li>
@@ -115,7 +115,7 @@
   <p>With unequal weights, multiply each 0–1 score by its weight first. The best point is then the weights themselves, and the worst point is still all zeros.</p>
 
   <div class="tile">
-    <span class="label">Hand example</span>
+    <span class="label">Small example: three walks</span>
     <p>A Form 1 class will do a short walk. There are three choices. Less climbing is better; more shade is better. The two criteria count equally.</p>
     <div class="table-wrap">
     <table>
@@ -126,7 +126,7 @@
     </table>
     </div>
   </div>
-  <p><strong>Team time: 20 minutes.</strong> Graph paper and a calculator, no computer.</p>
+  <p><strong>Optional practice.</strong> In the workshop the presentation works all of this out with moving pictures, so you do not need to. If you want to see why the numbers come out as they do, try these tasks on graph paper with a calculator.</p>
   <ol class="tasks">
     <li><span class="tag">Alone</span> Rescale both criteria to 0–1. Which walk scores 1 for climb? Which scores 1 for shade?</li>
     <li><span class="tag">Alone</span> Work out each walk's weighted mean, with weight 0.5 for each criterion. Put the walks in order.</li>
@@ -135,7 +135,7 @@
     <li><span class="tag">Team</span> Now weights by comparison, as in AHP, with three criteria. A team says: shade matters 2 times as much as climb, and climb matters 2 times as much as length. If the team is consistent, how many times as much does shade matter as length? Find the three weights as fractions that add up to 1. Another team says shade matters only 3 times as much as length. Are its comparisons consistent?</li>
   </ol>
   <details>
-    <summary>My figures: open when your team has all five</summary>
+    <summary>My figures: the answers to the practice tasks</summary>
     <p>Climb scores: P 1, Q 0.5, R 0. Shade scores: P 0, Q 1, R 0.5. P is best for climb and Q is best for shade.</p>
     <p>Weighted means: P 0.5, Q 0.75, R 0.25. Order: Q, P, R.</p>
     <p>P is at (1, 0): 1 from the best corner and 1 from the worst, so its closeness is 1 ÷ 2 = 0.5. Q is at (0.5, 1): 0.5 from the best corner and √(0.5² + 1²) ≈ 1.118 from the worst, so 1.118 ÷ 1.618 ≈ 0.691. R is at (0, 0.5): 1.118 from the best and 0.5 from the worst, so 0.5 ÷ 1.618 ≈ 0.309. Order: Q, P, R, the same as the weighted mean. The two ways do not always agree: you will see that later.</p>
@@ -143,7 +143,7 @@
     <p>Shade : climb = 2 : 1 and climb : length = 2 : 1, so shade : climb : length = 4 : 2 : 1, and shade matters 4 times as much as length. The total is 7, so the weights are 4/7 ≈ 0.571, 2/7 ≈ 0.286 and 1/7 ≈ 0.143. The second team's "3 times" disagrees a little with its other two comparisons, which say 4. Real comparisons nearly always disagree a little. The consistency ratio measures how much.</p>
   </details>
 
-  <h2 class="wy-section-title"><span class="num">3</span>With an AI agent</h2>
+  <h2 class="wy-section-title" id="ai"><span class="num">3</span>With an AI agent</h2>
   <div class="tile">
     <span class="label">Problem</span>
     <p>The school is taking all of Form 1 on a Hiking Day. The teacher in charge, your client, has found five trails. Which trail should Form 1 walk?</p>
@@ -165,11 +165,11 @@
   <p>Use the AI agent your coach has set up. If your team cannot use one, your coach types for you on the screen and you tell the coach exactly what to type. Copy each prompt below as it is; change only the parts in square brackets.</p>
   <p><strong>Team time: 22 minutes.</strong> The Data lead types; everyone checks.</p>
   <ol class="tasks">
-    <li><span class="tag">Test 1 · the short way</span> Ask the AI to do your hand example without telling it how:
+    <li><span class="tag">Test 1 · the short way</span> Ask the AI to do the three walks without telling it how:
 <pre class="code">Use TOPSIS with equal weights to rank three walks.
 Walk P: climb 300 m, shade 20%. Walk Q: climb 400 m, shade 50%. Walk R: climb 500 m, shade 35%.
 Less climb is better. More shade is better. Give each walk's closeness.</pre>
-      Do its closeness numbers match yours? Does its order match yours?</li>
+      Do its closeness numbers match the presentation's (P 0.5, Q 0.69, R 0.31)? Does its order?</li>
     <li><span class="tag">Test 2 · our way</span> Now tell it exactly how:
 <pre class="code">Three walks. Walk P: climb 300 m, shade 20%. Walk Q: climb 400 m, shade 50%. Walk R: climb 500 m, shade 35%.
 Less climb is better. More shade is better. Weights: climb 0.5, shade 0.5.
@@ -181,12 +181,12 @@ Step 3. TOPSIS on the 0-1 scores. Multiply each score by its weight. The best po
         option give the distance to the best point, the distance to the worst point, and
         closeness = distance to worst / (distance to best + distance to worst).
 Give one table with the scores, the weighted mean and the closeness of each option, to 3 decimal places.</pre>
-      Now do the numbers match your hand example? Do not go on until they do.</li>
-    <li><span class="tag">Test 3 · AHP</span> Test it on the comparisons from your hand example:
+      Now do the numbers match? Do not go on until they do.</li>
+    <li><span class="tag">Test 3 · AHP</span> Test it on comparisons that agree exactly:
 <pre class="code">Use AHP to find weights for three criteria. Shade matters 2 times as much as climb.
 Climb matters 2 times as much as length. Shade matters 4 times as much as length.
 Give the weights to 3 decimal places and the consistency ratio (CR).</pre>
-      It must give your three fractions and a CR of 0. Why must the CR be exactly 0 here?</li>
+      It must give 4/7, 2/7 and 1/7 (0.571, 0.286, 0.143) and a CR of 0. Why must the CR be exactly 0 here?</li>
     <li><span class="tag">Five trails</span> Now the real problem, with the same three steps:
 <pre class="code">Five hiking trails. Criteria: climb (m, lower is better), coach ride (minutes, lower is better),
 shade (% of the path in shade, higher is better), length (km, lower is better).
@@ -208,7 +208,7 @@ and the order of the trails by each method.
 Then give me [Google Sheets formulas / Python code for Google Colab] that do the same,
 so that I can change the numbers myself.</pre>
       Junior Teams ask for Google Sheets formulas; the Senior Team asks for Python. Put the formulas or code in, and check that you get the AI's table. Which trail wins? Do the two methods agree?</li>
-    <li><span class="tag">Alone · calculator</span> Check one number yourself: trail B's weighted mean. Use the 0–1 scores from the AI's table.</li>
+    <li><span class="tag">Extra · calculator</span> Check one number yourself: trail B's weighted mean. Use the 0–1 scores from the AI's table.</li>
     <li><span class="tag">Every team</span> Now your own weights. As a team, write six comparisons for the four criteria, each a sentence with a reason, for example "shade matters 3 times as much as length, because …". Then:
 <pre class="code">Here are our six comparisons for four criteria: climb, coach ride, shade, length.
 [your six comparisons]
@@ -220,7 +220,7 @@ Do not change any comparison yourself.</pre>
   </ol>
   <details>
     <summary>My figures: open when your sheet or code works</summary>
-    <p><strong>Test 1.</strong> Many AIs use the textbook version of TOPSIS. It gives P 0.377, Q 0.775, R 0.389: R comes second, not P. The textbook version does not rescale to 0–1. It divides each value by the square root of the sum of the squares of its column. That is not wrong, but it is not what we asked for, and it changes the order. If yours matched at once, ask the AI how it rescaled. This is why you test it on a hand example first.</p>
+    <p><strong>Test 1.</strong> Many AIs use the textbook version of TOPSIS. It gives P 0.377, Q 0.775, R 0.389: R comes second, not P. The textbook version does not rescale to 0–1. It divides each value by the square root of the sum of the squares of its column. That is not wrong, but it is not what we asked for, and it changes the order. If yours matched at once, ask the AI how it rescaled. This is why you test it on a small example first.</p>
     <p><strong>Test 2</strong> must give P 0.5, Q 0.691, R 0.309, and weighted means 0.5, 0.75, 0.25.</p>
     <p><strong>Test 3</strong> must give 0.571, 0.286, 0.143 and CR = 0. Every comparison agrees with the others exactly (2 × 2 = 4), so there is nothing to disagree.</p>
     <p><strong>Five trails.</strong> The 0–1 scores, in the order climb, coach ride, shade, length: A 0.36, 0.50, 1.00, 0.40; B 1.00, 0.88, 0.21, 0.20; C 0.77, 0.42, 0.64, 1.00; D 0, 1.00, 0.36, 0; E 0.91, 0, 0, 0.60.</p>
@@ -278,7 +278,7 @@ Do not change any comparison yourself.</pre>
   <p>Fill in Model Card 1 on its own, in your own words. Use the template on the <a href="models.html">Model Cards page</a>. By Workshop 6 you will have six cards: your menu of models for a competition.</p>
   <ol class="tasks">
     <li><span class="tag">Alone · 4 min</span> Fill in Model Card 1: Scoring and ranking.</li>
-    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) one sign in a problem that tells you to use this model; (2) your AI gives a different answer from your hand example. What do you do first?</li>
+    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) one sign in a problem that tells you to use this model; (2) your AI gives a different answer from your test example. What do you do first?</li>
   </ol>
 
   <h2 class="wy-section-title"><span class="num">7</span>Senior Team: go further</h2>
@@ -299,7 +299,7 @@ Do not change any comparison yourself.</pre>
     <span class="label">Scoring and ranking in one box</span>
     <p><strong>Use it when</strong> the problem asks you to choose the best, rank, or give a score, and "best" depends on several things measured in different units.</p>
     <p><strong>Steps:</strong> criteria and directions; rescale to 0–1; weights that add up to 1, with reasons; combine by weighted mean or TOPSIS.</p>
-    <p><strong>With AI:</strong> tell it the exact steps; test it on the hand example first; check one number yourself.</p>
+    <p><strong>With AI:</strong> tell it the exact steps; test it on a small example you understand first.</p>
     <p><strong>Weak points:</strong> the weights are judgements; adding an option can change the order of the others; a criterion made from others counts twice; different versions of the same method can give different winners.</p>
     <p><strong>What a judge wants:</strong> a reason for every weight, a test of what happens when the weights change, and an honest word about which places in your ranking are safe and which are not.</p>
   </div>
