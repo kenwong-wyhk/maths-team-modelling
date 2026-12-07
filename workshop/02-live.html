@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 2 Live: Fitting and forecasting</title>
+<link rel="stylesheet" href="../sessions/live/live.css">
+<style>
+/* Styles for this lesson only. Shared styles live in sessions/live/live.css. */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem .7rem; }
+.card { border: 0.07rem solid var(--frame); padding: .35rem .75rem .45rem; font-size: 1rem; line-height: 1.25; display: flex; flex-direction: column; gap: .2rem; }
+.card .n { font-family: var(--font-display); font-size: 1.25rem; color: var(--blue); line-height: 1; }
+.card .tag { align-self: flex-start; font-size: .95rem; font-weight: 400; padding: 0 .6rem; border: 0.07rem solid var(--ink-muted); color: var(--ink-muted); margin-top: auto; }
+.card .tag.yes { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.card.new { border-color: var(--blue); }
+.votes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; font-size: 1.15rem; }
+.votes .btns { gap: .35rem; margin-top: .3rem; flex-wrap: wrap; }
+.votes .btn { padding: .1rem .6rem; font-size: 1.1rem; }
+.split2 { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; min-height: 0; }
+.split2 .stack p { margin: 0; }
+.formula { font-family: var(--font-display); font-size: 1.7rem; color: var(--blue); }
+.prompt { font-family: Consolas, "Courier New", monospace; font-size: 1.05rem; line-height: 1.45; border: 0.07rem solid var(--frame); padding: .8rem 1.1rem; white-space: pre-wrap; }
+.tasks { margin: 0; padding-left: 1.3em; font-size: 1.25rem; display: flex; flex-direction: column; gap: .4rem; }
+.muted-small { font-size: 1.1rem; color: var(--ink-muted); }
+.src { font-size: 1rem; color: var(--ink-muted); margin: .2rem 0 0; }
+.sheet.short { height: 52vh !important; }
+.small-list p { font-size: 1.1rem; margin: 0 0 .35rem; }
+.facts { display: grid; grid-template-columns: repeat(5, auto); gap: .3rem 2.2rem; justify-content: start; font-size: 1.3rem; }
+.facts b { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; color: var(--blue); display: block; line-height: 1.1; }
+table.read { font-size: 1.2rem; border-collapse: collapse; }
+table.read th { font-size: 1.05rem; }
+.btns.small .btn { font-size: 1.25rem; padding: .25rem .9rem; }
+table.read th, table.read td { padding: .15rem .8rem; text-align: right; border-bottom: 0.07rem solid var(--frame); }
+table.read th:first-child, table.read td:first-child { text-align: left; }
+table.read td b { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; }
+.chart svg { max-height: 66vh; }
+#introChart svg { max-height: 44vh; }
+.chart.tall svg { max-height: 70vh; }
+
+/* the moving pictures (assets/forecast-demos.js) */
+.fc-squares { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.fc-squares svg { max-height: 54vh; }
+.stackbtns { margin-top: 1.2rem; }
+.fc-readout p { margin: 0 0 .6rem; }
+.fc-total small { display: block; font-size: 1.2rem; color: var(--ink-muted); }
+.fc-total b { font-family: var(--font-display); font-weight: 400; font-size: 5.5rem; color: var(--blue); line-height: 1; font-variant-numeric: tabular-nums; }
+.fc-eq { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.fc-stories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.fc-story svg { width: 100%; height: auto; max-height: 21vh; }
+.fc-story h3 { margin: .3rem 0 0; font-size: 1.6rem; }
+.fc-story p { margin: .2rem 0 0; font-size: 1.2rem; }
+.fc-story .fc-formula { font-family: var(--font-display); color: var(--blue); font-size: 1.45rem; }
+.slider { display: grid; grid-template-columns: auto minmax(0, 1fr) 4.5em; gap: 1rem; align-items: center; font-size: 1.3rem; }
+.slider input { width: 100%; }
+.slider b { font-family: var(--font-display); font-weight: 400; font-size: 2rem; text-align: right; font-variant-numeric: tabular-nums; }
+.key { display: flex; gap: 1.4rem; font-size: 1.1rem; flex-wrap: wrap; }
+.key span { color: var(--ink); }
+.key span::before { content: ""; display: inline-block; width: 2.2em; height: 0; border-top: 0.25rem solid; vertical-align: middle; margin-right: .4em; }
+.key .k-line::before { border-top-color: #004898; border-top-style: dashed; }
+.key .k-exp::before { border-top-color: #d7000f; border-top-style: dotted; }
+.key .k-logi::before { border-top-color: #2e7d32; }
+@media (max-width: 800px) { .cards, .split2, .fc-squares, .fc-stories, .votes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-reading="02.html">
+
+<!-- 1 Title -->
+<section class="scene blue title">
+  <span class="cross-v"></span><span class="cross-h"></span>
+  <div class="body">
+    <p class="kicker in" style="--i:5">Maths Team · Model Workshop 2 of 6</p>
+    <h1 class="display huge in" style="--i:7">Fitting and forecasting</h1>
+    <p class="in" style="--i:9">How do you give a number for a year that has not happened yet?</p>
+    <p class="kicker in" style="--i:14">Scroll down to begin</p>
+  </div>
+  <div class="foot bare"><h2></h2></div>
+</section>
+
+<!-- 2 Which problems need this model? The deck grows by four cards. -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="180"></button></div><p>Last week's eight problems and four new ones. <strong>Which ask you to predict a number from data?</strong> Which words told you?</p></div>
+    <div class="cards">
+      <div class="card in" style="--i:2"><span class="n">1</span>Which of six districts should get Hong Kong's next public swimming pool?<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:2"><span class="n">2</span>How many people will visit Hong Kong in 2035?<span class="tag yes" data-step="1">predict</span></div>
+      <div class="card in" style="--i:2"><span class="n">3</span>Is a family suitable to keep a pet? (IMMC 2024)<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:2"><span class="n">4</span>Which format is best for a new international sports league? (IMMC 2025)<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:3"><span class="n">5</span>How long does it take to empty the school hall after assembly?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card in" style="--i:3"><span class="n">6</span>How fast would flu spread through a class of 30?<span class="tag" data-step="2">Workshops 4 and 5</span></div>
+      <div class="card in" style="--i:3"><span class="n">7</span>Rank ten Hong Kong beaches for a family day out.<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:3"><span class="n">8</span>What is the cheapest way to hire coaches for Sports Day?<span class="tag" data-step="2">Workshop 6</span></div>
+      <div class="card new in" style="--i:4"><span class="n">9</span>When will Hong Kong's population reach 8 million?<span class="tag yes" data-step="1">predict</span></div>
+      <div class="card new in" style="--i:4"><span class="n">10</span>What will be the highest temperature recorded in Hong Kong in 2036?<span class="tag yes" data-step="1">predict</span></div>
+      <div class="card new in" style="--i:4"><span class="n">11</span>Which MTR line should get new trains first?<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card new in" style="--i:4"><span class="n">12</span>How many tickets will the school sell for next year's concert?<span class="tag yes" data-step="1">predict</span></div>
+    </div>
+    <p class="note" data-step="1">The words: <strong>how many … will, when will, in 2035, next year</strong>. Past data, future number.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"><h2>1 | Which model?</h2></div>
+</section>
+
+<!-- 3 The problem, and a gut feeling from each team -->
+<section class="scene" data-enter="intro">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart" style="--i:1"><div id="introChart"></div><p class="src">Hong Kong's population in the middle of each year. Census and Statistics Department. 2026 is provisional.</p></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Your client plans homes, hospital beds and school places, and needs one number:</p>
+        <p class="display in" style="--i:3;font-size:2.6rem;line-height:1.15">How many people will live in Hong Kong in <span class="blue-text">2046</span>?</p>
+      </div>
+    </div>
+    <div class="row" data-step="1"><div><div class="who">Team</div><button class="timer" data-sec="60"></button></div>
+      <div><p>One minute, no sums. <strong>Gut feeling, in millions?</strong> I will keep your answer.</p>
+        <div class="votes" id="votes" style="margin-top:.4rem"></div></div></div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>2 | Hong Kong in 2046</h2></div>
+</section>
+
+<!-- 4 Least squares: every gap is a square -->
+<section class="scene" data-enter="squares">
+  <div class="body">
+    <p class="in" style="--i:1">First, the tool every fitting model uses. Five points. <strong>Drag the two white circles</strong> to move the line. Each gap between a point and the line is drawn as a square.</p>
+    <div class="in" style="--i:2" id="squares"></div>
+    <div class="btns stackbtns" id="sqBtns"><button class="btn" type="button" id="flatBtn">Flat line</button><button class="btn" type="button" id="joinBtn">Join first and last</button><button class="btn" type="button" id="bestBtn">Smallest total</button></div>
+    <p class="note" data-step="1">The best line makes the total area of the squares as small as possible: <strong>least squares</strong>, also called <strong>regression</strong>. The computer finds it at once, for a line or any curve.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>3 | Least squares</h2></div>
+</section>
+
+<!-- 5 Three stories, three shapes -->
+<section class="scene" data-enter="stories">
+  <div class="body">
+    <p class="in" style="--i:1">Choose the shape of the curve from a <strong>story</strong> about how the number grows. Three stories cover most problems.</p>
+    <div class="in" style="--i:2" id="stories"></div>
+    <div class="facts" data-step="1">
+      <div>Hong Kong, mid-2025 to mid-2026<b>&nbsp;</b></div><div>births<b>29,700</b></div><div>deaths<b>50,100</b></div><div>arrivals minus departures<b>39,800</b></div><div>change<b>+19,400</b></div>
+    </div>
+    <p class="note" data-step="2">More deaths than births: more people does not bring more growth, so the exponential story does not fit today. Which story does?</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>4 | Three shapes</h2></div>
+</section>
+
+<!-- 6 Fit all three, and look at the gaps -->
+<section class="scene" data-enter="fit3">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart tall" style="--i:1" id="fitChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The computer finds the best numbers for each shape, by least squares on all 66 years.</p>
+        <div class="btns choice in" style="--i:3"><button class="btn" type="button" data-m="line">Line</button><button class="btn" type="button" data-m="exp">Exponential</button><button class="btn" type="button" data-m="logi">Logistic</button></div>
+        <p data-step="1">Under the graph: each year's <strong>gap</strong>, real minus curve. The line is too high for 18 years, too low for 34, then too high again for 14. <strong>A pattern in the gaps means the shape is wrong.</strong></p>
+        <p data-step="2">Typical gap: line 250 thousand, exponential 408 thousand, logistic <strong>81 thousand</strong>, with much shorter runs.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>5 | Fit, then look at the gaps</h2></div>
+</section>
+
+<!-- 7 Into the future -->
+<section class="scene" data-enter="future">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart" style="--i:1" id="futureChart"></div>
+      <div class="stack">
+        <div class="key in" style="--i:2"><span class="k-line">Line</span><span class="k-exp">Exponential</span><span class="k-logi">Logistic</span></div>
+        <p class="in" style="--i:2">Before I press: which curve will give the biggest number for 2046?</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="goFuture">Into the future</button></div>
+        <p data-step="1" id="gut">Your gut feelings were …</p>
+        <p data-step="2">The same data and the same method give <strong>7.9, 9.5 and 11.2 million</strong>. The choice of shape matters more than anything else in a forecast.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>6 | Into the future</h2></div>
+</section>
+
+<!-- 8 The test on hidden years -->
+<section class="scene" data-enter="hidden">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart" style="--i:1" id="hiddenChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Which curve to believe? <strong>Hide the last 15 years.</strong> Fit to 1961–2011 only, then test on years the curve has not seen.</p>
+        <div class="btns small in" style="--i:3"><button class="btn" type="button" id="liftBtn">Lift the curtain</button><button class="btn" type="button" id="cut2019">Hide from 2020</button></div>
+        <table class="read" data-step="1" id="hiddenTable"></table>
+        <p class="note" data-step="2">The logistic passes: out by about 80 thousand. Hide from 2020: no curve saw the fall of 2020–2022.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>7 | The test on hidden years</h2></div>
+</section>
+
+<!-- 9 A range, not a number -->
+<section class="scene" data-enter="range">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart" style="--i:1" id="rangeChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The logistic says <strong>7.92 million</strong>. On hidden years it was out by about 0.1 million, so do not promise 7.92 exactly.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="govBtn">Add the government's forecast</button></div>
+        <p data-step="1">The government follows births, deaths and arrivals year by year (Workshop 4), and still gives a range: <strong>8.19 million, between 7.76 and 8.96</strong>.</p>
+        <p class="display blue-text" data-step="2" style="font-size:1.8rem;line-height:1.25">"About 7.8 to 8.2 million. Our curve says 7.9; the government says 8.19."</p>
+        <p class="note" data-step="3">A range with reasons is a better answer than one exact number. Judges look for it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>8 | A range, not a number</h2></div>
+</section>
+
+<!-- 10 The R squared trap -->
+<section class="scene" data-enter="poly">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart" style="--i:1" id="polyChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Ask an AI for "the curve that fits best" and it may judge by <strong>R²</strong>: how close the curve is to the dots, from 0 to 1. A wigglier curve, a <strong>polynomial</strong> of higher degree, always gets a higher R².</p>
+        <div class="slider in" style="--i:3"><span>Degree</span><input type="range" min="1" max="6" step="1" value="1" id="degSlider"><b id="degOut">1</b></div>
+        <table class="read in" style="--i:4" id="polyTable"></table>
+        <p class="display blue-text" data-step="1" style="font-size:1.7rem;line-height:1.25">Rule: choose the shape from the story, test it on hidden years, and tell the AI both.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>9 | Working with an AI</h2></div>
+</section>
+
+<!-- 11 Team time with an AI agent -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="1200"></button></div>
+      <div><p>Twenty minutes. Open the <a href="02.html#ai">reading version, section 3</a>, and copy the prompts from there. The AI does every sum; your job is to check it.</p>
+      <ol class="tasks" style="margin-top:.7rem">
+        <li><strong>Test it on a line.</strong> The five points. It must give y = 0.8x + 1.4 and a total of 3.6.</li>
+        <li><strong>Test it on curves.</strong> Data with a known answer: growth factor 1.5, then a ceiling of 10.</li>
+        <li><strong>Hong Kong.</strong> The three curves, the gaps and 2046. Sheets (Juniors) or Python (Seniors). Do you get today's numbers?</li>
+        <li><strong>Hidden years.</strong> Fit to 1961–2011, test on 2012–2026. Then write your forecast for 2046 as a range, with a reason for each end.</li>
+      </ol></div></div>
+    <div class="cycle jobs in" style="--n:4;--i:2">
+      <div class="node"><h3>Data lead</h3><p>Types the prompts, runs the sheet or code.</p></div>
+      <div class="node"><h3>Modeller</h3><p>Checks every answer against the tests.</p></div>
+      <div class="node"><h3>Team lead</h3><p>Decides which shape fits Hong Kong's story, and why.</p></div>
+      <div class="node"><h3>Writer</h3><p>Keeps the AI Log, and writes the forecast sentence.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>10 | Team time with an AI</h2></div>
+</section>
+
+<!-- 12 Break it: which years? -->
+<section class="scene" data-enter="start">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart" style="--i:1" id="startChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">A teammate: "1961 is too long ago. Use recent years." <strong>Move the first year.</strong> Every curve is fitted again, up to 2026.</p>
+        <div class="slider in" style="--i:3"><span>First year</span><input type="range" min="1961" max="2006" step="1" value="1961" id="startSlider"><b id="startOut">1961</b></div>
+        <table class="read in" style="--i:4" id="startTable"></table>
+        <p class="note" data-step="1">Line: 9.5 down to 8.3 million. Exponential: 11.2 down to 8.4. Logistic: always 7.7 to 8.0. <strong>Which years you use is part of your model.</strong> Say why.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>11 | Break it</h2></div>
+</section>
+
+<!-- 13 Break it: how far ahead? -->
+<section class="scene" data-enter="far">
+  <div class="body">
+    <div class="split2">
+      <div class="in chart" style="--i:1" id="farChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The client asks: "And in 2100?"</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="farBtn">Look to 2100</button></div>
+        <p data-step="1">Line 13.3, exponential 22.4, logistic 8.1 million. Nothing in 66 years of data can tell you which.</p>
+        <p class="note" data-step="2">The further ahead you go, the more the answer comes from the shape you chose, and the less from the data. Say how far ahead your forecast can be trusted, and stop there.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>11 | Break it</h2></div>
+</section>
+
+<!-- 14 Winning papers -->
+<section class="scene" data-enter="papers">
+  <div class="body">
+    <div class="two">
+      <div class="in" style="--i:1">
+        <div class="sheet short" id="petSheet"><div class="page">
+          <img src="../assets/papers/immc2024-team2024030-prediction.png" alt="Part of the pet paper: section 6.2, Predicting Total Pet Numbers, with three graphs of the number of pets in Shanghai, Shenzhen and New York over fifteen years, each close to a straight line.">
+        </div></div>
+        <p class="cap">Team 2024030, International Mathematical Modeling Challenge 2024: is a family ready to own a pet? Shown for study in class.</p>
+      </div>
+      <div class="stack">
+        <div class="row in" style="--i:2"><div><div class="who">Team</div><button class="timer" data-sec="360"></button></div><p><strong>Why this shape? Where do its numbers come from? Was it tested?</strong></p></div>
+        <div class="small-list in" style="--i:2"><p>Junior A: pet paper, pp. 18–19. Junior B: Pui Kiu pet paper, p. 22. Seniors: volleyball paper, pp. 23–25.</p></div>
+        <div class="small-list" data-step="1">
+          <p><strong>Pet, 2024030:</strong> a logistic, but the ceiling and growth rate are only in the code, with no source. Shanghai's ceiling, 30 million households, is more than its population: so far away that the curves look straight.</p>
+          <p><strong>Pet, Pui Kiu College:</strong> six trends in three shapes, with no reason for any shape. One has twelve decimal places.</p>
+          <p><strong>Volleyball:</strong> one number tried at 500 values, judged on the same matches it was fitted to.</p>
+        </div>
+        <p class="note" data-step="2">All three won. A judge would still ask: why this shape, and how did you test it?</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>12 | In winning papers</h2></div>
+</section>
+
+<!-- 15 Model Card and exit slip -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Alone</div><button class="timer" data-sec="240"></button></div><p><strong>Model Card 2: Fitting and forecasting.</strong> Use the template on the <a href="models.html">Model Cards page</a>. Your own words: when to use it, how it works, the AI test, two strengths, two weak points, one winning paper.</p></div>
+    <div class="row" data-step="1"><div><div class="who">Exit slip</div><button class="timer" data-sec="60"></button></div><p>(1) One sign in a problem that tells you to use this model. (2) Two curves fit your data almost equally well, but give very different forecasts. What do you do?</p></div>
+    <p class="display big blue-text" data-step="2" style="font-size:2.6rem">Next: Workshop 3, Graphs and networks.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>13 | Model Card</h2></div>
+</section>
+
+<script src="../sessions/live/live.js"></script>
+<script src="../assets/forecast-demos.js"></script>
+<script>
+(function () {
+  /* EDIT: the three team names. Names typed on a board in a Phase One session are remembered on this computer. */
+  var TEAMS = ["Junior Team A", "Junior Team B", "Senior Team"];
+  try {
+    var kept = JSON.parse(localStorage.getItem("wyhk-maths-team-names"));
+    if (Array.isArray(kept) && kept.length === TEAMS.length) TEAMS = kept.map(function (n, i) { return n || TEAMS[i]; });
+  } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var F = ForecastDemos, mil = F.mil;
+  var NAMES = { line: "Line", exp: "Exponential", logi: "Logistic" };
+  function row(cells, head) {
+    var tr = document.createElement("tr");
+    cells.forEach(function (c) { var td = document.createElement(head ? "th" : "td"); td.innerHTML = c; tr.appendChild(td); });
+    return tr;
+  }
+  function fill(table, headCells, rows) {
+    table.innerHTML = "";
+    table.appendChild(row(headCells, true));
+    rows.forEach(function (r) { table.appendChild(row(r)); });
+  }
+  function thousands(x) { return Math.round(x).toLocaleString("en-GB"); }
+
+  /* Scene 3: the data appear, and each team's gut feeling. */
+  var RANGES = ["below 7.5", "7.5–8", "8–8.5", "8.5–9", "above 9"];
+  var votes = TEAMS.map(function () { return null; });
+  TEAMS.forEach(function (team, i) {
+    var cell = document.createElement("div"), name = document.createElement("span"); name.textContent = team;
+    var g = document.createElement("div"); g.className = "btns";
+    RANGES.forEach(function (t) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t;
+      b.addEventListener("click", function () {
+        votes[i] = votes[i] === t ? null : t;
+        Array.prototype.forEach.call(g.children, function (o) { o.classList.toggle("on", o.textContent === votes[i]); });
+      });
+      g.appendChild(b);
+    });
+    cell.appendChild(name); cell.appendChild(g); $("votes").appendChild(cell);
+  });
+  var intro = F.chart($("introChart"), { start: { dots: 0, yMax: 10 } });
+  Live.onEnter("intro", function (alive) { intro.set({ dots: 0 }, 0); intro.set({ dots: 1 }, 2600, alive); });
+
+  /* Scene 4: the squares. */
+  var squares = F.squares($("squares"));
+  document.querySelector("#squares .fc-readout").appendChild($("sqBtns"));
+  Live.onEnter("squares", function () { squares.reset(); });
+  $("flatBtn").addEventListener("click", function () { squares.reset(); });
+  $("joinBtn").addEventListener("click", function () { squares.joinEnds(); });
+  $("bestBtn").addEventListener("click", function () { squares.best(); });
+
+  /* Scene 5: the three stories. */
+  var stories = F.stories($("stories"));
+  Live.onEnter("stories", function (alive) { stories.play(alive); });
+
+  /* Scene 6: fit the three shapes, and their gaps. */
+  var fit3 = F.chart($("fitChart"), { strip: true, start: { yMax: 10 } });
+  function showFit(m, alive) {
+    var show = {}; show[m] = 1;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-m]"), function (b) { b.classList.toggle("on", b.dataset.m === m); });
+    fit3.set({ show: { line: 0, exp: 0, logi: 0 }, gaps: null }, 0);
+    return fit3.set({ show: show, gaps: m }, 1300, alive);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-m]"), function (b) {
+    b.addEventListener("click", function () { showFit(b.dataset.m); });
+  });
+  Live.onEnter("fit3", function (alive) { showFit("line", alive); });
+
+  /* Scene 7: into the future, with the gut feelings. */
+  var future = F.chart($("futureChart"), { start: { yMax: 12, show: { line: 1, exp: 1, logi: 1 } } });
+  Live.onEnter("future", function () {
+    future.set({ x1: 2026, gov: 0 }, 0);
+    var said = TEAMS.map(function (t, i) { return votes[i] ? t + ": " + votes[i] : null; }).filter(Boolean);
+    $("gut").textContent = said.length ? "Your gut feelings, in millions: " + said.join(" · ") + "." : "Was your gut feeling inside this spread?";
+  });
+  $("goFuture").addEventListener("click", function () { future.set({ x1: 2046 }, 2600); });
+
+  /* Scene 8: hide the last years, then lift the curtain. */
+  var hidden = F.chart($("hiddenChart"), { start: { yMax: 10, to: 2011, cover: 1, show: { line: 1, exp: 1, logi: 1 } } });
+  function hiddenTable(cut) {
+    fill($("hiddenTable"), ["Fitted to 1961–" + cut, "Typical gap, hidden years", "2026"],
+      ["line", "exp", "logi"].map(function (m) {
+        var f = F.fit(m, 1961, cut);
+        return [NAMES[m], "<b>" + thousands(F.typicalGap(f, cut + 1, 2026)) + "</b> thousand", mil(f(2026))];
+      }).concat([["Real", "", mil(F.POP[2026])]]));
+  }
+  function hide(cut, alive) {
+    hidden.set({ to: cut, cover: 1 }, 0);
+    hiddenTable(cut);
+    return Promise.resolve();
+  }
+  Live.onEnter("hidden", function () { hide(2011); $("cut2019").textContent = "Hide from 2020"; });
+  $("liftBtn").addEventListener("click", function () { hidden.set({ cover: 0 }, 1600); });
+  $("cut2019").addEventListener("click", function () {
+    var to = hidden.state().to === 2011 ? 2019 : 2011;
+    $("cut2019").textContent = to === 2019 ? "Hide from 2012" : "Hide from 2020";
+    hide(to);
+  });
+
+  /* Scene 9: the logistic and the government's range. */
+  var range = F.chart($("rangeChart"), { start: { yMax: 10, x1: 2046, show: { logi: 1 } } });
+  Live.onEnter("range", function () { range.set({ gov: 0 }, 0); $("govBtn").textContent = "Add the government's forecast"; });
+  $("govBtn").addEventListener("click", function () {
+    var on = range.state().gov < .5;
+    $("govBtn").textContent = on ? "Take it away" : "Add the government's forecast";
+    range.set({ gov: on ? 1 : 0 }, 900);
+  });
+
+  /* Scene 10: polynomials of higher degree, fitted to 1961-2011. */
+  var poly = F.chart($("polyChart"), { start: { yMax: 12, x1: 2046, to: 2011, cover: .55, show: { poly: 1 }, deg: 1 } });
+  function showDeg(d) {
+    $("degOut").textContent = d;
+    poly.set({ deg: d }, 0);
+    var f = F.fit("poly", 1961, 2011, d);
+    fill($("polyTable"), ["Degree " + d, ""], [
+      ["R² on 1961–2011", "<b>" + F.rSquared(f, 1961, 2011).toFixed(4) + "</b>"],
+      ["Typical gap on hidden 2012–2026", "<b>" + thousands(F.typicalGap(f, 2012, 2026)) + "</b> thousand"],
+      ["Forecast for 2046", "<b>" + mil(f(2046)) + "</b> million"]
+    ]);
+  }
+  $("degSlider").addEventListener("input", function () { showDeg(+this.value); });
+  Live.onEnter("poly", function () { $("degSlider").value = 1; showDeg(1); });
+
+  /* Scene 12: move the first year. */
+  var start = F.chart($("startChart"), { start: { yMax: 12, x1: 2046, show: { line: 1, exp: 1, logi: 1 } } });
+  function showStart(y0) {
+    $("startOut").textContent = y0;
+    start.set({ from: y0 }, 0);
+    fill($("startTable"), ["Fitted to " + y0 + "–2026", "2046"], ["line", "exp", "logi"].map(function (m) {
+      return [NAMES[m], "<b>" + mil(F.fit(m, y0, 2026)(2046)) + "</b> million"];
+    }));
+  }
+  $("startSlider").addEventListener("input", function () { showStart(+this.value); });
+  Live.onEnter("start", function () { $("startSlider").value = 1961; showStart(1961); });
+
+  /* Scene 13: 2100. */
+  var far = F.chart($("farChart"), { start: { yMax: 12, x1: 2046, show: { line: 1, exp: 1, logi: 1 } } });
+  Live.onEnter("far", function () { far.set({ x1: 2046, yMax: 12 }, 0); $("farBtn").textContent = "Look to 2100"; });
+  $("farBtn").addEventListener("click", function () {
+    var to2100 = far.state().x1 < 2050;
+    $("farBtn").textContent = to2100 ? "Back to 2046" : "Look to 2100";
+    far.set(to2100 ? { x1: 2100, yMax: 24 } : { x1: 2046, yMax: 12 }, 2400);
+  });
+
+  /* 14: open the pet paper at Figure 6.1, the three forecasts */
+  Live.onEnter("papers", function () { var sh = $("petSheet"); sh.scrollTop = sh.scrollHeight; });
+})();
+</script>
+</body>
+</html>
