@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 1: Scoring and ranking</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../index.html"><img class="wy-signature" src="../assets/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"></a>
+  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 1 of 6</div>
+</div></header>
+
+<main class="wrap">
+  <p class="kicker">Model Workshop 1 of 6 · Scoring and ranking</p>
+  <h1>Scoring and ranking: choosing the best option</h1>
+  <p class="lede">Many competition problems ask you to choose the best option, or to put options in order: the best trail, the best league format, which families should keep a pet. Today you learn the model behind all of them. You will do it by hand first, then with an AI agent, then try to break it, then find it in winning papers. 75 minutes, in your team.</p>
+
+  <div class="rule">
+    <p><strong>Today's rule: hand first, then AI.</strong> The AI does the long calculations, but only after it gets the same answers as your hand example. If it does not, you find out why before you use it. The AI never chooses your model, and every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Words you will meet</span>
+    <div class="table-wrap">
+    <table class="left">
+      <tr><th>English</th><th>中文</th><th>What it means here</th></tr>
+      <tr><td>option</td><td>選項</td><td>one of the things you choose between, such as a trail</td></tr>
+      <tr><td>criterion, criteria</td><td>準則</td><td>one thing that "best" depends on, such as how much climbing there is</td></tr>
+      <tr><td>rescale to 0–1</td><td>化成 0 至 1</td><td>put every criterion on the same scale: the best option scores 1, the worst scores 0 (Session 3 called this normalising)</td></tr>
+      <tr><td>weight</td><td>權重</td><td>how much one criterion counts; the weights add up to 1</td></tr>
+      <tr><td>weighted mean</td><td>加權平均數</td><td>multiply each score by its weight, then add</td></tr>
+      <tr><td>TOPSIS</td><td>TOPSIS 法</td><td>ranking options by their distance from the best and the worst point</td></tr>
+      <tr><td>AHP</td><td>層次分析法</td><td>getting weights by comparing two criteria at a time (<a href="../labs/01-weights.html">Skills Lab 1</a>)</td></tr>
+      <tr><td>consistency ratio (CR)</td><td>一致性比率</td><td>one number for how much the comparisons disagree with each other</td></tr>
+      <tr><td>entropy weights</td><td>熵權法</td><td>weights worked out from how different the options are</td></tr>
+      <tr><td>rank reversal</td><td>排名逆轉</td><td>adding or removing one option changes the order of the others</td></tr>
+      <tr><td>double counting</td><td>重複計算</td><td>the same thing counted twice under two names</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <h2 class="wy-section-title"><span class="num">1</span>Which problems need this model?</h2>
+  <p>Eight problems. Some of them are from real competitions.</p>
+  <div class="table-wrap">
+  <table class="left">
+    <tr><th>Card</th><th>Problem</th></tr>
+    <tr><td>1</td><td>Which of six districts should get Hong Kong's next public swimming pool?</td></tr>
+    <tr><td>2</td><td>How many people will visit Hong Kong in 2035?</td></tr>
+    <tr><td>3</td><td>Is a family suitable to keep a pet? (IMMC 2024)</td></tr>
+    <tr><td>4</td><td>Which format is best for a new international sports league? (IMMC 2025)</td></tr>
+    <tr><td>5</td><td>How long does it take to empty the school hall after assembly?</td></tr>
+    <tr><td>6</td><td>How fast would flu spread through a class of 30?</td></tr>
+    <tr><td>7</td><td>Rank ten Hong Kong beaches for a family day out.</td></tr>
+    <tr><td>8</td><td>What is the cheapest way to hire coaches for Sports Day?</td></tr>
+  </table>
+  </div>
+  <ol class="tasks">
+    <li><span class="tag">Alone · 2 min</span> Which cards ask you to <strong>choose or rank</strong>? Write their numbers.</li>
+    <li><span class="tag">Team · 3 min</span> Agree as a team. Underline the words in each card that told you.</li>
+  </ol>
+  <details>
+    <summary>My answers: open when your team agrees</summary>
+    <p>Cards 1, 3, 4 and 7 ask you to choose or rank. The words that tell you: <strong>which … should</strong>, <strong>suitable</strong>, <strong>best</strong>, <strong>rank</strong>. Watch for "most", "compare" and "index" too.</p>
+    <p>Card 3 is a yes-or-no question, but you still need a score: a family passes if its score is above a line. The other four cards need models from later workshops: card 2 predicts a number from data (Workshop 2), card 5 is about paths and bottlenecks (Workshop 3), card 6 is change over time with chance in it (Workshops 4 and 5), and card 8 is finding the cheapest plan under rules (Workshop 6).</p>
+    <p>Real problems often need two models. In 2024 the pet problem also asked for a prediction; in 2025 the winning league papers also played thousands of pretend seasons on a computer.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">2</span>How it works, by hand</h2>
+  <p>Every scoring and ranking model has the same four steps.</p>
+  <ol>
+    <li><strong>List the criteria.</strong> For each one, say whether a higher value or a lower value is better.</li>
+    <li><strong>Rescale each criterion to 0–1.</strong> If higher is better: (value − smallest) ÷ (largest − smallest). If lower is better: (largest − value) ÷ (largest − smallest). Either way, the best option scores 1 and the worst scores 0.</li>
+    <li><strong>Choose weights</strong> that add up to 1. There are three common ways.
+      <ul>
+        <li><em>Argue in words</em>, as you did in Session 3: "shade counts 0.3 because heat is the biggest danger."</li>
+        <li><em>AHP</em>: compare two criteria at a time ("shade matters 2 times as much as climb"), and the comparisons give the weights. The consistency ratio checks that the comparisons agree with each other. Below 0.1 is the usual limit.</li>
+        <li><em>Entropy weights</em>: a criterion on which the options are all about the same cannot help you choose, so it gets a small weight. A criterion on which the options are very different gets a large weight.</li>
+      </ul>
+    </li>
+    <li><strong>Combine</strong> the scores into one number for each option. Two common ways:
+      <ul>
+        <li><em>Weighted mean</em>: multiply each score by its weight and add.</li>
+        <li><em>TOPSIS</em>: with two criteria, each option is a point on a graph. The best possible option is the corner (1, 1) and the worst is (0, 0). Find each option's distance to both corners with Pythagoras' theorem. Then
+          <p class="sentence">closeness = distance to worst ÷ (distance to best + distance to worst)</p>
+          An option at the best corner has closeness 1; at the worst corner, 0. A higher closeness is better.</li>
+      </ul>
+    </li>
+  </ol>
+  <figure class="tile">
+    <svg viewBox="0 0 340 300" role="img" aria-label="A square graph from 0 to 1 on both axes. One option is a point inside the square, with one dashed line to the best corner at the top right and another to the worst corner at the bottom left." style="width:100%;max-width:24rem;height:auto;display:block">
+      <rect x="60" y="20" width="240" height="240" fill="none" stroke="#a7a9ac" stroke-width="1"/>
+      <line x1="60" y1="260" x2="300" y2="260" stroke="#231f20" stroke-width="1.2"/>
+      <line x1="60" y1="260" x2="60" y2="20" stroke="#231f20" stroke-width="1.2"/>
+      <line x1="228" y1="164" x2="300" y2="20" stroke="#004898" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="228" y1="164" x2="60" y2="260" stroke="#d7000f" stroke-width="2" stroke-dasharray="6 4"/>
+      <circle cx="300" cy="20" r="6" fill="#004898"/>
+      <circle cx="60" cy="260" r="6" fill="#d7000f"/>
+      <circle cx="228" cy="164" r="6" fill="#231f20"/>
+      <text x="292" y="12" font-size="13" text-anchor="end" fill="#004898">best (1, 1)</text>
+      <text x="114" y="254" font-size="13" fill="#d7000f">worst (0, 0)</text>
+      <text x="238" y="180" font-size="13" fill="#231f20">an option</text>
+      <text x="250" y="100" font-size="12" text-anchor="end" fill="#004898">to best</text>
+      <text x="92" y="200" font-size="12" fill="#d7000f">to worst</text>
+      <text x="180" y="288" font-size="13" text-anchor="middle" fill="#231f20">score on criterion 1</text>
+      <text x="22" y="140" font-size="13" text-anchor="middle" fill="#231f20" transform="rotate(-90 22 140)">score on criterion 2</text>
+      <text x="60" y="276" font-size="11" text-anchor="middle" fill="#6d6e71">0</text>
+      <text x="300" y="276" font-size="11" text-anchor="middle" fill="#6d6e71">1</text>
+      <text x="50" y="264" font-size="11" text-anchor="end" fill="#6d6e71">0</text>
+      <text x="50" y="24" font-size="11" text-anchor="end" fill="#6d6e71">1</text>
+    </svg>
+    <figcaption>TOPSIS with two criteria. With three or more criteria you cannot draw it, but the sum is the same: square each difference, add them all, take the square root.</figcaption>
+  </figure>
+  <p>With unequal weights, multiply each 0–1 score by its weight first. The best point is then the weights themselves, and the worst point is still all zeros.</p>
+
+  <div class="tile">
+    <span class="label">Hand example</span>
+    <p>A Form 1 class will do a short walk. There are three choices. Less climbing is better; more shade is better. The two criteria count equally.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Walk</th><th>Climb (m)</th><th>Shade (% of the path)</th></tr>
+      <tr><td>P</td><td>300</td><td>20</td></tr>
+      <tr><td>Q</td><td>400</td><td>50</td></tr>
+      <tr><td>R</td><td>500</td><td>35</td></tr>
+    </table>
+    </div>
+  </div>
+  <p><strong>Team time: 20 minutes.</strong> Graph paper and a calculator, no computer.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone</span> Rescale both criteria to 0–1. Which walk scores 1 for climb? Which scores 1 for shade?</li>
+    <li><span class="tag">Alone</span> Work out each walk's weighted mean, with weight 0.5 for each criterion. Put the walks in order.</li>
+    <li><span class="tag">Team</span> On graph paper, draw axes from 0 to 1, with 10 squares for 1. Climb score goes across, shade score goes up. Plot P, Q and R. Mark the best corner and the worst corner. Find each walk's distance to both corners with Pythagoras' theorem, then its closeness. Is the order the same as in task 2?</li>
+    <li><span class="tag">Team</span> In task 3 you left out the weights of 0.5. Why does that not change the closeness?</li>
+    <li><span class="tag">Team</span> Now weights by comparison, as in AHP, with three criteria. A team says: shade matters 2 times as much as climb, and climb matters 2 times as much as length. If the team is consistent, how many times as much does shade matter as length? Find the three weights as fractions that add up to 1. Another team says shade matters only 3 times as much as length. Are its comparisons consistent?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when your team has all five</summary>
+    <p>Climb scores: P 1, Q 0.5, R 0. Shade scores: P 0, Q 1, R 0.5. P is best for climb and Q is best for shade.</p>
+    <p>Weighted means: P 0.5, Q 0.75, R 0.25. Order: Q, P, R.</p>
+    <p>P is at (1, 0): 1 from the best corner and 1 from the worst, so its closeness is 1 ÷ 2 = 0.5. Q is at (0.5, 1): 0.5 from the best corner and √(0.5² + 1²) ≈ 1.118 from the worst, so 1.118 ÷ 1.618 ≈ 0.691. R is at (0, 0.5): 1.118 from the best and 0.5 from the worst, so 0.5 ÷ 1.618 ≈ 0.309. Order: Q, P, R, the same as the weighted mean. The two ways do not always agree: you will see that later.</p>
+    <p>Equal weights of 0.5 make every distance half as long. The closeness is a fraction, and halving the top and the bottom of a fraction does not change it.</p>
+    <p>Shade : climb = 2 : 1 and climb : length = 2 : 1, so shade : climb : length = 4 : 2 : 1, and shade matters 4 times as much as length. The total is 7, so the weights are 4/7 ≈ 0.571, 2/7 ≈ 0.286 and 1/7 ≈ 0.143. The second team's "3 times" disagrees a little with its other two comparisons, which say 4. Real comparisons nearly always disagree a little. The consistency ratio measures how much.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">3</span>With an AI agent</h2>
+  <div class="tile">
+    <span class="label">Problem</span>
+    <p>The school is taking all of Form 1 on a Hiking Day. The teacher in charge, your client, has found five trails. Which trail should Form 1 walk?</p>
+  </div>
+  <p>The numbers are made up for this workshop.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Trail</th><th>Climb (m)</th><th>Coach ride from school (min)</th><th>Shade (% of the path)</th><th>Length (km)</th></tr>
+    <tr><td>A</td><td>520</td><td>36</td><td>58</td><td>5.5</td></tr>
+    <tr><td>B</td><td>380</td><td>18</td><td>36</td><td>6.0</td></tr>
+    <tr><td>C</td><td>430</td><td>40</td><td>48</td><td>4.0</td></tr>
+    <tr><td>D</td><td>600</td><td>12</td><td>40</td><td>6.5</td></tr>
+    <tr><td>E</td><td>400</td><td>60</td><td>30</td><td>5.0</td></tr>
+    <tr><th>Better if</th><td>lower</td><td>lower</td><td>higher</td><td>lower</td></tr>
+    <tr><th>Client's weight</th><td>0.3</td><td>0.2</td><td>0.3</td><td>0.2</td></tr>
+  </table>
+  </div>
+  <p>The client's reasons: some Form 1 students are not fit, so a steep trail means some cannot finish (climb 0.3). Hiking Day is often hot, and heat is the biggest danger (shade 0.3). A long coach ride costs money and uses up part of the day (0.2). The walk must fit between 9:30 and 2:30 (length 0.2).</p>
+  <p>Use the AI agent your coach has set up. If your team cannot use one, your coach types for you on the screen and you tell the coach exactly what to type. Copy each prompt below as it is; change only the parts in square brackets.</p>
+  <p><strong>Team time: 22 minutes.</strong> The Data lead types; everyone checks.</p>
+  <ol class="tasks">
+    <li><span class="tag">Test 1 · the short way</span> Ask the AI to do your hand example without telling it how:
+<pre class="code">Use TOPSIS with equal weights to rank three walks.
+Walk P: climb 300 m, shade 20%. Walk Q: climb 400 m, shade 50%. Walk R: climb 500 m, shade 35%.
+Less climb is better. More shade is better. Give each walk's closeness.</pre>
+      Do its closeness numbers match yours? Does its order match yours?</li>
+    <li><span class="tag">Test 2 · our way</span> Now tell it exactly how:
+<pre class="code">Three walks. Walk P: climb 300 m, shade 20%. Walk Q: climb 400 m, shade 50%. Walk R: climb 500 m, shade 35%.
+Less climb is better. More shade is better. Weights: climb 0.5, shade 0.5.
+Step 1. Rescale each criterion to 0-1. Higher is better: (value - smallest) / (largest - smallest).
+        Lower is better: (largest - value) / (largest - smallest).
+Step 2. Weighted mean of each option = sum of (weight x score).
+Step 3. TOPSIS on the 0-1 scores. Multiply each score by its weight. The best point is the
+        weights themselves (score 1 times its weight); the worst point is all zeros. For each
+        option give the distance to the best point, the distance to the worst point, and
+        closeness = distance to worst / (distance to best + distance to worst).
+Give one table with the scores, the weighted mean and the closeness of each option, to 3 decimal places.</pre>
+      Now do the numbers match your hand example? Do not go on until they do.</li>
+    <li><span class="tag">Test 3 · AHP</span> Test it on the comparisons from your hand example:
+<pre class="code">Use AHP to find weights for three criteria. Shade matters 2 times as much as climb.
+Climb matters 2 times as much as length. Shade matters 4 times as much as length.
+Give the weights to 3 decimal places and the consistency ratio (CR).</pre>
+      It must give your three fractions and a CR of 0. Why must the CR be exactly 0 here?</li>
+    <li><span class="tag">Five trails</span> Now the real problem, with the same three steps:
+<pre class="code">Five hiking trails. Criteria: climb (m, lower is better), coach ride (minutes, lower is better),
+shade (% of the path in shade, higher is better), length (km, lower is better).
+A: 520, 36, 58, 5.5
+B: 380, 18, 36, 6.0
+C: 430, 40, 48, 4.0
+D: 600, 12, 40, 6.5
+E: 400, 60, 30, 5.0
+Weights: climb 0.3, coach ride 0.2, shade 0.3, length 0.2.
+Step 1. Rescale each criterion to 0-1. Higher is better: (value - smallest) / (largest - smallest).
+        Lower is better: (largest - value) / (largest - smallest).
+Step 2. Weighted mean of each option = sum of (weight x score).
+Step 3. TOPSIS on the 0-1 scores. Multiply each score by its weight. The best point is the
+        weights themselves (score 1 times its weight); the worst point is all zeros. For each
+        option give the distance to the best point, the distance to the worst point, and
+        closeness = distance to worst / (distance to best + distance to worst).
+Give one table with the 0-1 scores, the weighted mean and the TOPSIS closeness of each trail,
+and the order of the trails by each method.
+Then give me [Google Sheets formulas / Python code for Google Colab] that do the same,
+so that I can change the numbers myself.</pre>
+      Junior Teams ask for Google Sheets formulas; the Senior Team asks for Python. Put the formulas or code in, and check that you get the AI's table. Which trail wins? Do the two methods agree?</li>
+    <li><span class="tag">Alone · calculator</span> Check one number yourself: trail B's weighted mean. Use the 0–1 scores from the AI's table.</li>
+    <li><span class="tag">Every team</span> Now your own weights. As a team, write six comparisons for the four criteria, each a sentence with a reason, for example "shade matters 3 times as much as length, because …". Then:
+<pre class="code">Here are our six comparisons for four criteria: climb, coach ride, shade, length.
+[your six comparisons]
+Use AHP. Give the weights to 3 decimal places and the consistency ratio (CR).
+If CR is above 0.1, tell us which comparison disagrees most with the others.
+Do not change any comparison yourself.</pre>
+      Check that the weights add up to 1 and that their order matches your sentences. If CR is above 0.1, your team decides what to change, not the AI. Run the five trails again with your weights. Does the winner change?</li>
+    <li><span class="tag">Writer</span> Add every prompt to your AI Log, with what came back and how you checked it.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when your sheet or code works</summary>
+    <p><strong>Test 1.</strong> Many AIs use the textbook version of TOPSIS. It gives P 0.377, Q 0.775, R 0.389: R comes second, not P. The textbook version does not rescale to 0–1. It divides each value by the square root of the sum of the squares of its column. That is not wrong, but it is not what we asked for, and it changes the order. If yours matched at once, ask the AI how it rescaled. This is why you test it on a hand example first.</p>
+    <p><strong>Test 2</strong> must give P 0.5, Q 0.691, R 0.309, and weighted means 0.5, 0.75, 0.25.</p>
+    <p><strong>Test 3</strong> must give 0.571, 0.286, 0.143 and CR = 0. Every comparison agrees with the others exactly (2 × 2 = 4), so there is nothing to disagree.</p>
+    <p><strong>Five trails.</strong> The 0–1 scores, in the order climb, coach ride, shade, length: A 0.36, 0.50, 1.00, 0.40; B 1.00, 0.88, 0.21, 0.20; C 0.77, 0.42, 0.64, 1.00; D 0, 1.00, 0.36, 0; E 0.91, 0, 0, 0.60.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Trail</th><th>Weighted mean</th><th>TOPSIS closeness</th></tr>
+      <tr><td>C</td><td>0.708</td><td>0.683</td></tr>
+      <tr><td>A</td><td>0.589</td><td>0.582</td></tr>
+      <tr><td>B</td><td>0.579</td><td>0.554</td></tr>
+      <tr><td>E</td><td>0.393</td><td>0.446</td></tr>
+      <tr><td>D</td><td>0.307</td><td>0.357</td></tr>
+    </table>
+    </div>
+    <p>Both methods give C, A, B, E, D. Trail C wins clearly. A and B are very close.</p>
+    <p><strong>Trail B by hand:</strong> 0.3 × 1 + 0.2 × 0.875 + 0.3 × 0.214 + 0.2 × 0.2 ≈ 0.3 + 0.175 + 0.064 + 0.04 = 0.579.</p>
+    <p><strong>Your own weights</strong> give your own answer. If your winner is not C, find the weight that made the difference. That is the sentence your client will ask about.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">4</span>Break it</h2>
+  <p>A model you have not tried to break is a model you do not understand. Use your sheet or code: the AI does the sums, you find the reasons.</p>
+  <ol class="tasks">
+    <li><span class="tag">Every team</span> The client finds a sixth trail. Trail F: climb 800 m, coach ride 54 min, shade 95%, length 7.0 km. Nobody would choose it. Add it and run both methods again. What happens to A and B? Look at the shade column to find out why.</li>
+    <li><span class="tag">Every team</span> Go back to five trails. A teammate says: "We forgot walking time!" A common hiking rule allows 1 hour for every 5 km, plus 1 hour for every 600 m of climb. Work out each trail's walking time in minutes. Add it as a fifth criterion with weight 0.2, and multiply the other four weights by 0.8. What changes? Why is this unfair?</li>
+    <li><span class="tag">Extra</span> Change each of the client's four weights by 10%, up and then down, one at a time: eight changes. After each change, divide all four weights by their new total so they add up to 1 again. Ask the AI to do this in one go, but check one of the eight yourself. Does trail C ever lose?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>Trail F.</strong> Weighted mean: C 0.631, B 0.569, A 0.529, D 0.422, E 0.419, F 0.325. TOPSIS: C 0.586, B 0.538, A 0.532, E 0.462, F 0.429, D 0.425. A and B swap places, because of a trail nobody would choose. This is <strong>rank reversal</strong>.</p>
+    <p>Why: F's 95% shade is the new top of the shade scale. Before, A's shade lead over B (58% against 36%) was 22 ÷ 28 ≈ 0.79 of the whole range. Now it is 22 ÷ 65 ≈ 0.34. Shade still has weight 0.3, but A's lead in shade is now worth less than half as much.</p>
+    <p>A fix: decide the ends of each scale before you look at the options, from what is possible, not from the list. For example, shade from 0% to 100%, climb from 0 m to 1000 m, coach ride from 0 to 90 minutes, length from 0 to 10 km. Then a new option cannot move the scale. With these ends, trails A to E come in the order C, B, A, D, E, with or without F. (A and B are in a different order from your first answer, because the scale changed. Say in your paper which ends you chose, and why.)</p>
+    <p><strong>Walking time.</strong> A 118, B 110, C 91, D 138, E 100 minutes. Weighted mean: C 0.766, B 0.583, A 0.556, E 0.476, D 0.246. A and B swap again, and C moves far ahead. Walking time is worked out from length and climb, so those two are now counted twice: together they carry 0.6 of the weight instead of 0.5, and shade falls from 0.3 to 0.24. Nobody decided that. This is <strong>double counting</strong>. Fix: leave out a criterion that is made from others, or keep it and leave out the ones it is made from.</p>
+    <p><strong>Extra.</strong> C wins all eight changes, by both methods, and its lead is never less than 0.08. So "trail C" is a safe answer. A and B are not: they swap places in four of the sixteen results (climb up 10%, or shade down 10%). Their order is not safe, and a paper should say so.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">5</span>In winning papers</h2>
+  <p>Three winning papers, three ways to choose weights. Each team takes one. You have the papers from Phase One. The page numbers are the ones printed on each page.</p>
+  <ul>
+    <li><strong>Junior Team A:</strong> the pet paper, Team 2024030, pages 8 and 9.</li>
+    <li><strong>Junior Team B:</strong> the volleyball paper, Team 2025017, page 9.</li>
+    <li><strong>Senior Team:</strong> the football paper, Team 2025006, pages 10 to 13 and Appendix A on page 30.</li>
+  </ul>
+  <ol class="tasks">
+    <li><span class="tag">Team · 6 min</span> Answer three questions about your paper. (1) Where do the weights come from? (2) Which of today's four steps can you find, and on which page? (3) What is the one question a judge would ask the team about its weights?</li>
+    <li><span class="tag">Writer · 1 min each</span> Tell the other teams your three answers. Then decide together: which way of choosing weights would you trust most, and why?</li>
+  </ol>
+  <details>
+    <summary>What I found: open after the reports</summary>
+    <p><strong>Pet paper.</strong> AHP: ten comparisons of five criteria (pages 8–9), giving weights 0.125, 0.103, 0.426, 0.051 and 0.295 for space, time, money, age and experience. Each family's scores are combined with a weighted mean, and a family passes above 0.6. The team checks the consistency ratio (0.09, below 0.1), though one number in the check is misprinted. A judge would ask: where do the comparisons come from? The paper says reference [1]; open it and see whether it supports "money matters more than space".</p>
+    <p><strong>Volleyball paper.</strong> Weights of 40%, 40% and 20%, argued in words. Easy to read, and easy to disagree with. A judge would ask: why 40 and not 30?</p>
+    <p><strong>Football paper.</strong> All four steps. AHP weights on page 10, from the comparison tables in Appendix A. The scores can be rebuilt with today's 0–1 rescaling, lower is better, and a weighted mean (see the <a href="../read-2025006.html">reading guide</a>). But the team never checks its comparisons, and one table has a consistency ratio of about 0.21, twice the usual limit. The top two formats score 0.721 and 0.704: so close that the way the weights are worked out decides the winner. A judge would ask: did you check?</p>
+    <p>Another Hong Kong team, Pui Kiu College (Team 2024020), was also an Outstanding Winner on the 2024 pet problem, and also used AHP. Its paper is free on the <a href="https://immchallenge.org/2024-results/">IMMC 2024 results page</a>.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">6</span>Your Model Card</h2>
+  <p>Fill in Model Card 1 on its own, in your own words. Use the template on the <a href="models.html">Model Cards page</a>. By Workshop 6 you will have six cards: your menu of models for a competition.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone · 4 min</span> Fill in Model Card 1: Scoring and ranking.</li>
+    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) one sign in a problem that tells you to use this model; (2) your AI gives a different answer from your hand example. What do you do first?</li>
+  </ol>
+
+  <h2 class="wy-section-title"><span class="num">7</span>Senior Team: go further</h2>
+  <p>About 20 minutes more, with the AI doing the calculations and you doing the checking.</p>
+  <ol class="tasks">
+    <li><span class="tag">Entropy weights</span> Ask the AI for the entropy weights of the four criteria for the five trails, from the 0–1 scores. Test it first: add a fifth column in which all five trails have the same value (say, 3 toilets each). That column cannot help you choose, so its weight must come out as 0, or the AI must say it cannot use it. Then compare the entropy weights with the client's. Does the winner change? What do entropy weights measure that the client's weights do not?</li>
+    <li><span class="tag">Two versions of TOPSIS</span> Ask the AI to run the textbook version of TOPSIS (the one from Test 1) on the five trails, with the client's weights. Which trail wins now? Look at the largest value divided by the smallest in each column. Why does the coach ride count for so much more in the textbook version?</li>
+    <li><span class="tag">Check a paper</span> Type one comparison table from Appendix A of the football paper (page 30) into the AI and ask for the weights and the consistency ratio. Check its weights with the geometric-mean method from <a href="../labs/01-weights.html">Skills Lab 1</a>. Then write the two sentences the team should have put in its paper.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried all three</summary>
+    <p><strong>Entropy weights</strong> (one common version; your AI may use another and get slightly different numbers): climb 0.215, coach ride 0.219, shade 0.284, length 0.282. The order of the trails does not change: C, A, B, E, D. Entropy weights measure how spread out the scores are, not what matters to Form 1. A client who cares most about safety would not accept weights that ignore safety, however spread out the data are.</p>
+    <p><strong>Textbook TOPSIS:</strong> B 0.610, A 0.592, C 0.563, D 0.562, E 0.299. Trail C falls to third. The coach ride runs from 12 to 60 minutes: the largest is 5 times the smallest. For the other criteria the largest is less than 2 times the smallest. The textbook version keeps those differences, so the coach ride counts most, and B and D have the shortest rides. Our 0–1 rescaling stretches every criterion to the same 0 to 1. Neither version is "right". A paper must say which one it used and why, and check whether the other gives the same winner.</p>
+    <p><strong>The football paper:</strong> by the geometric-mean method, the first table (A.1) gives weights of about 0.547, 0.140, 0.106, 0.050 and 0.157. The AI's weights may differ a little in the second or third decimal place if it uses the exact method. The consistency ratio is about 0.21. Two sentences, for example: "Our comparison table had a consistency ratio of 0.21, above the usual limit of 0.1. The comparison of … with … disagreed most, so we discussed it again and changed it from … to …, which brought the ratio down to …."</p>
+  </details>
+
+  <div class="tile">
+    <span class="label">Scoring and ranking in one box</span>
+    <p><strong>Use it when</strong> the problem asks you to choose the best, rank, or give a score, and "best" depends on several things measured in different units.</p>
+    <p><strong>Steps:</strong> criteria and directions; rescale to 0–1; weights that add up to 1, with reasons; combine by weighted mean or TOPSIS.</p>
+    <p><strong>With AI:</strong> tell it the exact steps; test it on the hand example first; check one number yourself.</p>
+    <p><strong>Weak points:</strong> the weights are judgements; adding an option can change the order of the others; a criterion made from others counts twice; different versions of the same method can give different winners.</p>
+    <p><strong>What a judge wants:</strong> a reason for every weight, a test of what happens when the weights change, and an honest word about which places in your ranking are safe and which are not.</p>
+  </div>
+
+  <p class="note">Model Workshop 1 of 6. Next: Workshop 2, Fitting and forecasting. If you have done <a href="../labs/01-weights.html">Skills Lab 1</a>, you have already built AHP weights in a sheet: today the AI does that part, and you check it.</p>
+</main>
+
+<footer class="site"><div class="wrap"><span>Wah Yan College, Hong Kong · Maths Team</span><span>Model Workshop 1</span></div></footer>
+</body>
+</html>
