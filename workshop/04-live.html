@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 4 Live: Change over time</title>
+<link rel="stylesheet" href="../sessions/live/live.css">
+<style>
+/* Styles for this lesson only. Shared styles live in sessions/live/live.css. */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem .6rem; }
+.card { border: 0.07rem solid var(--frame); padding: .15rem .7rem .2rem; font-size: .9rem; line-height: 1.16; display: flex; flex-direction: column; gap: .2rem; }
+.card .n { font-family: var(--font-display); font-size: 1.1rem; color: var(--blue); line-height: 1; }
+.card .tag { align-self: flex-start; font-size: .95rem; font-weight: 400; padding: 0 .6rem; border: 0.07rem solid var(--ink-muted); color: var(--ink-muted); margin-top: auto; }
+.card .tag.yes { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.card.new { border-color: var(--blue); }
+.votes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; font-size: 1.1rem; }
+.votes .btns { gap: .35rem; margin-top: .3rem; flex-wrap: wrap; }
+.votes .btn { padding: .05rem .45rem; font-size: 1rem; }
+.votes .q { color: var(--ink-muted); font-size: 1rem; display: block; margin-top: .4rem; }
+.split2 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 2.2rem; align-items: center; min-height: 0; }
+.split2 .stack p { margin: 0; }
+.tasks { margin: 0; padding-left: 1.3em; font-size: 1.25rem; display: flex; flex-direction: column; gap: .4rem; }
+.src { font-size: 1rem; color: var(--ink-muted); margin: .2rem 0 0; }
+.sheet.short { height: 52vh !important; }
+.small-list p { font-size: 1.1rem; margin: 0 0 .35rem; }
+.btns.small .btn { font-size: 1.2rem; padding: .2rem .8rem; }
+.slider { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 3.6em; gap: 1rem; align-items: center; font-size: 1.25rem; }
+.slider input { width: 100%; }
+.slider b { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; text-align: right; font-variant-numeric: tabular-nums; }
+.clock { display: flex; align-items: flex-end; gap: 1.2rem; }
+.clock b { font-family: var(--font-display); font-weight: 400; font-size: 3.6rem; color: var(--blue); line-height: 1; font-variant-numeric: tabular-nums; min-width: 3.4em; }
+.clock small { display: block; color: var(--ink-muted); font-size: 1.1rem; }
+.clock span { font-size: 1.2rem; line-height: 1.35; font-variant-numeric: tabular-nums; padding-bottom: .3rem; }
+.say { font-size: 1.25rem; min-height: 3.9em; }
+.say b { color: var(--blue); }
+.btn:disabled { opacity: .35; pointer-events: none; }
+.rule { font-family: var(--font-display); font-size: 2.3rem; line-height: 1.15; color: var(--blue); border: 0.14rem solid var(--blue); padding: .5rem 1rem; }
+.rule small { display: block; font-family: var(--font-sans); font-size: 1.1rem; color: var(--ink); margin-top: .3rem; }
+table.rows { font-size: 1.15rem; }
+table.rows th { font-size: 1.05rem; font-weight: 400; color: var(--ink-muted); }
+table.rows td, table.rows th { padding: .12rem .7rem; }
+table.rows tr.new td { color: var(--blue); }
+table.rows td:first-child, table.rows th:first-child { text-align: left; }
+.readout { display: flex; gap: 2.4rem; font-size: 1.15rem; }
+.readout b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 2.6rem; color: var(--blue); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.pic svg { max-height: 64vh; }
+.pic.mid svg { max-height: 46vh; }
+.pic.low svg { max-height: 30vh; }
+.eq { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.3; }
+.eq .blue-text { white-space: nowrap; }
+@media (max-width: 800px) { .cards, .split2, .votes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-reading="04.html">
+
+<!-- 1 Title -->
+<section class="scene blue title">
+  <span class="cross-v"></span><span class="cross-h"></span>
+  <div class="body">
+    <p class="kicker in" style="--i:5">Maths Team · Model Workshop 4 of 6</p>
+    <h1 class="display huge in" style="--i:7">Change over time</h1>
+    <p class="in" style="--i:9">A flu in a school of 763 boys, January 1978. How bad will it get, and why does it stop?</p>
+    <p class="kicker in" style="--i:14">Scroll down to begin</p>
+  </div>
+  <div class="foot bare"><h2></h2></div>
+</section>
+
+<!-- 2 Which problems need this model? -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="180"></button></div><p>Sixteen problems, four new. <strong>Which change because of what is there now?</strong> Which words told you?</p></div>
+    <div class="cards">
+      <div class="card in" style="--i:2"><span class="n">1</span>Which of six districts should get Hong Kong's next public swimming pool?<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:2"><span class="n">2</span>How many people will visit Hong Kong in 2035?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card in" style="--i:2"><span class="n">3</span>How long does it take to empty the school hall after assembly?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card in" style="--i:2"><span class="n">4</span>How fast would flu spread through a class of 30?<span class="tag yes" data-step="1">change over time</span></div>
+      <div class="card in" style="--i:3"><span class="n">5</span>Rank ten Hong Kong beaches for a family day out.<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:3"><span class="n">6</span>What is the cheapest way to hire coaches for Sports Day?<span class="tag" data-step="2">Workshop 6</span></div>
+      <div class="card in" style="--i:3"><span class="n">7</span>When will Hong Kong's population reach 8 million?<span class="tag" data-step="2">Workshop 2, or 4</span></div>
+      <div class="card in" style="--i:3"><span class="n">8</span>What is the quickest way from school to Kai Tak Stadium by public transport?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card in" style="--i:4"><span class="n">9</span>How many fans a minute can leave a stadium by its gates and bridges?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card in" style="--i:4"><span class="n">10</span>Is a family suitable to keep a pet? (IMMC 2024)<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:4"><span class="n">11</span>How many tickets will the school sell for next year's concert?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card in" style="--i:4"><span class="n">12</span>In what order should a school bus pick up students at nine stops?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card new in" style="--i:5"><span class="n">13</span>How many bees will a hive have next spring? (HiMCM 2022)<span class="tag yes" data-step="1">change over time</span></div>
+      <div class="card new in" style="--i:5"><span class="n">14</span>Rubbish goes into the harbour each day; the tide takes some out. How much builds up?<span class="tag yes" data-step="1">change over time</span></div>
+      <div class="card new in" style="--i:5"><span class="n">15</span>A rumour starts with 3 students. When has the whole school heard it?<span class="tag yes" data-step="1">change over time</span></div>
+      <div class="card new in" style="--i:5"><span class="n">16</span>How many fish can a farm take out each year and keep the same number?<span class="tag yes" data-step="1">change over time</span></div>
+    </div>
+    <p class="note" data-step="1">The words: <strong>spread, build up, each day, in, out</strong>. The change depends on what is there now.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"><h2>1 | Which model?</h2></div>
+</section>
+
+<!-- 3 The flu, and a gut feeling from each team -->
+<section class="scene">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic mid" style="--i:1">
+        <svg viewBox="0 0 1000 330" role="img" aria-label="A time line from 10 January to 4 February 1978: term begins on 10 January; a boy from Hong Kong has a fever from 15 to 18 January; on 22 January three boys are in the sick bay; after that, a question mark.">
+          <line x1="40" y1="190" x2="960" y2="190" stroke="#231f20" stroke-width="2"/>
+          <g font-size="24">
+            <line x1="40" y1="178" x2="40" y2="202" stroke="#231f20" stroke-width="2"/>
+            <text x="40" y="236" text-anchor="middle" style="fill:#6d6e71">10 Jan</text>
+            <text x="40" y="140" style="fill:#231f20">Term begins</text>
+            <rect x="225" y="178" width="148" height="24" style="fill:#004898"/>
+            <text x="299" y="236" text-anchor="middle" style="fill:#6d6e71">15–18 Jan</text>
+            <text x="225" y="70" style="fill:#004898">A boy from</text>
+            <text x="225" y="102" style="fill:#004898">Hong Kong</text>
+            <text x="225" y="134" style="fill:#004898">has a fever</text>
+            <circle cx="485" cy="190" r="12" style="fill:#d7000f"/>
+            <text x="485" y="236" text-anchor="middle" style="fill:#6d6e71">22 Jan</text>
+            <text x="485" y="102" text-anchor="middle" style="fill:#231f20">3 boys in</text>
+            <text x="485" y="134" text-anchor="middle" style="fill:#231f20">the sick bay</text>
+            <text x="760" y="140" text-anchor="middle" font-size="90" style="fill:#004898">?</text>
+            <text x="960" y="236" text-anchor="end" style="fill:#6d6e71">4 Feb</text>
+            <text x="40" y="300" font-size="22" style="fill:#6d6e71">763 boys aged 10 to 18, almost all living at school. About 130 adults work with them.</text>
+          </g>
+        </svg>
+        <p class="src">A real boarding school in the north of England. Report: British Medical Journal, 4 March 1978, p. 587.</p>
+      </div>
+      <div class="stack">
+        <p class="in" style="--i:2">Sunday 22 January 1978. Three boys are in the school's sick bay with flu. The school nurse asks:</p>
+        <p class="display in" style="--i:3;font-size:2.4rem;line-height:1.15">On the worst day, how many boys will be in bed? <span class="blue-text">How many will be ill in the end?</span></p>
+      </div>
+    </div>
+    <div class="row" data-step="1"><div><div class="who">Team</div><button class="timer" data-sec="60"></button></div>
+      <div><p><strong>Gut feeling.</strong> One minute, no sums. I will keep your answers.</p>
+        <div class="votes" id="votes" style="margin-top:.3rem"></div></div></div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>2 | A flu at school</h2></div>
+</section>
+
+<!-- 4 Three boxes -->
+<section class="scene" data-enter="boxes">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="boxPic"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Sort the 763 boys into <strong>three boxes</strong>. Each day, some move along the <strong>arrows</strong>. Nobody joins or leaves the school.</p>
+        <p class="in" style="--i:2">A first guess: each ill boy passes the flu to <strong>2 boys a day</strong>, and is ill for <strong>2 days</strong>.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="boxGo">Play the flu</button><button class="btn" type="button" id="boxAgain">Start again</button></div>
+        <div class="clock in" style="--i:3"><b id="boxDate">22 Jan</b><span><small>Each flying dot is 6 boys.</small></span></div>
+        <p data-step="1"><strong>Catch it</strong> needs an ill boy to meet a boy who can catch it: it depends on <strong>both</strong> boxes. <strong>Get better</strong> depends only on the ill box.</p>
+        <p class="note" data-step="2">The <strong>SIR model</strong>: S can catch it, I ill, R better. A box is a <strong>stock</strong>; an arrow is a <strong>flow</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>3 | Three boxes</h2></div>
+</section>
+
+<!-- 5 One step at a time -->
+<section class="scene" data-enter="step">
+  <div class="body">
+    <div class="split2">
+      <div class="in" style="--i:1">
+        <table class="rows" id="stepTable"><thead><tr><th>Date</th><th>Can catch it</th><th>Ill</th><th>Better</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="stack">
+        <p class="rule in" style="--i:2">next = now + (in − out) × step<small>Here a step is 1 day. The guess: b = 2 boys a day, ill for d = 2 days.</small></p>
+        <p class="in" style="--i:3">Catch it = b × ill × (can catch it ÷ 763). Only boys who can catch it count. Get better = ill ÷ d.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="stepNext">Next step</button><button class="btn" type="button" id="stepAll">Fill the rest</button><button class="btn" type="button" id="stepAgain">Start again</button></div>
+        <p class="say in" style="--i:4" id="stepSay">22 January: 760 can catch it, 3 ill, 0 better.</p>
+        <p class="note" data-step="1">One row a step, the same sums in every row: a spreadsheet. The AI can build it. <strong>You check row 1</strong> against these numbers.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>4 | One step at a time</h2></div>
+</section>
+
+<!-- 6 Smaller steps -->
+<section class="scene" data-enter="steps">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="stepsChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">A day is a long step: soon the flu <strong>triples</strong> in a day. Cut each day into smaller steps. Same rule, same guess.</p>
+        <div class="btns small in" style="--i:3"><button class="btn" type="button" data-h="1">1 day</button><button class="btn" type="button" data-h="0.5">½ day</button><button class="btn" type="button" data-h="0.25">¼ day</button><button class="btn" type="button" data-h="0.1">0.1 day</button><button class="btn" type="button" data-h="0.01">0.01 day</button></div>
+        <p class="say in" style="--i:3" id="stepsSay">Choose a step.</p>
+        <p data-step="1">Highest point: 377, 352, 329, 316, 309. The curve moves, then <strong>stops moving</strong>. Keep cutting the step until the answer stops changing.</p>
+        <p class="note" data-step="2">Small steps like these are <strong>Euler's method</strong>. From now on we use steps of 0.1 day: 130 rows for 13 days.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>5 | Smaller steps</h2></div>
+</section>
+
+<!-- 7 Fit the real flu -->
+<section class="scene" data-enter="fit">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="fitChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The <strong>real numbers</strong>: boys in bed each day. Move b and d until the curve runs through the dots.</p>
+        <div class="slider in" style="--i:3"><span>b, boys a day</span><input type="range" min="1" max="3" step="0.05" value="2" id="fitB"><b id="fitBOut">2.00</b></div>
+        <div class="slider in" style="--i:3"><span>d, days ill</span><input type="range" min="1" max="4" step="0.1" value="2" id="fitD"><b id="fitDOut">2.0</b></div>
+        <div class="readout in" style="--i:4;align-items:flex-end"><span>Typical gap<b id="fitGap">40</b></span><span>27 Jan, model<b id="fitPeak">311</b></span><span>27 Jan, real<b>298</b></span><button class="btn" type="button" id="fitBest">Best fit</button></div>
+        <p data-step="1" id="gut">Your gut feelings were …</p>
+        <p class="note" data-step="2">Best fit: <strong>b = 1.75, d = 2.2</strong>. 27 January: <strong>298 in bed</strong>, 39% of the school. Model: 298.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>6 | The real flu</h2></div>
+</section>
+
+<!-- 8 One boy's chain: R0 -->
+<section class="scene" data-enter="chain">
+  <div class="body">
+    <div class="split2">
+      <div class="in" style="--i:1"><div class="pic low" id="chainPic"></div><div class="pic low" id="r0Chart" style="margin-top:.6rem"></div></div>
+      <div class="stack">
+        <p class="in" style="--i:2">At the start, almost every boy can catch it. One ill boy passes it to 1.75 boys a day, for 2.2 days: <strong>R0 = 1.75 × 2.2 = 3.85 boys</strong>. Each of them passes it on again …</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="chainGo">Play the chain</button></div>
+        <p data-step="1">Five steps along the chain, and it needs more boys than the school has. <strong>Move R0</strong>:</p>
+        <div class="slider" data-step="1"><span>R0</span><input type="range" min="0.5" max="5" step="0.05" value="3.85" id="r0"><b id="r0Out">3.85</b></div>
+        <div class="readout" data-step="1"><span>Worst day<b id="r0Peak">298</b></span><span>Ever ill<b id="r0Ever">747</b></span></div>
+        <p class="note" data-step="2">R0 above 1: the flu grows. Below 1: it dies out. Say it "R nought": the most important number in the model.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>7 | One boy's chain</h2></div>
+</section>
+
+<!-- 9 Why does it turn? -->
+<section class="scene" data-enter="turn">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="turnChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Nobody stopped the flu. <strong>So why did it turn on 27 January?</strong></p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="turnGo">Play</button></div>
+        <p class="in" style="--i:3">Each ill boy now passes it to R0 × (can catch it ÷ 763) =</p>
+        <div class="clock in" style="--i:3"><b id="turnGauge">3.83</b><span><small id="turnDate">22 Jan</small><span id="turnWord">boys: the ill box grows</span></span></div>
+        <p class="note" data-step="1">Below 1, the ill box shrinks. That happens when fewer than 1 boy in 3.85, about <strong>26%</strong>, can still catch it. The flu runs out of boys to infect.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>8 | Why it turns</h2></div>
+</section>
+
+<!-- 10 You have seen this curve before -->
+<section class="scene" data-enter="seen">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="seenChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">At the start the flu grows about <strong>3 times a day</strong>: the exponential of Workshop 2. Now take away the "get better" arrow.</p>
+        <div class="btns small choice in" style="--i:3"><button class="btn" type="button" data-seen="with">With "get better"</button><button class="btn" type="button" data-seen="without">Take it away</button></div>
+        <p class="eq in" style="--i:3" data-step="1">ill next = ill + 1.75 × ill × (1 − ill ÷ 763) × step<br><span class="muted">Workshop 2:</span> <span class="blue-text">P next = P + r × P × (1 − P ÷ K)</span></p>
+        <p class="note" data-step="2">The <strong>logistic</strong> of Workshop 2. There you fitted it to numbers. Here it comes from a reason: an ill boy can only pass it to boys who have not had it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>9 | Seen it before</h2></div>
+</section>
+
+<!-- 11 What if? -->
+<section class="scene" data-enter="whatif">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="ifChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The nurse asks: <strong>what would have kept the worst day under 100 boys in bed?</strong> Suppose a flu jab before term always works.</p>
+        <div class="slider in" style="--i:3"><span>Jab before term</span><input type="range" min="0" max="80" step="1" value="0" id="ifJab"><b id="ifJabOut">0%</b></div>
+        <div class="slider in" style="--i:3"><span>Fewer meetings</span><input type="range" min="0" max="80" step="1" value="0" id="ifCut"><b id="ifCutOut">0%</b></div>
+        <p class="src in" style="--i:3">Fewer meetings: no assemblies or team games, meals in shifts. It makes b smaller.</p>
+        <div class="readout in" style="--i:4"><span>Worst day<b id="ifPeak">298</b></span><span>Ever ill<b id="ifEver">747</b></span></div>
+        <p class="note" data-step="1">Jab <strong>40%</strong> of the boys, or cut meetings by <strong>52%</strong>. Jab 74% (1 − 1 ÷ 3.85) and the flu cannot grow at all. The model tests a plan before anyone falls ill.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>10 | What if?</h2></div>
+</section>
+
+<!-- 12 Team time with an AI agent -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="1200"></button></div>
+      <div><p>Twenty minutes. Open the <a href="04.html#ai">reading version, section 3</a>, and copy the prompts from there. The AI does every sum; your job is to check it.</p>
+      <ol class="tasks" style="margin-top:.7rem">
+        <li><strong>Test 1: one step.</strong> b = 2, d = 2, steps of 1 day. Row 1 must be 754.02, 7.48 and 1.50.</li>
+        <li><strong>Test 2: the real flu.</strong> b = 1.75, d = 2.2, steps of 0.1 day. On 27 January: about 298 ill.</li>
+        <li><strong>The nurse's questions.</strong> How many boys need a jab? Which helps more: jabs or fewer meetings?</li>
+        <li><strong>Our school.</strong> Change 763 to our number of students. What else is different for us, and which box or arrow does it change?</li>
+      </ol></div></div>
+    <div class="cycle jobs in" style="--n:4;--i:2">
+      <div class="node"><h3>Data lead</h3><p>Types the prompts, runs the sheet or code.</p></div>
+      <div class="node"><h3>Modeller</h3><p>Checks row 1 and 27 January. Do the three boxes still add up to 763?</p></div>
+      <div class="node"><h3>Team lead</h3><p>Decides the boxes and the arrows, and why.</p></div>
+      <div class="node"><h3>Writer</h3><p>Keeps the AI Log, and writes the answer for the nurse.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>11 | Team time with an AI</h2></div>
+</section>
+
+<!-- 13 Break it -->
+<section class="scene" data-enter="break">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="breakChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">A model that works only on a good day is not ready. <strong>Break it.</strong></p>
+        <div class="btns small choice in" style="--i:3"><button class="btn" type="button" data-break="ten">Steps of 10 days</button><button class="btn" type="button" data-break="count">Count the ill</button><button class="btn" type="button" data-break="one">One ill boy</button></div>
+        <p class="say in" style="--i:3" id="breakSay">Choose what to try.</p>
+        <p class="note" data-step="1">Check every run: no negative boys, boxes that add up to 763, and a step much shorter than anything that happens in it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>12 | Break it</h2></div>
+</section>
+
+<!-- 14 Winning papers -->
+<section class="scene">
+  <div class="body">
+    <div class="two">
+      <div class="in" style="--i:1">
+        <div class="sheet short"><div class="page">
+          <img src="../assets/papers/immc2024-team2024030-logistic-step.png" alt="Part of the pet paper, section 6.1, Logistic Growth Model for Population Projection: a differential equation (6.1), its discrete form for annual predictions (6.2), N next year equals N this year plus r times N times one minus N over K, and equation (6.3) for the proportion suitable for pet ownership.">
+        </div></div>
+        <p class="cap">Team 2024030, International Mathematical Modeling Challenge 2024, page 18. Shown for study in class.</p>
+      </div>
+      <div class="stack">
+        <div class="row in" style="--i:2"><div><div class="who">Team</div><button class="timer" data-sec="360"></button></div><p><strong>The box? The arrow? The step: is it short enough?</strong></p></div>
+        <div class="small-list in" style="--i:2"><p>Junior A: pet paper, p. 18. Junior B: volleyball paper, pp. 11–12. Seniors: the bee problem, HiMCM 2022 A.</p></div>
+        <div class="small-list" data-step="1">
+          <p><strong>Pet, 2024030:</strong> households; r × N × (1 − N ÷ K) more a year; a step of one year, fine for 1% growth. Check (6.3): do its words match its formula?</p>
+          <p><strong>Volleyball, 2025017:</strong> each country's rating; + 20 × (result − expected) after each round; one round a month.</p>
+          <p><strong>Bees, HiMCM 2022 A:</strong> eggs, young bees, workers; eggs laid, growing up, dying.</p>
+        </div>
+        <p class="note" data-step="2">A judge would ask: where do the arrows' numbers come from?</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>13 | In winning papers</h2></div>
+</section>
+
+<!-- 15 Model Card and exit slip -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Alone</div><button class="timer" data-sec="240"></button></div><p><strong>Model Card 4: Change over time.</strong> Use the template on the <a href="models.html">Model Cards page</a>. Your own words: when to use it, how it works, the AI test, two strengths, two weak points, one winning paper.</p></div>
+    <div class="row" data-step="1"><div><div class="who">Exit slip</div><button class="timer" data-sec="60"></button></div><p>(1) One sign in a problem that tells you to draw boxes and arrows. (2) Why did the flu turn before every boy had caught it?</p></div>
+    <p class="display big blue-text" data-step="2" style="font-size:2.6rem">Next: Workshop 5, Chance. The same flu, with dice.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>14 | Model Card</h2></div>
+</section>
+
+<script src="../sessions/live/live.js"></script>
+<script src="../assets/dynamic-demos.js"></script>
+<script>
+(function () {
+  /* EDIT: the three team names. Names typed on a board in a Phase One session are remembered on this computer. */
+  var TEAMS = ["Junior Team A", "Junior Team B", "Senior Team"];
+  try {
+    var kept = JSON.parse(localStorage.getItem("wyhk-maths-team-names"));
+    if (Array.isArray(kept) && kept.length === TEAMS.length) TEAMS = kept.map(function (n, i) { return n || TEAMS[i]; });
+  } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var D = DynamicDemos, whole = D.whole, date = D.date;
+  var BLUE = "#004898", RED = "#d7000f", INK = "#231f20", FRAME = "#a7a9ac", MUTED = "#6d6e71";
+  function f2(x) { return x.toFixed(2); }
+
+  /* Scene 3: two gut feelings from each team. */
+  var ASK = [
+    { q: "Worst day, in bed at once", opts: ["under 50", "50–150", "150–250", "250–400", "over 400"] },
+    { q: "Ill in the end, of 763", opts: ["under 100", "100–300", "300–500", "500–700", "over 700"] }
+  ];
+  var votes = TEAMS.map(function () { return [null, null]; });
+  TEAMS.forEach(function (team, i) {
+    var cell = document.createElement("div"), name = document.createElement("strong"); name.textContent = team;
+    cell.appendChild(name);
+    ASK.forEach(function (a, j) {
+      var q = document.createElement("span"); q.className = "q"; q.textContent = a.q; cell.appendChild(q);
+      var g = document.createElement("div"); g.className = "btns";
+      a.opts.forEach(function (t) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t;
+        b.addEventListener("click", function () {
+          votes[i][j] = votes[i][j] === t ? null : t;
+          each(g.children, function (o) { o.classList.toggle("on", o.textContent === votes[i][j]); });
+        });
+        g.appendChild(b);
+      });
+      cell.appendChild(g);
+    });
+    $("votes").appendChild(cell);
+  });
+
+  /* Scene 4: three boxes of dots; the flu plays with the first guess. */
+  var boxes = D.boxes($("boxPic"));
+  var guess = D.run({ b: 2, d: 2, days: 16 });
+  function boxStart() { var s = guess.steps[0]; boxes.show(s.S, s.I, s.R); $("boxDate").textContent = "22 Jan"; }
+  var boxRun = 0, boxAlive = function () { return true; };
+  $("boxGo").addEventListener("click", function () {
+    var me = ++boxRun;
+    boxes.play(guess, 16, 900, function () { return me === boxRun && boxAlive(); }, function (t) { $("boxDate").textContent = date(t); });
+  });
+  $("boxAgain").addEventListener("click", function () { boxRun++; boxes.stop(); boxStart(); });
+  Live.onEnter("boxes", function (alive) { boxAlive = alive; boxRun++; boxes.stop(); boxStart(); });
+
+  /* Scene 5: one step at a time, in a table. */
+  /* By hand, as on a calculator: every number rounded to 2 decimal places, so each sum on screen adds up. */
+  function r2(x) { return Math.round(x * 100) / 100; }
+  var hand = [{ S: 760, I: 3, R: 0 }], handAt = 0;
+  for (var k = 0; k < 13; k++) {
+    var a = hand[k], nw = r2(2 * a.I * a.S / 763), bt = r2(a.I / 2);
+    hand.push({ S: r2(a.S - nw), I: r2(a.I + nw - bt), R: r2(a.R + bt), nw: nw, bt: bt });
+  }
+  function addRow(k, isNew) {
+    var x = hand[k], tr = document.createElement("tr");
+    if (isNew) tr.className = "new";
+    [date(k), f2(x.S), f2(x.I), f2(x.R)].forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    var body = $("stepTable").tBodies[0];
+    each(body.rows, function (r) { r.className = ""; });
+    body.appendChild(tr);
+  }
+  function stepReset() {
+    handAt = 0; $("stepTable").tBodies[0].innerHTML = ""; addRow(0, false);
+    $("stepSay").innerHTML = "22 January: 760 can catch it, 3 ill, 0 better.";
+    $("stepNext").disabled = false; $("stepAll").disabled = false;
+  }
+  function stepNext() {
+    if (handAt >= 13) return;
+    var a = hand[handAt], b = hand[handAt + 1], nw = b.nw, better = b.bt;
+    handAt++;
+    addRow(handAt, true);
+    $("stepSay").innerHTML = "Catch it: 2 × " + f2(a.I) + " × " + f2(a.S) + " ÷ 763 = <b>" + f2(nw) + "</b>. Get better: " + f2(a.I) + " ÷ 2 = <b>" + f2(better) + "</b>.<br>" +
+      "Can catch it " + f2(a.S) + " − " + f2(nw) + " = " + f2(b.S) + ". Ill " + f2(a.I) + " + " + f2(nw) + " − " + f2(better) + " = " + f2(b.I) + ". Better " + f2(a.R) + " + " + f2(better) + " = " + f2(b.R) + ".";
+    if (handAt >= 13) { $("stepNext").disabled = true; $("stepAll").disabled = true; }
+  }
+  $("stepNext").addEventListener("click", stepNext);
+  $("stepAll").addEventListener("click", function () {
+    while (handAt < 13) stepNext();
+    var top = 0;
+    hand.forEach(function (x, k) { if (x.I > hand[top].I) top = k; });
+    $("stepSay").innerHTML = "The worst day: <b>" + date(top) + ", " + whole(hand[top].I) + " ill</b>. By 4 February the flu is almost over.";
+  });
+  $("stepAgain").addEventListener("click", stepReset);
+  Live.onEnter("step", stepReset);
+
+  /* Scene 6: the same guess, with smaller and smaller steps. */
+  var stepsChart = D.chart($("stepsChart"), { yMax: 400 });
+  var STEP_NAMES = { "1": "1 day", "0.5": "half a day", "0.25": "a quarter of a day", "0.1": "0.1 day", "0.01": "0.01 day" };
+  var stepsShown = [];
+  function showSteps(h, alive) {
+    var m = D.run({ b: 2, d: 2, step: +h }), top = D.highest(m);
+    stepsShown.forEach(function (k) { stepsChart.line("h" + k, D.illPoints(D.run({ b: 2, d: 2, step: +k })), { color: FRAME, width: 3 }); });
+    stepsChart.remove("h" + h);
+    stepsChart.draw("h" + h, D.illPoints(m), { color: BLUE, width: 5 }, 1300, alive);
+    if (stepsShown.indexOf(h) < 0) stepsShown.push(h);
+    each(document.querySelectorAll("[data-h]"), function (b) { b.classList.toggle("on", b.dataset.h === h); });
+    $("stepsSay").innerHTML = "Steps of " + STEP_NAMES[h] + ": highest point <b>" + whole(top.I) + " ill</b>, " + top.t.toFixed(1) + " days after 22 January.";
+  }
+  var stepsAlive = function () { return true; };
+  each(document.querySelectorAll("[data-h]"), function (b) { b.addEventListener("click", function () { showSteps(b.dataset.h, stepsAlive); }); });
+  Live.onEnter("steps", function (alive) {
+    stepsAlive = alive; stepsChart.clear(); stepsShown = [];
+    each(document.querySelectorAll("[data-h]"), function (b) { b.classList.remove("on"); });
+    $("stepsSay").textContent = "Choose a step.";
+  });
+
+  /* Scene 7: fit b and d to the real numbers. */
+  var fitChart = D.chart($("fitChart"), { yMax: 400 });
+  function fitShow(b, d) {
+    $("fitBOut").textContent = b.toFixed(2); $("fitDOut").textContent = d.toFixed(1);
+    var m = D.run({ b: b, d: d });
+    fitChart.line("model", D.illPoints(m), { color: BLUE, width: 5 });
+    $("fitGap").textContent = D.typicalGap(m).toFixed(1);
+    $("fitPeak").textContent = whole(m.day[5].I);
+  }
+  function fitFromSliders() { fitShow(+$("fitB").value, +$("fitD").value); }
+  $("fitB").addEventListener("input", fitFromSliders);
+  $("fitD").addEventListener("input", fitFromSliders);
+  var fitAlive = function () { return true; };
+  $("fitBest").addEventListener("click", function () {
+    var b0 = +$("fitB").value, d0 = +$("fitD").value;
+    D.tween(1400, function (p) {
+      var b = b0 + (1.75 - b0) * p, d = d0 + (2.2 - d0) * p;
+      $("fitB").value = b; $("fitD").value = d; fitShow(b, d);
+    }, fitAlive).then(function () { $("fitB").value = 1.75; $("fitD").value = 2.2; fitShow(1.75, 2.2); });
+  });
+  Live.onEnter("fit", function (alive) {
+    fitAlive = alive;
+    fitChart.dots("data", D.dataPoints(), { fill: INK });
+    $("fitB").value = 2; $("fitD").value = 2; fitShow(2, 2);
+    var said = TEAMS.map(function (t, i) { return votes[i][0] || votes[i][1] ? t + " " + (votes[i][0] || "?") + "; " + (votes[i][1] || "?") : null; }).filter(Boolean);
+    $("gut").textContent = said.length ? "Gut feelings (worst day; ill in the end): " + said.join(" · ") + "." : "Was your gut feeling close?";
+  });
+
+  /* Scene 8: one boy's chain, then R0 on a slider. */
+  var chain = D.chain($("chainPic"));
+  var r0Chart = D.chart($("r0Chart"), { days: 30, yMax: 400, height: 400 });
+  function r0Show(r0) {
+    $("r0Out").textContent = r0.toFixed(2);
+    var opts = { b: r0 / 2.2, d: 2.2, days: 30 }, m = D.run(opts), w = D.worst({ b: r0 / 2.2, d: 2.2 });
+    r0Chart.line("ill", D.illPoints(m), { color: BLUE, width: 5 });
+    $("r0Peak").textContent = whole(w.ill); $("r0Ever").textContent = whole(w.ever);
+  }
+  $("r0").addEventListener("input", function () { r0Show(+this.value); });
+  var chainAlive = function () { return true; };
+  $("chainGo").addEventListener("click", function () { chain.play(chainAlive); });
+  Live.onEnter("chain", function (alive) {
+    chainAlive = alive; $("r0").value = 3.85; r0Show(3.85);
+    chain.play(function () { return false; });   /* hide the squares until Play */
+  });
+
+  /* Scene 9: why the flu turns. */
+  var turnChart = D.chart($("turnChart"), { yMax: 1000, ylab: "Boys" });
+  var fit13 = D.run();
+  function turnAt(t) {
+    var S = D.at(fit13, t, "S"), I = D.at(fit13, t, "I"), g = 1.75 * 2.2 * S / 763;
+    turnChart.marker("m", t, I, whole(I) + " ill");
+    if (g < 1 && !turnTop) { turnTop = true; var top = D.highest(fit13); turnChart.line("top", [[top.t, top.I], [top.t, top.I + 1]], { color: BLUE, width: 1, label: "1 boy each: the top", labelAt: [top.t, top.I + 40], anchor: "middle", dy: 0 }); }
+    $("turnGauge").textContent = g.toFixed(2);
+    $("turnDate").textContent = date(t) + ", " + whole(S) + " can catch it";
+    $("turnWord").textContent = g > 1.005 ? "boys: the ill box grows" : g < .995 ? "boys: the ill box shrinks" : "boy: the top of the curve";
+    $("turnGauge").style.color = g < 1 ? RED : "";
+  }
+  var turnAlive = function () { return true; }, turnTop = false;
+  $("turnGo").addEventListener("click", function () {
+    D.tween(9000, function (p) { turnAt(p * 13); }, turnAlive, true);
+  });
+  Live.onEnter("turn", function (alive) {
+    turnAlive = alive; turnChart.clear(); turnTop = false;
+    turnChart.line("S", D.illPoints(fit13, 13, "S"), { color: FRAME, width: 4, label: "can catch it", labelAt: [2.6, 640], anchor: "start" });
+    turnChart.line("I", D.illPoints(fit13), { color: BLUE, width: 5, label: "ill", labelAt: [10.4, 110], anchor: "start" });
+    turnAt(0);
+  });
+
+  /* Scene 10: take away "get better", and the logistic appears. */
+  var seenChart = D.chart($("seenChart"), { yMax: 800, ylab: "Boys ill" });
+  var seenAlive = function () { return true; };
+  function seen(which) {
+    each(document.querySelectorAll("[data-seen]"), function (b) { b.classList.toggle("on", b.dataset.seen === which); });
+    var withR = D.illPoints(fit13), without = D.illPoints(D.run({ recover: false }));
+    if (which === "with") { seenChart.remove("without"); seenChart.draw("with", withR, { color: BLUE, width: 5, label: "boys get better", labelAt: [6.8, 300], anchor: "start" }, 1300, seenAlive); }
+    else {
+      seenChart.line("with", withR, { color: FRAME, width: 4, label: "boys get better", labelAt: [6.8, 300], anchor: "start" });
+      seenChart.draw("without", without, { color: BLUE, width: 5, label: "no one gets better", labelAt: [6.4, 650], anchor: "start" }, 1600, seenAlive);
+    }
+  }
+  each(document.querySelectorAll("[data-seen]"), function (b) { b.addEventListener("click", function () { seen(b.dataset.seen); }); });
+  Live.onEnter("seen", function (alive) { seenAlive = alive; seenChart.clear(); seen("with"); });
+
+  /* Scene 11: what if? A jab before term, and fewer meetings. */
+  var ifChart = D.chart($("ifChart"), { days: 30, yMax: 400 });
+  function ifShow() {
+    var v = +$("ifJab").value / 100, c = +$("ifCut").value / 100;
+    $("ifJabOut").textContent = Math.round(v * 100) + "%"; $("ifCutOut").textContent = Math.round(c * 100) + "%";
+    ifChart.line("plan", D.illPoints(D.run({ vacc: v, cut: c, days: 30 })), { color: BLUE, width: 5 });
+    var w = D.worst({ vacc: v, cut: c });
+    $("ifPeak").textContent = whole(w.ill); $("ifEver").textContent = whole(w.ever);
+    $("ifPeak").style.color = w.ill < 100 ? "" : RED;
+  }
+  $("ifJab").addEventListener("input", ifShow);
+  $("ifCut").addEventListener("input", ifShow);
+  Live.onEnter("whatif", function () {
+    ifChart.clear();
+    ifChart.line("none", D.illPoints(D.run({ days: 30 })), { color: FRAME, width: 4, label: "nothing done", labelAt: [6.2, 305], anchor: "start" });
+    ifChart.hline("beds", 100, "100 in bed");
+    $("ifJab").value = 0; $("ifCut").value = 0; ifShow();
+  });
+
+  /* Scene 13: break it. */
+  var breakChart = D.chart($("breakChart"), { days: 30, yMax: 800, ylab: "Boys" });
+  var breakAlive = function () { return true; };
+  var BREAK = {
+    ten: function () {
+      var m = D.run({ step: 10, days: 30 });
+      breakChart.clear(); breakChart.axes({ yMin: -1600, yMax: 800, ylab: "Boys" });
+      breakChart.line("tenS", m.steps.map(function (x) { return [x.t, x.S]; }), { color: FRAME, width: 4, label: "can catch it", labelAt: [11, 700], anchor: "start" });
+      breakChart.draw("ten", m.steps.map(function (x) { return [x.t, x.I]; }), { color: BLUE, width: 5, label: "ill", labelAt: [20, 528], dx: -16, anchor: "end" }, 1500, breakAlive);
+      breakChart.dots("tenDots", m.steps.map(function (x) { return [x.t, x.I]; }), { fill: BLUE });
+      return "Ill on 1 Feb: 42. On 11 Feb: 528. On 21 Feb: <b>" + whole(m.day[3].I) + " ill boys</b>. A step longer than the illness (2.2 days) takes away more ill boys than there are.";
+    },
+    count: function () {
+      var m = D.run({ days: 30 });
+      breakChart.clear(); breakChart.axes({ yMin: 0, yMax: 800, ylab: "Boys ill so far" });
+      breakChart.hline("real", 512, "ill in 1978: 512");
+      breakChart.draw("ever", D.illPoints(m, 30, "ever"), { color: BLUE, width: 5, label: "model: " + whole(D.worst({}).ever), labelAt: [29, 747], anchor: "end" }, 1500, breakAlive);
+      return "The model fits the beds, but says <b>747</b> boys fall ill. The school counted <b>512</b>. Why might 251 never have been ill? And only 1 of about 130 adults fell ill.";
+    },
+    one: function () {
+      var m3 = D.run({ days: 30 }), m1 = D.run({ i0: 1, days: 30 }), w = D.worst({ i0: 1 });
+      breakChart.clear(); breakChart.axes({ yMin: 0, yMax: 400, ylab: "Boys ill in bed" });
+      breakChart.line("three", D.illPoints(m3), { color: FRAME, width: 4, label: "3 ill on 22 Jan", labelAt: [6.4, 300], anchor: "start" });
+      breakChart.draw("one", D.illPoints(m1), { color: BLUE, width: 5, label: "1 ill", labelAt: [7.4, 260], anchor: "start" }, 1500, breakAlive);
+      return "Start with one ill boy: the model always gives a big flu, just a day later (" + whole(w.ill) + " on " + date(w.day) + "). In real life the first boy might pass it to nobody. <b>The model has no luck in it.</b> Workshop 5 adds luck.";
+    }
+  };
+  each(document.querySelectorAll("[data-break]"), function (x) {
+    x.addEventListener("click", function () {
+      each(document.querySelectorAll("[data-break]"), function (y) { y.classList.toggle("on", y === x); });
+      $("breakSay").innerHTML = BREAK[x.dataset.break]();
+    });
+  });
+  Live.onEnter("break", function (alive) {
+    breakAlive = alive; breakChart.clear(); breakChart.axes({ yMin: 0, yMax: 800, ylab: "Boys" });
+    each(document.querySelectorAll("[data-break]"), function (x) { x.classList.remove("on"); });
+    $("breakSay").textContent = "Choose what to try.";
+  });
+})();
+</script>
+</body>
+</html>
