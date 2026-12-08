@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 5 Live: Chance</title>
+<link rel="stylesheet" href="../sessions/live/live.css">
+<style>
+/* Styles for this lesson only. Shared styles live in sessions/live/live.css. */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .22rem .6rem; }
+.card { border: 0.07rem solid var(--frame); padding: .15rem .7rem .2rem; font-size: .9rem; line-height: 1.16; display: flex; flex-direction: column; gap: .2rem; }
+.card .n { font-family: var(--font-display); font-size: 1.1rem; color: var(--blue); line-height: 1; }
+.card .tag { align-self: flex-start; font-size: .95rem; font-weight: 400; padding: 0 .6rem; border: 0.07rem solid var(--ink-muted); color: var(--ink-muted); margin-top: auto; }
+.card .tag.yes { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.card.new { border-color: var(--blue); }
+.votes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; font-size: 1.1rem; }
+.votes .btns { gap: .35rem; margin-top: .3rem; flex-wrap: wrap; }
+.votes .btn { padding: .05rem .45rem; font-size: 1rem; }
+.votes .q { color: var(--ink-muted); font-size: 1rem; display: block; margin-top: .4rem; }
+.split2 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 2.2rem; align-items: center; min-height: 0; }
+.split2 .stack p { margin: 0; }
+.tasks { margin: 0; padding-left: 1.3em; font-size: 1.25rem; display: flex; flex-direction: column; gap: .4rem; }
+.src { font-size: 1rem; color: var(--ink-muted); margin: .2rem 0 0; }
+.sheet.short { height: 52vh !important; }
+.small-list p { font-size: 1.1rem; margin: 0 0 .35rem; }
+.btns.small .btn { font-size: 1.2rem; padding: .2rem .8rem; }
+.slider { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 3.6em; gap: 1rem; align-items: center; font-size: 1.25rem; }
+.slider input { width: 100%; }
+.slider b { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; text-align: right; font-variant-numeric: tabular-nums; }
+.say { font-size: 1.25rem; min-height: 3.9em; }
+.say b { color: var(--blue); }
+.btn:disabled { opacity: .35; pointer-events: none; }
+.rule { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.2; color: var(--blue); border: 0.14rem solid var(--blue); padding: .5rem 1rem; }
+.rule small { display: block; font-family: var(--font-sans); font-size: 1.1rem; color: var(--ink); margin-top: .3rem; }
+.readout { display: flex; gap: 2.4rem; font-size: 1.15rem; flex-wrap: wrap; }
+.readout b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 2.6rem; color: var(--blue); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.pic svg { max-height: 64vh; }
+.pic.mid svg { max-height: 50vh; }
+.pic.low svg { max-height: 34vh; }
+.dicebox { display: flex; align-items: center; gap: 2rem; justify-content: center; }
+.dicebox .pic svg { max-height: 30vh; }
+.tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; font-size: 1.1rem; }
+.tally .btns { gap: .4rem; margin-top: .3rem; }
+.tally .btn { font-size: 1rem; padding: .1rem .5rem; }
+.tally b { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; color: var(--blue); font-variant-numeric: tabular-nums; }
+.share { display: flex; height: 2.6rem; border: 0.07rem solid var(--frame); }
+.share span { display: flex; align-items: center; padding: 0 .7rem; font-size: 1.1rem; white-space: nowrap; overflow: hidden; transition: flex-grow .6s; }
+.share .a { background: var(--blue); color: var(--white); }
+.share .b { background: var(--white); color: var(--ink); }
+.bar-head { margin: 0 0 .4rem; font-size: 1.15rem; display: flex; align-items: center; gap: 1.2rem; }
+.bar-head b { color: var(--blue); }
+.gut p { font-size: 1.15rem; margin: 0 0 .2rem; }
+.key { display: flex; gap: 1.4rem; font-size: 1.05rem; color: var(--ink-muted); align-items: center; }
+.key i { display: inline-block; width: 1em; height: 1em; border: 0.1rem solid var(--ink); border-radius: .2em; vertical-align: -.15em; margin-right: .35em; }
+.key i.ill { background: var(--blue); border-color: var(--blue); }
+.key i.better { background: var(--frame); border-color: var(--frame); }
+.hide { display: none !important; }
+@media (max-width: 800px) { .cards, .split2, .votes, .tally { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-reading="05.html">
+
+<!-- 1 Title -->
+<section class="scene blue title">
+  <span class="cross-v"></span><span class="cross-h"></span>
+  <div class="body">
+    <p class="kicker in" style="--i:5">Maths Team · Model Workshop 5 of 6</p>
+    <h1 class="display huge in" style="--i:7">Chance</h1>
+    <p class="in" style="--i:9">The same flu, with dice. How likely is the worst case?</p>
+    <p class="kicker in" style="--i:14">Scroll down to begin</p>
+  </div>
+  <div class="foot bare"><h2></h2></div>
+</section>
+
+<!-- 2 Which problems need this model? -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="180"></button></div><p>Sixteen problems, three new. <strong>Which have luck in them: run it twice and get two answers?</strong> Which words told you?</p></div>
+    <div class="cards">
+      <div class="card in" style="--i:2"><span class="n">1</span>Which of six districts should get Hong Kong's next public swimming pool?<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:2"><span class="n">2</span>How many people will visit Hong Kong in 2035?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card in" style="--i:2"><span class="n">3</span>How long does it take to empty the school hall after assembly?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card in" style="--i:2"><span class="n">4</span>How fast would flu spread through a class of 30?<span class="tag yes" data-step="1">chance</span></div>
+      <div class="card in" style="--i:3"><span class="n">5</span>Rank ten Hong Kong beaches for a family day out.<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:3"><span class="n">6</span>What is the cheapest way to hire coaches for Sports Day?<span class="tag" data-step="2">Workshop 6</span></div>
+      <div class="card in" style="--i:3"><span class="n">7</span>When will Hong Kong's population reach 8 million?<span class="tag" data-step="2">Workshop 2, or 4</span></div>
+      <div class="card in" style="--i:3"><span class="n">8</span>What is the quickest way from school to Kai Tak Stadium by public transport?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card in" style="--i:4"><span class="n">9</span>How many bees will a hive have next spring? (HiMCM 2022)<span class="tag" data-step="2">Workshop 4</span></div>
+      <div class="card in" style="--i:4"><span class="n">10</span>Is a family suitable to keep a pet? (IMMC 2024)<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:4"><span class="n">11</span>Rubbish goes into the harbour each day; the tide takes some out. How much builds up?<span class="tag" data-step="2">Workshop 4</span></div>
+      <div class="card in" style="--i:4"><span class="n">12</span>In what order should a school bus pick up students at nine stops?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card new in" style="--i:5"><span class="n">13</span>How long is the tuck shop queue at lunch?<span class="tag yes" data-step="1">chance</span></div>
+      <div class="card new in" style="--i:5"><span class="n">14</span>What is the chance our team wins a four-team league?<span class="tag yes" data-step="1">chance</span></div>
+      <div class="card in" style="--i:5"><span class="n">15</span>A rumour starts with 3 students. When has the whole school heard it?<span class="tag yes" data-step="1">chance</span></div>
+      <div class="card new in" style="--i:5"><span class="n">16</span>Passengers board a plane: back rows first, or window seats first? (IMMC 2022)<span class="tag yes" data-step="1">chance</span></div>
+    </div>
+    <p class="note" data-step="1">The words: <strong>chance, likely, might, risk, queue, how long</strong>. Something in the story is down to luck.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"><h2>1 | Which model?</h2></div>
+</section>
+
+<!-- 3 Back to the flu -->
+<section class="scene" data-enter="back">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic mid" style="--i:1" id="backChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Workshop 4: start with <strong>one</strong> ill boy, and the model always gives a big flu, just a day later. A real first boy might pass it to nobody.</p>
+        <p class="display in" style="--i:3;font-size:2.2rem;line-height:1.15">One ill boy: what is the chance the flu fizzles out? <span class="blue-text">Three ill boys, as in 1978: in how many Januarys out of 100?</span></p>
+      </div>
+    </div>
+    <div class="row" data-step="1"><div><div class="who">Team</div><button class="timer" data-sec="60"></button></div>
+      <div><p><strong>Gut feeling.</strong> One minute, no sums. I will keep your answers.</p>
+        <div class="votes" id="votes" style="margin-top:.3rem"></div></div></div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>2 | Back to the flu</h2></div>
+</section>
+
+<!-- 4 One die -->
+<section class="scene" data-enter="die">
+  <div class="body">
+    <div class="split2">
+      <div class="in" style="--i:1">
+        <div class="dicebox"><div class="pic" id="dieOne"></div><div class="pic" id="illRow" style="flex:1"></div></div>
+      </div>
+      <div class="stack">
+        <p class="rule in" style="--i:2">An ill student's turn: roll one die.<small><strong>1 or 2:</strong> gets better. <strong>3, 4, 5 or 6:</strong> passes it to someone new.</small></p>
+        <p class="in" style="--i:2">Start with 1 ill. Stop when nobody is ill (it <strong>fizzled</strong>) or 5 are ill at once (it <strong>took off</strong>).</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="dieRoll">Roll</button><button class="btn" type="button" id="diePlay">Play a game</button><button class="btn" type="button" id="dieAgain">Start again</button></div>
+        <p class="say in" style="--i:3" id="dieSay">1 ill. Roll.</p>
+        <p class="note" data-step="1">Four faces pass it on, two make him better: each ill student passes it to 4 ÷ 2 = <strong>2</strong> on average. That is R0 = 2.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>3 | One die</h2></div>
+</section>
+
+<!-- 5 Every team plays -->
+<section class="scene" data-enter="tally">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="240"></button></div>
+      <p><strong>Four minutes.</strong> One die, five counters. Play as many games as you can. After each game, press fizzled or took off.</p></div>
+    <div class="tally in" style="--i:2" id="tally"></div>
+    <div class="in" style="--i:3"><p style="margin:0 0 .4rem;font-size:1.15rem">All teams: <span id="tallyTotal">no games yet</span></p>
+      <div class="share"><span class="a" id="shareA" style="flex-grow:1">fizzled</span><span class="b" id="shareB" style="flex-grow:1">took off</span></div></div>
+    <div data-step="1"><p class="bar-head"><button class="btn" type="button" id="tally1000">The computer: 1,000 games</button><span id="tallySay">Same die, same rules.</span></p>
+      <div class="share"><span class="a" id="shareC" style="flex-grow:1">fizzled</span><span class="b" id="shareD" style="flex-grow:1">took off</span></div></div>
+    <p class="note" data-step="2">About <strong>half</strong> fizzle. With one ill student, one or two rolls decide everything. 1 ÷ R0 = 1 ÷ 2.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>4 | Every team plays</h2></div>
+</section>
+
+<!-- 6 A class of 30 -->
+<section class="scene" data-enter="class">
+  <div class="body">
+    <div class="split2">
+      <div class="in" style="--i:1">
+        <div class="pic mid" id="classSeats"></div>
+        <div class="key" style="justify-content:center;margin-top:.4rem"><span><i></i>can catch it</span><span><i class="ill"></i>ill</span><span><i class="better"></i>better</span></div>
+      </div>
+      <div class="stack">
+        <p class="in" style="--i:2">Now a class of 30, played to the end. On 3 to 6, roll for a <strong>row</strong> (1 to 5) and a <strong>seat</strong> (1 to 6). That student catches it only if they <strong>can</strong>.</p>
+        <div class="dicebox in" style="--i:2;justify-content:flex-start"><div class="pic" id="dieA"></div><div class="pic" id="dieRow"></div><div class="pic" id="dieSeat"></div></div>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="classPlay">Play a game</button><button class="btn" type="button" id="classFast">Faster</button><button class="btn" type="button" id="classAgain">Start again</button></div>
+        <div class="readout in" style="--i:3"><span>Rolls<b id="classRolls">0</b></span><span>Ill now<b id="classIll">1</b></span><span>Ever ill<b id="classEver">1</b></span></div>
+        <p class="note" data-step="1">Late in the game most meetings are with students who have had it. The flu ends by itself, as in Workshop 4.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>5 | A class of 30</h2></div>
+</section>
+
+<!-- 7 A thousand classes -->
+<section class="scene" data-enter="classes">
+  <div class="body">
+    <div class="split2">
+      <div class="in" style="--i:1"><div class="pic" id="classHist"></div><div class="pic hide" id="classLines"></div></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The same game in <strong>1,000 classes</strong>. How many students are ill in the end?</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="classesGo">Play 1,000 games</button><button class="btn" type="button" id="classesLines">40 games, roll by roll</button></div>
+        <p class="say in" style="--i:3" id="classesSay">Predict first: what will the chart look like?</p>
+        <p class="note" data-step="1">Half the classes: 5 or fewer ill. A third: 20 or more. Hardly any class is near the average, about 12: <strong>an average can hide two different stories.</strong></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>6 | A thousand classes</h2></div>
+</section>
+
+<!-- 8 The 1978 flu with dice -->
+<section class="scene" data-enter="runs">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="runChart"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Back to 1978. Every 0.1 day, <strong>every boy rolls his own dice</strong>:</p>
+        <ul class="in" style="--i:2;margin:0;font-size:1.2rem">
+          <li>an ill boy gets better: chance 0.1 ÷ 2.2 = <strong>4.5%</strong></li>
+          <li>a boy who can catch it catches it: chance 1.75 × ill ÷ 763 × 0.1</li>
+        </ul>
+        <p class="in" style="--i:2">On average, the same arrows as Workshop 4. But no two Januarys are the same.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="runOne">Run once</button><button class="btn" type="button" id="runTwenty">Run 20</button><button class="btn" type="button" id="runAgain">Start again</button></div>
+        <p class="say in" style="--i:3" id="runSay">Grey: Workshop 4. Dots: 1978.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>7 | The 1978 flu with dice</h2></div>
+</section>
+
+<!-- 9 A thousand Januarys -->
+<section class="scene" data-enter="thousand">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="worstHist"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Run January 1978 <strong>1,000 times</strong>. Count the boys in bed on the worst day of each run.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="worstGo">Run 1,000</button></div>
+        <div class="readout in" style="--i:3"><span>Middle run<b id="worstMed">–</b></span><span>9 runs in 10<b id="worstRange">–</b></span><span>Fizzled<b id="worstFizz">–</b></span></div>
+        <p class="note" data-step="1">Plan for a <strong>range</strong>, not one number. The real 1978, 298 in bed, was one roll of the dice. 95 runs in 100 have 337 or fewer in bed: the <strong>95th percentile</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>8 | A thousand Januarys</h2></div>
+</section>
+
+<!-- 10 One ill boy or three -->
+<section class="scene" data-enter="start">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="startHist"></div>
+      <div class="stack">
+        <div class="in gut" style="--i:2"><p><strong>Your gut feelings</strong> (one boy; three boys):</p><div id="gutSaid"></div></div>
+        <div class="btns small choice in" style="--i:3"><button class="btn" type="button" data-start="1">1 ill boy</button><button class="btn" type="button" data-start="3">3 ill boys</button></div>
+        <p class="say in" style="--i:3" id="startSay">Choose how the flu starts.</p>
+        <p class="note" data-step="1">One boy's chain dies out with chance about 1&nbsp;÷&nbsp;R0 = 1&nbsp;÷&nbsp;3.85, about <strong>1 in 4</strong>. Three boys: all three chains must die out: 0.26 × 0.26 × 0.26, about <strong>2 in 100</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>9 | One ill boy or three</h2></div>
+</section>
+
+<!-- 11 The nurse's plan, with chance -->
+<section class="scene" data-enter="nurse">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="nurseHist"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Workshop 4: a jab for <strong>40%</strong> of the boys keeps the worst day under 100 in bed. Now 1,000 Januarys for each plan.</p>
+        <div class="slider in" style="--i:3"><span>Jab before term</span><input type="range" min="30" max="60" step="1" value="40" id="nurseJab"><b id="nurseJabOut">40%</b></div>
+        <div class="readout in" style="--i:4"><span>100 or more in bed<b id="nurseOver">–</b></span><span>Middle run<b id="nurseMed">–</b></span><span>95th percentile<b id="nurse95">–</b></span></div>
+        <p class="note" data-step="1">40% works for the average January, and fails in 1 January in 2. To be safe in 19 Januarys in 20, jab about <strong>47%</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>10 | The nurse's plan, with chance</h2></div>
+</section>
+
+<!-- 12 Team time with an AI -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="1200"></button></div>
+      <div><p>Twenty minutes. Open the <a href="05.html#ai">reading version, section 3</a>, and copy the prompts from there. The AI writes the simulation; your job is to check it.</p>
+      <ol class="tasks" style="margin-top:.7rem">
+        <li><strong>Test 1: two dice.</strong> 10,000 rolls: the mean total must be close to 7, and about 1 roll in 6 a 7.</li>
+        <li><strong>Test 2: the one-die game.</strong> 10,000 games: about 48% fizzle.</li>
+        <li><strong>Test 3: 1978 with dice.</strong> 1,000 runs: middle run about 300 in bed, 9 in 10 between about 270 and 340.</li>
+        <li><strong>The nurse.</strong> Which jab keeps 100 or more in bed to at most 1 January in 20?</li>
+      </ol></div></div>
+    <div class="cycle jobs in" style="--n:4;--i:2">
+      <div class="node"><h3>Data lead</h3><p>Types the prompts, runs the code.</p></div>
+      <div class="node"><h3>Modeller</h3><p>Checks the tests. Run it twice: are the answers different, but close?</p></div>
+      <div class="node"><h3>Team lead</h3><p>Decides how many runs, and which number to plan with.</p></div>
+      <div class="node"><h3>Writer</h3><p>Keeps the AI Log, and writes the answer for the nurse.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>11 | Team time with an AI</h2></div>
+</section>
+
+<!-- 13 Break it: too few runs -->
+<section class="scene" data-enter="few">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="fewPlot"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Is a <strong>45%</strong> jab safe: 100 or more in bed in at most 1 January in 20? Each team runs <strong>20</strong> Januarys.</p>
+        <div class="btns small choice in" style="--i:3"><button class="btn" type="button" data-few="a">Team A</button><button class="btn" type="button" data-few="b">Team B</button><button class="btn" type="button" data-few="all">50 teams</button><button class="btn" type="button" data-few="big">1,000 runs each</button></div>
+        <p class="say in" style="--i:3" id="fewSay">Choose a team.</p>
+        <p class="note" data-step="1">Same model, same plan, opposite answers. <strong>Too few runs is noise.</strong> Say how many runs you did, and why that is enough.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>12 | Break it</h2></div>
+</section>
+
+<!-- 14 Winning papers -->
+<section class="scene">
+  <div class="body">
+    <div class="two">
+      <div class="in" style="--i:1">
+        <div class="sheet short"><div class="page">
+          <img src="../assets/papers/immc2025-team2025006-simulation.png" alt="Part of the football paper, section 3.2.2, Simulating tournament formats: each format is simulated 1000 times; the win rate of one country over another comes from the Elo system, P of A beats B equals 1 over 1 plus 10 to the power of R B minus R A over 400; Assumption 3 says a team's chance of winning keeps with its Elo rating, so the model cannot show major upsets.">
+        </div></div>
+        <p class="cap">Team 2025006, International Mathematical Modeling Challenge 2025, page 10. Shown for study in class.</p>
+      </div>
+      <div class="stack">
+        <div class="row in" style="--i:2"><div><div class="who">Team</div><button class="timer" data-sec="360"></button></div><p><strong>What is one run? What is left to chance? How many runs? Which number?</strong></p></div>
+        <div class="small-list in" style="--i:2"><p>Junior A: football, pp. 10–12. Junior B: pets (Pui Kiu), pp. 14–15. Seniors: HiMCM Team 16603, pp. 1, 14, 21.</p></div>
+        <div class="small-list" data-step="1">
+          <p><strong>Football, 2025006:</strong> one run is a whole tournament; each match is a random number against the win chance; 1,000 runs per format.</p>
+          <p><strong>Pet, 2024020:</strong> 10,000 made-up households from fitted curves; count the share ready for a cat.</p>
+          <p><strong>Sweep, 16603:</strong> 100,000 runs; plan with the 95th percentile, not the mean. Does page 1 match page 21?</p>
+        </div>
+        <p class="note" data-step="2">A judge would ask: where do the chances come from? Enough runs?</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>13 | In winning papers</h2></div>
+</section>
+
+<!-- 15 Model Card and exit slip -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Alone</div><button class="timer" data-sec="240"></button></div><p><strong>Model Card 5: Simulation with chance.</strong> Use the template on the <a href="models.html">Model Cards page</a>. Your own words: when to use it, how it works, the AI test, two strengths, two weak points, one winning paper.</p></div>
+    <div class="row" data-step="1"><div><div class="who">Exit slip</div><button class="timer" data-sec="60"></button></div><p>(1) One sign in a problem that tells you to simulate. (2) Why is the average not enough for the nurse?</p></div>
+    <p class="display big blue-text" data-step="2" style="font-size:2.6rem">Next: Workshop 6, The best plan. The last one.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>14 | Model Card</h2></div>
+</section>
+
+<script src="../sessions/live/live.js"></script>
+<script src="../assets/dynamic-demos.js"></script>
+<script src="../assets/chance-demos.js"></script>
+<script>
+(function () {
+  /* EDIT: the three team names. Names typed on a board in a Phase One session are remembered on this computer. */
+  var TEAMS = ["Junior Team A", "Junior Team B", "Senior Team"];
+  try {
+    var kept = JSON.parse(localStorage.getItem("wyhk-maths-team-names"));
+    if (Array.isArray(kept) && kept.length === TEAMS.length) TEAMS = kept.map(function (n, i) { return n || TEAMS[i]; });
+  } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var D = DynamicDemos, C = ChanceDemos, whole = C.whole, date = D.date;
+  var BLUE = "#004898", RED = "#d7000f", INK = "#231f20", FRAME = "#a7a9ac", MUTED = "#6d6e71";
+  function pc(x) { return (Math.round(x * 10) / 10).toString() + "%"; }
+
+  /* Scene 3: Workshop 4's answer, and two gut feelings from each team. */
+  var backChart = D.chart($("backChart"), { days: 13, yMax: 400 });
+  Live.onEnter("back", function (alive) {
+    backChart.clear();
+    backChart.line("three", D.illPoints(D.run({ days: 13 })), { color: FRAME, width: 4, label: "3 ill on 22 Jan", labelAt: [6.3, 300], anchor: "start" });
+    backChart.draw("one", D.illPoints(D.run({ i0: 1, days: 13 })), { color: BLUE, width: 5, label: "1 ill: the same flu, a day later", labelAt: [7.3, 262], anchor: "start" }, 1500, alive);
+  });
+  var ASK = [
+    { q: "One ill boy: chance it fizzles out", opts: ["under 5%", "5–15%", "15–35%", "35–60%", "over 60%"] },
+    { q: "Three ill boys: Januarys of 100", opts: ["0", "1–3", "4–10", "11–30", "over 30"] }
+  ];
+  var votes = TEAMS.map(function () { return [null, null]; });
+  TEAMS.forEach(function (team, i) {
+    var cell = document.createElement("div"), name = document.createElement("strong"); name.textContent = team;
+    cell.appendChild(name);
+    ASK.forEach(function (a, j) {
+      var q = document.createElement("span"); q.className = "q"; q.textContent = a.q; cell.appendChild(q);
+      var g = document.createElement("div"); g.className = "btns";
+      a.opts.forEach(function (t) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = t;
+        b.addEventListener("click", function () {
+          votes[i][j] = votes[i][j] === t ? null : t;
+          each(g.children, function (o) { o.classList.toggle("on", o.textContent === votes[i][j]); });
+        });
+        g.appendChild(b);
+      });
+      cell.appendChild(g);
+    });
+    $("votes").appendChild(cell);
+  });
+
+  /* Scene 4: one die. */
+  var dieOne = C.die($("dieOne"), 190);
+  var illBox = C.svg("svg", { viewBox: "0 0 560 200", role: "img", "aria-label": "Ill students now, out of 5" });
+  $("illRow").appendChild(illBox);
+  illBox.appendChild(C.svg("text", { x: 280, y: 34, "text-anchor": "middle", "font-size": 26, fill: MUTED }, "ill now"));
+  var illDots = [];
+  for (var k = 0; k < 5; k++) {
+    illDots.push(illBox.appendChild(C.svg("circle", { cx: 60 + k * 110, cy: 112, r: 42, fill: "#fff", stroke: INK, "stroke-width": 3 })));
+  }
+  illBox.appendChild(C.svg("text", { x: 280, y: 190, "text-anchor": "middle", "font-size": 22, fill: MUTED }, "0 ill: fizzled · 5 ill: took off"));
+  var dieState = { ill: 1, rolls: [], game: 0, busy: false }, dieAlive = function () { return true; };
+  function dieShow() { illDots.forEach(function (c, j) { c.setAttribute("fill", j < dieState.ill ? BLUE : "#fff"); c.setAttribute("stroke", j < dieState.ill ? BLUE : INK); }); }
+  function dieReset() { dieState.ill = 1; dieState.rolls = []; dieOne.show(0); dieShow(); $("dieSay").textContent = "1 ill. Roll."; $("dieRoll").disabled = false; }
+  var dieRand = C.rng(4242);
+  function dieRollOnce() {
+    if (dieState.ill <= 0 || dieState.ill >= 5 || dieState.busy) return Promise.resolve(false);
+    var n = Math.floor(dieRand() * 6) + 1;
+    dieState.busy = true;
+    return dieOne.roll(n, 420, dieAlive).then(function (ok) {
+      dieState.busy = false;
+      if (!ok) return false;
+      dieState.rolls.push(n); dieState.ill += n <= 2 ? -1 : 1; dieShow();
+      var what = n <= 2 ? "gets better" : "passes it on";
+      var end = dieState.ill === 0 ? " <b>Fizzled.</b>" : dieState.ill >= 5 ? " <b>Took off.</b>" : "";
+      $("dieSay").innerHTML = "Rolled " + n + ": " + what + ". Ill now: " + dieState.ill + ". Rolls so far: " + dieState.rolls.join(", ") + "." + end;
+      if (end) $("dieRoll").disabled = true;
+      return true;
+    });
+  }
+  $("dieRoll").addEventListener("click", dieRollOnce);
+  $("diePlay").addEventListener("click", function () {
+    if (dieState.ill <= 0 || dieState.ill >= 5) dieReset();
+    (function next() { dieRollOnce().then(function (ok) { if (ok && dieState.ill > 0 && dieState.ill < 5) C.wait(250, dieAlive).then(function (go) { if (go) next(); }); }); })();
+  });
+  $("dieAgain").addEventListener("click", dieReset);
+  Live.onEnter("die", function (alive) { dieAlive = alive; dieReset(); });
+
+  /* Scene 5: every team plays and tallies. */
+  var tallies = TEAMS.map(function () { return [0, 0]; });
+  function tallyShow() {
+    var f = 0, t = 0;
+    tallies.forEach(function (x, i) { f += x[0]; t += x[1]; $("tf" + i).textContent = x[0]; $("tt" + i).textContent = x[1]; });
+    var n = f + t;
+    $("tallyTotal").textContent = n ? n + " games: " + f + " fizzled, " + t + " took off (" + Math.round(100 * f / n) + "% fizzled)" : "no games yet";
+    $("shareA").style.flexGrow = n ? f : 1; $("shareB").style.flexGrow = n ? t : 1;
+    $("shareA").textContent = "fizzled " + (n ? f : ""); $("shareB").textContent = "took off " + (n ? t : "");
+  }
+  TEAMS.forEach(function (team, i) {
+    var cell = document.createElement("div");
+    cell.innerHTML = "<strong></strong><div class=\"btns\"><button class=\"btn\" type=\"button\">fizzled <b id=\"tf" + i + "\">0</b></button><button class=\"btn\" type=\"button\">took off <b id=\"tt" + i + "\">0</b></button><button class=\"btn\" type=\"button\" title=\"take one game away\">undo</button></div>";
+    cell.querySelector("strong").textContent = team;
+    var bs = cell.querySelectorAll("button"), last = [];
+    bs[0].addEventListener("click", function () { tallies[i][0]++; last.push(0); tallyShow(); });
+    bs[1].addEventListener("click", function () { tallies[i][1]++; last.push(1); tallyShow(); });
+    bs[2].addEventListener("click", function () { if (last.length) { tallies[i][last.pop()]--; tallyShow(); } });
+    $("tally").appendChild(cell);
+  });
+  tallyShow();
+  var tallyAlive = function () { return true; };
+  $("tally1000").addEventListener("click", function () {
+    var games = []; for (var k = 0; k < 1000; k++) games.push(C.oneDie(30000 + k));
+    C.tween(1600, function (p) {
+      var n = Math.max(1, Math.round(p * 1000)), f = C.count(games.slice(0, n), function (g) { return g.fizzled; });
+      $("shareC").style.flexGrow = f; $("shareD").style.flexGrow = n - f;
+      $("shareC").textContent = "fizzled " + f; $("shareD").textContent = "took off " + (n - f);
+      $("tallySay").innerHTML = n.toLocaleString("en-GB") + " games: <b>" + f + " fizzled</b> (" + Math.round(100 * f / n) + "%).";
+    }, tallyAlive, true);
+  });
+  Live.onEnter("tally", function (alive) {
+    tallyAlive = alive; tallyShow(); $("tallySay").textContent = "Same die, same rules.";
+    $("shareC").style.flexGrow = 1; $("shareD").style.flexGrow = 1; $("shareC").textContent = "fizzled"; $("shareD").textContent = "took off";
+  });
+
+  /* Scene 6: a class of 30, played to the end. */
+  var seats = C.seats($("classSeats"));
+  var dA = C.die($("dieA"), 96, "die"), dRow = C.die($("dieRow"), 96, "row"), dSeat = C.die($("dieSeat"), 96, "seat");
+  var FIRST = 14, classRun = 0, classSeed = 20000, classFast = false, classAlive = function () { return true; };
+  /* The game's seat numbers count the students who can still catch it first; on screen each student keeps a seat. */
+  function classStart() {
+    classRun++; seats.reset(FIRST); dA.show(0); dRow.show(0); dSeat.show(0);
+    $("classRolls").textContent = 0; $("classIll").textContent = 1; $("classEver").textContent = 1;
+  }
+  function classPlay() {
+    classStart();
+    /* The first game is seed 20000 (22 ill in 59 rolls); each press plays the next game of scene 7's 1,000. */
+    var me = classRun, g = C.classGame(classSeed++), k = 0, rolls = 0, ill = 1, ever = 1;
+    var healthy = [];
+    for (var j = 0; j < 30; j++) if (j !== FIRST) healthy.push(j);
+    var sick = [FIRST];
+    var shuffle = C.rng(777);
+    healthy.sort(function () { return shuffle() - .5; });
+    var live = function () { return me === classRun && classAlive(); };
+    (function step() {
+      if (!live() || k >= g.events.length) return;
+      var ev = g.events[k++], ms = classFast ? 60 : 380;
+      rolls++;
+      dA.roll(ev.die, classFast ? 0 : 260, live).then(function (ok) {
+        if (!ok) return;
+        if (ev.die <= 2) {
+          var who = sick.shift(); seats.set(who, "R"); seats.mark(who); ill--;
+          dRow.show(0); dSeat.show(0);
+          finish();
+        } else {
+          /* In the game, seats below healthy.length are the students who can still catch it. */
+          var target;
+          if (ev.caught) target = healthy.splice(ev.seat, 1)[0];
+          else { var others = []; for (var q = 0; q < 30; q++) if (healthy.indexOf(q) < 0) others.push(q); target = others[(ev.seat - healthy.length) % others.length]; }
+          var row = Math.floor(target / 6) + 1, col = target % 6 + 1;
+          Promise.all([dRow.roll(row, classFast ? 0 : 200, live), dSeat.roll(col, classFast ? 0 : 200, live)]).then(function () {
+            if (!live()) return;
+            seats.mark(target);
+            if (ev.caught) { seats.set(target, "I"); sick.push(target); ill++; ever++; }
+            finish();
+          });
+        }
+      });
+      function finish() {
+        $("classRolls").textContent = rolls; $("classIll").textContent = ill; $("classEver").textContent = ever;
+        if (k < g.events.length) C.wait(ms, live).then(function (go) { if (go) step(); });
+        else seats.mark(-1);
+      }
+    })();
+  }
+  $("classPlay").addEventListener("click", function () { classFast = false; classPlay(); });
+  $("classFast").addEventListener("click", function () { classFast = !classFast; $("classFast").classList.toggle("on", classFast); });
+  $("classAgain").addEventListener("click", classStart);
+  Live.onEnter("class", function (alive) { classAlive = alive; classSeed = 20000; classFast = false; $("classFast").classList.remove("on"); classStart(); });
+
+  /* Scene 7: 1,000 classes, and 40 games roll by roll. */
+  var classHist = C.hist($("classHist"), { x0: 0, x1: 30, bin: 1, tick: 5, xlab: "Students ever ill, out of 30", ylab: "Classes", aria: "Bar chart: for 1,000 classes, how many students were ever ill" });
+  var classLines = C.plot($("classLines"), { x1: 120, yMax: 20, tick: 20, xlab: "Rolls", ylab: "Ill now", aria: "40 games: ill students after each roll" });
+  var classGames = null, classesAlive = function () { return true; };
+  function games1000() { if (!classGames) { classGames = []; for (var k = 0; k < 1000; k++) classGames.push(C.classGame(20000 + k)); } return classGames; }
+  $("classesGo").addEventListener("click", function () {
+    $("classHist").classList.remove("hide"); $("classLines").classList.add("hide");
+    var g = games1000(), ev = g.map(function (x) { return x.ever; });
+    classHist.clear();
+    classHist.grow(ev, 1800, classesAlive).then(function (full) {
+      if (!full) return;
+      var mean = ev.reduce(function (s, x) { return s + x; }, 0) / ev.length;
+      classHist.vline("mean", mean, "average " + mean.toFixed(1), { color: INK });
+      $("classesSay").innerHTML = "5 or fewer ill: <b>" + C.count(ev, function (x) { return x <= 5; }) + "</b> classes. 20 or more: <b>" + C.count(ev, function (x) { return x >= 20; }) +
+        "</b>. Between 9 and 14, near the average: <b>" + C.count(ev, function (x) { return x >= 9 && x <= 14; }) + "</b>.";
+    });
+  });
+  $("classesLines").addEventListener("click", function () {
+    $("classHist").classList.add("hide"); $("classLines").classList.remove("hide");
+    classLines.clear();
+    var g = games1000().slice(0, 40), k = 0;
+    (function next() {
+      if (!classesAlive() || k >= g.length) return;
+      var tr = g[k++].trace.map(function (v, j) { return [j, v]; });
+      classLines.line(tr, { color: BLUE, width: 2.5, opacity: .55 });
+      C.wait(70, classesAlive).then(function (go) { if (go) next(); });
+    })();
+    $("classesSay").innerHTML = "Most games that end early end in the first few rolls. Once 5 or 6 are ill, <b>a few bad rolls hardly matter</b>.";
+  });
+  Live.onEnter("classes", function (alive) {
+    classesAlive = alive; classHist.clear(); classLines.clear();
+    $("classHist").classList.remove("hide"); $("classLines").classList.add("hide");
+    $("classesSay").textContent = "Predict first: what will the chart look like?";
+  });
+
+  /* Scene 8: the 1978 flu with dice. */
+  var runChart = D.chart($("runChart"), { days: 13, yMax: 400 });
+  var runK = 0, runAlive = function () { return true; };
+  function runStart() {
+    runK = 0; runChart.clear();
+    runChart.line("w4", D.illPoints(D.run({ days: 13 })), { color: FRAME, width: 5 });
+    runChart.dots("real", D.dataPoints(), { fill: INK, r: 8 });
+    $("runSay").textContent = "Grey: Workshop 4. Dots: 1978.";
+  }
+  function runDraw(k, ms) {
+    var r = C.flu(1000 + k, { trace: true, days: 13 });
+    return runChart.draw("run" + k, r.trace, { color: BLUE, width: 2.5, opacity: .7 }, ms, runAlive).then(function () {
+      var full = C.flu(1000 + k);
+      $("runSay").innerHTML = "Run " + (k + 1) + ": worst day <b>" + full.worst + " in bed</b>, on " + date(full.day) + ".";
+    });
+  }
+  $("runOne").addEventListener("click", function () { if (runK < 40) runDraw(runK++, 900); });
+  $("runTwenty").addEventListener("click", function () {
+    var stop = Math.min(40, runK + 20);
+    (function next() { if (runK < stop && runAlive()) runDraw(runK++, 180).then(next); })();
+  });
+  $("runAgain").addEventListener("click", runStart);
+  Live.onEnter("runs", function (alive) { runAlive = alive; runStart(); });
+
+  /* Scene 9: the worst day in 1,000 runs. */
+  var worstHist = C.hist($("worstHist"), { x0: 0, x1: 400, bin: 10, tick: 50, xlab: "Boys in bed on the worst day", ylab: "Runs", aria: "Bar chart: the worst day in 1,000 runs of the 1978 flu with dice" });
+  var r3 = null, thousandAlive = function () { return true; };
+  function getR3() { if (!r3) r3 = C.runs(1000, 1000); return r3; }
+  $("worstGo").addEventListener("click", function () {
+    var w = getR3().map(function (r) { return r.worst; }), s = C.sortNum(w);
+    worstHist.clear();
+    worstHist.grow(w, 1800, thousandAlive).then(function (full) {
+      if (!full) return;
+      worstHist.vline("p5", C.pct(s, 5), "5th: " + C.pct(s, 5), { color: INK, side: "left" });
+      worstHist.vline("p95", C.pct(s, 95), "95th: " + C.pct(s, 95), { color: INK, side: "right" });
+      worstHist.vline("real", 298, "1978", { color: RED, side: "right", y: 120, dash: "4 6" });
+      $("worstMed").textContent = C.pct(s, 50);
+      $("worstRange").textContent = C.pct(s, 5) + "–" + C.pct(s, 95);
+      $("worstFizz").textContent = C.count(getR3(), function (r) { return r.fizzled; });
+    });
+  });
+  Live.onEnter("thousand", function (alive) {
+    thousandAlive = alive; worstHist.clear();
+    ["worstMed", "worstRange", "worstFizz"].forEach(function (id) { $(id).textContent = "–"; });
+  });
+
+  /* Scene 10: one ill boy or three. */
+  var startHist = C.hist($("startHist"), { x0: 0, x1: 780, bin: 20, tick: 100, xlab: "Boys ever ill", ylab: "Runs", yMax: 1000, aria: "Bar chart: boys ever ill in 1,000 runs" });
+  var r1 = null;
+  function showStart(n) {
+    each(document.querySelectorAll("[data-start]"), function (b) { b.classList.toggle("on", b.dataset.start === String(n)); });
+    var rr = n === 1 ? (r1 = r1 || C.runs(5000, 1000, { i0: 1 })) : getR3();
+    var ev = rr.map(function (r) { return r.ever; }), f = C.count(rr, function (r) { return r.fizzled; });
+    startHist.clear(); startHist.draw(ev);
+    $("startSay").innerHTML = (n === 1 ? "1 ill boy" : "3 ill boys") + ": the flu fizzled out in <b>" + f + " runs of 1,000</b>. In all the others, more than 700 boys fell ill.";
+  }
+  each(document.querySelectorAll("[data-start]"), function (b) { b.addEventListener("click", function () { showStart(+b.dataset.start); }); });
+  Live.onEnter("start", function () {
+    startHist.clear(); $("startSay").textContent = "Choose how the flu starts.";
+    each(document.querySelectorAll("[data-start]"), function (b) { b.classList.remove("on"); });
+    var box = $("gutSaid"); box.textContent = "";
+    TEAMS.forEach(function (t, i) {
+      var line = document.createElement("p");
+      line.textContent = t + ": " + (votes[i][0] || "no answer") + "; " + (votes[i][1] ? votes[i][1] + " Januarys" : "no answer");
+      box.appendChild(line);
+    });
+  });
+
+  /* Scene 11: the nurse's plan with chance. */
+  var nurseHist = C.hist($("nurseHist"), { x0: 0, x1: 250, bin: 5, tick: 50, xlab: "Boys in bed on the worst day", ylab: "Runs", yMax: 200, aria: "Bar chart: the worst day in 1,000 runs with a jab before term" });
+  var nurseCache = {}, nurseTimer = null;
+  function nurseShow() {
+    var v = +$("nurseJab").value;
+    $("nurseJabOut").textContent = v + "%";
+    clearTimeout(nurseTimer);
+    nurseTimer = setTimeout(function () {
+      var rr = nurseCache[v] = nurseCache[v] || C.runs(9000, 1000, { vacc: v / 100 });
+      var w = rr.map(function (r) { return r.worst; }), s = C.sortNum(w), over = C.count(w, function (x) { return x >= 100; });
+      nurseHist.draw(w);
+      nurseHist.vline("beds", 100, "100 in bed", { color: RED, side: "right" });
+      $("nurseOver").textContent = over + " of 1,000"; $("nurseOver").style.color = over > 50 ? RED : "";
+      $("nurseMed").textContent = C.pct(s, 50); $("nurse95").textContent = C.pct(s, 95);
+    }, 60);
+  }
+  $("nurseJab").addEventListener("input", nurseShow);
+  Live.onEnter("nurse", function () { $("nurseJab").value = 40; nurseShow(); });
+
+  /* Scene 13: break it with too few runs. */
+  var fewPlot = C.hist($("fewPlot"), { x0: 0, x1: 30, bin: 1, tick: 5, dots: true, r: 10, xlab: "Januarys with 100 or more in bed, % of the team's runs", fmt: function (x) { return x + "%"; }, aria: "Dot plot: each team's estimate of the risk" });
+  var teamCounts = null, bigTeams = null;
+  function teams() {
+    if (!teamCounts) { teamCounts = []; for (var j = 0; j < 50; j++) teamCounts.push(C.count(C.runs(70000 + j * 20, 20, { vacc: .45 }), function (r) { return r.worst >= 100; })); }
+    return teamCounts;
+  }
+  var FEW = {
+    a: function () { var c = teams()[4]; fewPlot.draw([{ v: c * 5, c: BLUE }]); return "Team A: " + c + " of 20 Januarys had 100 or more in bed. <b>\"Safe!\"</b>"; },
+    b: function () { var c = teams()[11]; fewPlot.draw([{ v: teams()[4] * 5, c: FRAME }, { v: c * 5, c: BLUE }]); return "Team B: " + c + " of 20, that is " + c * 5 + "%. <b>\"Not safe!\"</b> Same model, same plan."; },
+    all: function () {
+      var t = teams(); fewPlot.draw(t.map(function (c) { return { v: c * 5, c: BLUE }; }));
+      return "50 teams of 20 runs: <b>" + C.count(t, function (c) { return c <= 1; }) + " say safe</b> (5% or less), " + C.count(t, function (c) { return c >= 2; }) + " say not safe.";
+    },
+    big: function () {
+      if (!bigTeams) { bigTeams = []; for (var j = 0; j < 5; j++) bigTeams.push(C.count(C.runs(80000 + j * 1000, 1000, { vacc: .45 }), function (r) { return r.worst >= 100; }) / 10); }
+      var pts = teams().map(function (c) { return { v: c * 5, c: FRAME }; }).concat(bigTeams.map(function (x) { return { v: x, c: BLUE }; }));
+      fewPlot.draw(pts);
+      return "5 teams of <b>1,000</b> runs: " + bigTeams.map(pc).join(", ") + ". All agree: about 1 January in 12. <b>Not safe.</b>";
+    }
+  };
+  each(document.querySelectorAll("[data-few]"), function (x) {
+    x.addEventListener("click", function () {
+      each(document.querySelectorAll("[data-few]"), function (y) { y.classList.toggle("on", y === x); });
+      $("fewSay").innerHTML = FEW[x.dataset.few]();
+      fewPlot.vline("safe", 5, "5%", { color: RED, side: "right" });
+    });
+  });
+  Live.onEnter("few", function () {
+    fewPlot.clear(); fewPlot.vline("safe", 5, "5%", { color: RED, side: "right" });
+    each(document.querySelectorAll("[data-few]"), function (x) { x.classList.remove("on"); });
+    $("fewSay").textContent = "Choose a team.";
+  });
+})();
+</script>
+</body>
+</html>
