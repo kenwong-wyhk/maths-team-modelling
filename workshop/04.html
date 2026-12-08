@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 4: Change over time</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../index.html"><img class="wy-signature" src="../assets/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"></a>
+  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 4 of 6 · <a href="04-live.html">Presentation version</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="kicker">Model Workshop 4 of 6 · Change over time</p>
+  <h1>Change over time: how fast will it spread?</h1>
+  <p class="lede">Many competition problems ask how a number changes from day to day, or from year to year: people ill with flu, bees in a hive, households with a pet, rubbish in the harbour. Today you learn the model behind all of them. Sort everything into boxes, draw arrows for how things move between the boxes, then step forward in time with one rule: next = now + (in − out) × step. You will use it on a real flu at a real school in 1978, see how it works with moving pictures, use it with an AI agent, try to break it, then find it in winning papers. 75 minutes, in your team. This is the reading version: the workshop itself runs from the <a href="04-live.html">presentation version</a>.</p>
+
+  <div class="rule">
+    <p><strong>Today's rule: test the AI first.</strong> The AI builds the table of steps and does every sum, but only after its first row matches the row worked out in section 2, and its curve gives about 298 boys ill on 27 January. If it does not, you find out why before you use it. The AI never decides the boxes and the arrows: your team does, with a reason for each arrow. Every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Words you will meet</span>
+    <div class="table-wrap">
+    <table class="left">
+      <tr><th>English</th><th>中文</th><th>What it means here</th></tr>
+      <tr><td>box (stock)</td><td>存量</td><td>a number of things at one moment: boys who can catch the flu, ill boys, households, bees</td></tr>
+      <tr><td>arrow (flow)</td><td>流量</td><td>how many move each day from one box to another, or into or out of the model</td></tr>
+      <tr><td>rate</td><td>變化率</td><td>how fast a number changes: boys a day, households a year</td></tr>
+      <tr><td>step</td><td>時間步長</td><td>the time from one row of the table to the next: 1 day, 0.1 day, 1 year</td></tr>
+      <tr><td>SIR model</td><td>SIR 模型</td><td>three boxes for an illness: S can catch it, I ill, R better. The letters stand for susceptible, infected and recovered</td></tr>
+      <tr><td>b</td><td>傳染率</td><td>how many boys one ill boy passes the flu to each day, if every boy he meets could catch it</td></tr>
+      <tr><td>d</td><td>患病日數</td><td>how many days a boy is ill, on average</td></tr>
+      <tr><td>R0 ("R nought")</td><td>基本傳染數</td><td>how many boys one ill boy passes the flu to in all, while every boy can still catch it: R0 = b × d. Above 1 the flu grows; below 1 it dies out</td></tr>
+      <tr><td>Euler's method</td><td>歐拉法</td><td>stepping forward with next = now + change × step, in small steps. The smaller the step, the closer to the true curve</td></tr>
+      <tr><td>exponential</td><td>指數</td><td>growth by the same percentage each step, as in <a href="02.html">Workshop 2</a></td></tr>
+      <tr><td>logistic</td><td>邏輯斯諦</td><td>growth that is fast at first, then slower and slower, towards a ceiling, as in Workshop 2</td></tr>
+      <tr><td>herd threshold</td><td>群體免疫門檻</td><td>the share of people who must be protected before an illness can grow at all: 1 − 1 ÷ R0</td></tr>
+      <tr><td>fit, typical gap</td><td>擬合、均方根誤差</td><td>as in Workshop 2: choose the numbers so the model runs close to the data, and measure how close with the typical gap</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <h2 class="wy-section-title"><span class="num">1</span>Which problems need this model?</h2>
+  <p>Problems from the last three workshops, and five new ones.</p>
+  <div class="table-wrap">
+  <table class="left">
+    <tr><th>Card</th><th>Problem</th></tr>
+    <tr><td>1</td><td>Which of six districts should get Hong Kong's next public swimming pool?</td></tr>
+    <tr><td>2</td><td>How many people will visit Hong Kong in 2035?</td></tr>
+    <tr><td>3</td><td>How long does it take to empty the school hall after assembly?</td></tr>
+    <tr><td>4</td><td>How fast would flu spread through a class of 30?</td></tr>
+    <tr><td>5</td><td>Rank ten Hong Kong beaches for a family day out.</td></tr>
+    <tr><td>6</td><td>What is the cheapest way to hire coaches for Sports Day?</td></tr>
+    <tr><td>7</td><td>When will Hong Kong's population reach 8 million?</td></tr>
+    <tr><td>8</td><td>What is the quickest way from school to Kai Tak Stadium by public transport?</td></tr>
+    <tr><td>9</td><td>How many fans a minute can leave a stadium by its gates and bridges?</td></tr>
+    <tr><td>10</td><td>Is a family suitable to keep a pet? (IMMC 2024)</td></tr>
+    <tr><td>11</td><td>How many tickets will the school sell for next year's concert?</td></tr>
+    <tr><td>12</td><td>In what order should a school bus pick up students at nine stops?</td></tr>
+    <tr><td>13</td><td>How many bees will a hive have next spring? (HiMCM 2022)</td></tr>
+    <tr><td>14</td><td>Rubbish goes into the harbour each day; the tide takes some out. How much builds up?</td></tr>
+    <tr><td>15</td><td>A rumour starts with 3 students. When has the whole school heard it?</td></tr>
+    <tr><td>16</td><td>How many fish can a farm take out each year and keep the same number?</td></tr>
+  </table>
+  </div>
+  <ol class="tasks">
+    <li><span class="tag">Team · 3 min</span> Which cards are about <strong>a number that changes over time</strong>, where the change depends on what is there now? Write their numbers, and underline the words that told you.</li>
+  </ol>
+  <details>
+    <summary>My answers: open when your team agrees</summary>
+    <p>Cards 4, 13, 14, 15 and 16. The words that tell you: <strong>spread</strong>, <strong>builds up</strong>, <strong>each day</strong>, <strong>each year</strong>, <strong>in</strong> and <strong>out</strong>. In each one the change depends on what is there now: more ill people, more catching; more rubbish, more for the tide to take; more fish, more young fish.</p>
+    <p>Each one in boxes and arrows. Card 4 is today's model: can catch it, ill, better. Card 13: eggs, young bees and workers, with eggs laid, growing up and dying. Card 14: one box, the rubbish, with a fixed amount in each day and a share out with each tide; it builds up until in equals out. Card 15: heard it and not heard it, like the flu with no "get better". Card 16: one box, the fish, with young fish in and the catch out.</p>
+    <p>Cards 4 and 15 are also Workshop 5: in a class of 30, or with only 3 students at the start, luck matters. Card 7 is Workshop 2 if you fit a curve to past numbers, or Workshop 4 if you build it from births, deaths and people moving in and out. The other cards are as before: 1, 5 and 10 are Workshop 1; 2 and 11 are Workshop 2; 3, 8, 9 and 12 are Workshop 3; 6 is Workshop 6.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">2</span>How it works</h2>
+  <p>Every model of change over time has the same steps.</p>
+  <ol>
+    <li><strong>Choose the boxes.</strong> Decide what you count. Each boy, bee or household is in exactly one box at a time.</li>
+    <li><strong>Draw the arrows:</strong> from box to box, or into and out of the whole model.</li>
+    <li><strong>Give each arrow a rule, with a reason:</strong> how many a day, worked out from what is in the boxes now. Catching the flu needs an ill boy to meet a boy who can catch it, so its rule uses both boxes.</li>
+    <li><strong>Step forward:</strong> next = now + (in − out) × step, for every box. Start from what you know. Each row of the table is one step.</li>
+    <li><strong>Check the step.</strong> Make it smaller until the answer stops changing. This is <strong>Euler's method</strong>.</li>
+    <li><strong>Fit</strong> the numbers in the rules to real data, as in Workshop 2. Then test the model on numbers you did not fit.</li>
+    <li><strong>Ask what if</strong>, and <strong>break it</strong>.</li>
+  </ol>
+
+  <div class="tile">
+    <span class="label">Small example: the flu of 1978</span>
+    <p id="flu">A boarding school in the north of England had 763 boys aged 10 to 18, almost all living at school, and about 130 adults working with them. Term began on 10 January 1978. From 15 to 18 January a boy from Hong Kong had a fever. On Sunday 22 January, 3 boys were in the sick bay with flu. The school nurse wants to know: on the worst day, how many boys will be in bed, and how many will be ill in the end?</p>
+    <p>The model: three boxes, S can catch it, I ill in bed, R better. On 22 January: S = 760, I = 3, R = 0. Each day, catch it = b × I × S ÷ 763 boys, and get better = I ÷ d boys. Here b is how many boys one ill boy passes the flu to each day, if all could catch it; d is how many days a boy stays ill. Only the boys who can catch it count, so b × I is multiplied by the share S ÷ 763.</p>
+    <p>What really happened: boys in bed each day. These are real numbers, reported in the British Medical Journal, 4 March 1978, page 587.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Date</th><th>22 Jan</th><th>23</th><th>24</th><th>25</th><th>26</th><th>27</th><th>28</th><th>29</th><th>30</th><th>31</th><th>1 Feb</th><th>2</th><th>3</th><th>4</th></tr>
+      <tr><td>In bed</td><td>3</td><td>8</td><td>26</td><td>76</td><td>225</td><td>298</td><td>258</td><td>233</td><td>189</td><td>128</td><td>68</td><td>29</td><td>14</td><td>4</td></tr>
+    </table>
+    </div>
+    <p>In the end 512 boys, 67% of the school, had been ill. Only 1 of the adults fell ill.</p>
+  </div>
+  <figure class="tile">
+    <svg viewBox="0 0 640 170" role="img" aria-label="Three boxes in a row. S, can catch it, 760 on 22 January. I, ill in bed, 3. R, better, 0. An arrow from S to I, catch it: b times I times S divided by 763 a day. An arrow from I to R, get better: I divided by d a day." style="width:100%;height:auto;display:block">
+      <text x="320" y="22" font-size="13" fill="#6d6e71" text-anchor="middle">763 boys, each in exactly one box</text>
+      <g fill="#f1f2f2" stroke="#004898" stroke-width="2.5">
+        <rect x="10" y="46" width="130" height="90" rx="6"/><rect x="255" y="46" width="130" height="90" rx="6"/><rect x="500" y="46" width="130" height="90" rx="6"/>
+      </g>
+      <g text-anchor="middle" fill="#231f20">
+        <text x="75" y="80" font-size="24" font-weight="600">S</text><text x="75" y="102" font-size="14">can catch it</text><text x="75" y="124" font-size="12" fill="#6d6e71">760 on 22 Jan</text>
+        <text x="320" y="80" font-size="24" font-weight="600">I</text><text x="320" y="102" font-size="14">ill in bed</text><text x="320" y="124" font-size="12" fill="#6d6e71">3 on 22 Jan</text>
+        <text x="565" y="80" font-size="24" font-weight="600">R</text><text x="565" y="102" font-size="14">better</text><text x="565" y="124" font-size="12" fill="#6d6e71">0 on 22 Jan</text>
+      </g>
+      <g stroke="#231f20" stroke-width="2.5"><line x1="142" y1="91" x2="241" y2="91"/><line x1="387" y1="91" x2="486" y2="91"/></g>
+      <g fill="#231f20"><polygon points="253,91 240,84 240,98"/><polygon points="498,91 485,84 485,98"/></g>
+      <g text-anchor="middle" fill="#231f20">
+        <text x="197" y="80" font-size="14" font-weight="600">catch it</text><text x="197" y="112" font-size="13">b × I × S ÷ 763</text><text x="197" y="128" font-size="12" fill="#6d6e71">a day</text>
+        <text x="442" y="80" font-size="14" font-weight="600">get better</text><text x="442" y="112" font-size="13">I ÷ d</text><text x="442" y="128" font-size="12" fill="#6d6e71">a day</text>
+      </g>
+      <text x="320" y="162" font-size="13" fill="#231f20" text-anchor="middle">For every box: next = now + (in − out) × step</text>
+    </svg>
+    <figcaption>The three boxes and two arrows. Nobody joins or leaves the school, so the three boxes always add up to 763.</figcaption>
+  </figure>
+  <figure class="tile">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Boys in bed each day, 22 January to 4 February 1978, and the model. The real numbers: 3, 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4. The model curve, with b = 1.75 and d = 2.2, rises from 3 to a top of 305 during 27 January and falls to 21 on 4 February. It runs close to the dots, a little above them at the end." style="width:100%;height:auto;display:block">
+      <g stroke="#e6e7e8" stroke-width="1"><line x1="52" y1="191.4" x2="620" y2="191.4"/><line x1="52" y1="130.9" x2="620" y2="130.9"/><line x1="52" y1="70.3" x2="620" y2="70.3"/></g>
+      <line x1="52" y1="252" x2="620" y2="252" stroke="#231f20" stroke-width="1.2"/>
+      <g font-size="15" fill="#6d6e71" text-anchor="end"><text x="44" y="256.0">0</text><text x="44" y="195.4">100</text><text x="44" y="134.9">200</text><text x="44" y="74.3">300</text></g>
+      <g font-size="15" fill="#6d6e71" text-anchor="middle"><text x="52.0" y="276">22 Jan</text><text x="183.1" y="276">25 Jan</text><text x="314.2" y="276">28 Jan</text><text x="445.2" y="276">31 Jan</text><text x="576.3" y="276">3 Feb</text></g>
+      <text x="44" y="25" font-size="15" fill="#6d6e71" text-anchor="start">Boys in bed</text>
+      <g font-size="15" fill="#231f20"><circle cx="318" cy="20" r="5" fill="#231f20" stroke="#ffffff" stroke-width="2"/><text x="330" y="25">in bed, 1978</text><line x1="440" y1="20" x2="468" y2="20" stroke="#004898" stroke-width="2.5"/><text x="475" y="25">model, b 1.75, d 2.2</text></g>
+      <path d="M52.0,250.2 L56.4,249.9 L60.7,249.7 L65.1,249.4 L69.5,249.1 L73.8,248.7 L78.2,248.2 L82.6,247.8 L87.0,247.2 L91.3,246.6 L95.7,245.9 L100.1,245.2 L104.4,244.3 L108.8,243.3 L113.2,242.2 L117.5,241.0 L121.9,239.7 L126.3,238.1 L130.6,236.5 L135.0,234.6 L139.4,232.5 L143.8,230.1 L148.1,227.5 L152.5,224.7 L156.9,221.5 L161.2,218.0 L165.6,214.2 L170.0,210.0 L174.3,205.5 L178.7,200.6 L183.1,195.3 L187.4,189.7 L191.8,183.6 L196.2,177.3 L200.6,170.6 L204.9,163.6 L209.3,156.3 L213.7,148.9 L218.0,141.3 L222.4,133.7 L226.8,126.2 L231.1,118.8 L235.5,111.6 L239.9,104.7 L244.2,98.3 L248.6,92.3 L253.0,86.9 L257.4,82.0 L261.7,77.9 L266.1,74.4 L270.5,71.6 L274.8,69.5 L279.2,68.1 L283.6,67.4 L287.9,67.3 L292.3,67.7 L296.7,68.8 L301.0,70.3 L305.4,72.3 L309.8,74.7 L314.2,77.5 L318.5,80.5 L322.9,83.9 L327.3,87.4 L331.6,91.1 L336.0,95.0 L340.4,99.0 L344.7,103.1 L349.1,107.2 L353.5,111.3 L357.8,115.5 L362.2,119.6 L366.6,123.8 L371.0,127.9 L375.3,131.9 L379.7,135.9 L384.1,139.8 L388.4,143.6 L392.8,147.4 L397.2,151.1 L401.5,154.7 L405.9,158.2 L410.3,161.6 L414.6,164.9 L419.0,168.1 L423.4,171.2 L427.8,174.3 L432.1,177.2 L436.5,180.0 L440.9,182.8 L445.2,185.4 L449.6,188.0 L454.0,190.5 L458.3,192.9 L462.7,195.2 L467.1,197.4 L471.4,199.5 L475.8,201.6 L480.2,203.6 L484.6,205.5 L488.9,207.4 L493.3,209.2 L497.7,210.9 L502.0,212.5 L506.4,214.1 L510.8,215.6 L515.1,217.1 L519.5,218.5 L523.9,219.9 L528.2,221.2 L532.6,222.4 L537.0,223.6 L541.4,224.8 L545.7,225.9 L550.1,226.9 L554.5,228.0 L558.8,228.9 L563.2,229.9 L567.6,230.8 L571.9,231.7 L576.3,232.5 L580.7,233.3 L585.0,234.1 L589.4,234.8 L593.8,235.5 L598.2,236.2 L602.5,236.8 L606.9,237.5 L611.3,238.1 L615.6,238.6 L620.0,239.2" fill="none" stroke="#004898" stroke-width="2.5" stroke-linejoin="round"/>
+      <g fill="#231f20" stroke="#ffffff" stroke-width="2"><circle cx="52.0" cy="250.2" r="5"><title>22 Jan: 3 in bed; model 3</title></circle><circle cx="95.7" cy="247.2" r="5"><title>23 Jan: 8 in bed; model 10</title></circle><circle cx="139.4" cy="236.3" r="5"><title>24 Jan: 26 in bed; model 32</title></circle><circle cx="183.1" cy="206.0" r="5"><title>25 Jan: 76 in bed; model 94</title></circle><circle cx="226.8" cy="115.7" r="5"><title>26 Jan: 225 in bed; model 208</title></circle><circle cx="270.5" cy="71.5" r="5"><title>27 Jan: 298 in bed; model 298</title></circle><circle cx="314.2" cy="95.7" r="5"><title>28 Jan: 258 in bed; model 288</title></circle><circle cx="357.8" cy="110.9" r="5"><title>29 Jan: 233 in bed; model 225</title></circle><circle cx="401.5" cy="137.5" r="5"><title>30 Jan: 189 in bed; model 161</title></circle><circle cx="445.2" cy="174.5" r="5"><title>31 Jan: 128 in bed; model 110</title></circle><circle cx="488.9" cy="210.8" r="5"><title>1 Feb: 68 in bed; model 74</title></circle><circle cx="532.6" cy="234.4" r="5"><title>2 Feb: 29 in bed; model 49</title></circle><circle cx="576.3" cy="243.5" r="5"><title>3 Feb: 14 in bed; model 32</title></circle><circle cx="620.0" cy="249.6" r="5"><title>4 Feb: 4 in bed; model 21</title></circle></g>
+      <text x="270.5" y="52" font-size="15" fill="#231f20" text-anchor="middle">27 Jan: 298 in bed</text>
+    </svg>
+    <figcaption>The real flu and the model with b = 1.75 and d = 2.2, in steps of 0.1 day. Both give 298 boys in bed on 27 January. On a computer, point at a dot to see its numbers.</figcaption>
+  </figure>
+
+  <p><strong>Optional practice.</strong> In the workshop the presentation works all of this out with moving pictures, so you do not need to. If you want to see why the numbers come out as they do, try these tasks with a calculator.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone</span> One step by hand. Use the first guess, b = 2 and d = 2, and a step of 1 day. Start from 760, 3 and 0 on 22 January. Work out catch it and get better, then the three boxes on 23 January. Do they still add up to 763? Then do 24 January.</li>
+    <li><span class="tag">Alone</span> R0. Work out R0 = b × d for the guess, and for the best fit, b = 1.75 and d = 2.2. Follow one ill boy's chain with the best fit: he passes the flu to R0 boys, each of them to R0 more, and so on. After how many steps along the chain are there more boys than the school has?</li>
+    <li><span class="tag">Team</span> Why it turns. In the model, 249 boys can still catch it on 27 January, and 122 on 28 January. On each day, how many boys does one ill boy now pass the flu to, in all? Use R0 × (can catch it ÷ 763). When this is below 1, the ill box shrinks. Below what share of the school does that happen?</li>
+    <li><span class="tag">Team</span> The jab. What share of the boys must have a jab before term, so that even the first ill boy passes the flu to fewer than 1 boy?</li>
+    <li><span class="tag">Team</span> The step. With the best fit and a step of 10 days, how many ill boys get better in one step? What goes wrong?</li>
+  </ol>
+  <details>
+    <summary>My figures: the answers to the practice tasks</summary>
+    <p><strong>One step.</strong> Catch it = 2 × 3 × 760 ÷ 763 = 5.98; get better = 3 ÷ 2 = 1.50. On 23 January: can catch it 760 − 5.98 = <strong>754.02</strong>; ill 3 + 5.98 − 1.50 = <strong>7.48</strong>; better 0 + 1.50 = <strong>1.50</strong>. Total 763. On 24 January: catch it = 2 × 7.48 × 754.02 ÷ 763 = 14.78; get better = 7.48 ÷ 2 = 3.74; so 739.24, 18.52 and 5.24 (739.25 if you keep every decimal place). Carry on, and this table says 377 boys ill on 28 January: too many, and a day too late. Smaller steps fix that: see the presentation.</p>
+    <p><strong>R0.</strong> The guess: 2 × 2 = 4. The best fit: 1.75 × 2.2 = <strong>3.85</strong>. The chain: 1, 3.85, 14.8, 57.1, 219.7, 845.9. After 5 steps there are more boys than the school's 763: the flu cannot keep growing like this.</p>
+    <p><strong>Why it turns.</strong> 27 January: 3.85 × 249 ÷ 763 = 1.26, still above 1, so the ill box still grows. 28 January: 3.85 × 122 ÷ 763 = 0.61, below 1, so it shrinks. It turns when the share that can catch it is 1 ÷ 3.85 = 0.26, about <strong>26%</strong> of the school. In the model that happens 5.4 days after 22 January, during 27 January, at 305 ill. Nobody stopped the flu: it ran out of boys to pass it to.</p>
+    <p><strong>The jab.</strong> 1 − 1 ÷ 3.85 = 0.74, so <strong>74%</strong>. Then only 26% can catch it, and each ill boy passes it to 3.85 × 0.26 = 1 boy at most: the flu cannot grow. This is the herd threshold.</p>
+    <p><strong>The step.</strong> Get better = ill ÷ 2.2 × 10, which is 4.5 times the number of ill boys. In one step, more boys get better than are ill. The model gives 42 ill on 1 February, 528 on 11 February, then <strong>−1,491</strong> on 21 February. A step must be much shorter than anything that happens in it: here, much shorter than 2.2 days.</p>
+  </details>
+
+  <h2 class="wy-section-title" id="ai"><span class="num">3</span>With an AI agent</h2>
+  <div class="tile">
+    <span class="label">Problem</span>
+    <p>Your client is the school nurse. It is 22 January 1978, and 3 boys are in the sick bay with flu. The nurse asks: on the worst day, how many boys will be in bed, and how many will be ill in the end? And for next winter: what would keep the worst day under 100 boys in bed, a jab before term or fewer meetings?</p>
+  </div>
+  <p>Use the AI agent your coach has set up. If your team cannot use one, your coach types for you on the screen and you tell the coach exactly what to type. Copy each prompt below as it is; change only the parts in square brackets.</p>
+  <p><strong>Team time: 20 minutes.</strong> The Data lead types; everyone checks.</p>
+  <ol class="tasks">
+    <li><span class="tag">Test 1 · one step</span>
+<pre class="code">Build a model of flu in a school of 763 boys, with three boxes:
+S (can catch it), I (ill in bed) and R (better).
+Each day: catch it = b × I × S ÷ 763, and get better = I ÷ d.
+For every box: next = now + (in − out) × step.
+Start: S = 760, I = 3, R = 0 on 22 January. Use b = 2, d = 2 and a step of 1 day.
+Show the first three rows as a table, with every number to 2 decimal places.</pre>
+      Row 2, 23 January, must be 754.02, 7.48 and 1.50. The Modeller checks that the three boxes add up to 763 in every row. Do not go on until it is right.</li>
+    <li><span class="tag">Test 2 · the real flu</span>
+<pre class="code">Now use b = 1.75, d = 2.2 and a step of 0.1 day. Run 13 days.
+Show the first row after the start, to 2 decimal places.
+Then show I at the end of each whole day, rounded to whole boys,
+from day 0 (22 January) to day 13 (4 February).</pre>
+      The first row must be 759.48, 3.39 and 0.14. On 27 January, day 5, there must be about 298 ill.</li>
+    <li><span class="tag">The fit</span>
+<pre class="code">Here are the real numbers of boys in bed each day, 22 January to 4 February 1978:
+3, 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4.
+With the same model and a step of 0.1 day, find the b and d that make the
+typical gap (RMSE) between the model's I and these numbers as small as possible.
+Give b, d, R0 = b × d and the typical gap.</pre>
+      Is it close to b = 1.75 and d = 2.2? The Modeller puts the AI's b and d back into Test 2: is the curve close to the real numbers?</li>
+    <li><span class="tag">The client · a jab</span>
+<pre class="code">Before term, a jab protects a share v of the 760 healthy boys: they start in R, not S.
+Use b = 1.75, d = 2.2, a step of 0.1 day, and run 60 days.
+For v = 0, 25%, 50% and 74%, give the worst day (the most boys ill at the end of a day)
+and the number ever ill (the 3 at the start, plus every boy who catches it).
+Then find the smallest v that keeps the worst day under 100.</pre>
+      Do you get 298 ill on the worst day with no jab, and 74% stopping the flu from growing?</li>
+    <li><span class="tag">The client · fewer meetings</span>
+<pre class="code">No jab now. Instead, the school cuts meetings: no assemblies, no team games,
+meals in shifts. This makes b smaller by a share c.
+For c = 25% and 50%, give the worst day and the number ever ill.
+Find the smallest c that keeps the worst day under 100.
+Then try a jab for 25% of the boys together with c = 25%.</pre>
+      Which helps more: jabs or fewer meetings? Which would be easier for the school?</li>
+    <li><span class="tag">Our school</span> Change 763 to the number of students in our school. What else is different for us? For example: we go home every evening, we have weekends and holidays, and classes mix less than boys who live together. For each difference, decide which box or arrow it changes, and change only one thing at a time.</li>
+    <li><span class="tag">Every team</span> Write your answer for the nurse in two sentences: the worst day, and the plan you would choose. Do not ask the AI for these sentences: they are your team's judgement.</li>
+    <li><span class="tag">Writer</span> Add every prompt to your AI Log, with what came back and how you checked it.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>Test 1:</strong> 22 January 760, 3, 0; 23 January 754.02, 7.48, 1.50; 24 January 739.24 (or 739.25), 18.52, 5.24. If the AI gives 8.98 ill on 23 January, it forgot to take away the boys who get better: tell it so.</p>
+    <p><strong>Test 2:</strong> first row 759.48, 3.39, 0.14. Ill at the end of each day: 3, 10, 32, 94, 208, <strong>298</strong>, 288, 225, 161, 110, 74, 49, 32, 21. The real numbers: 3, 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4.</p>
+    <p><strong>The fit:</strong> b = 1.75, d = 2.19, typical gap 16.5 boys; we round d to 2.2. The first guess, b = 2 and d = 2, has a typical gap of 40.1. If the AI uses a smooth curve instead of steps, it may give b = 1.70 and d = 2.24, R0 = 3.80: that is fine, see section 7. If it fits with steps of 1 day, it gives b = 2.06 and d = 1.68, typical gap 58.6: the step changes the numbers you find, not only the curve.</p>
+    <table>
+      <tr><th>Plan</th><th>Worst day</th><th>Ever ill</th></tr>
+      <tr><td>Nothing done</td><td>298</td><td>747</td></tr>
+      <tr><td>Jab 25%</td><td>168</td><td>536</td></tr>
+      <tr><td>Jab 50%</td><td>56</td><td>300</td></tr>
+      <tr><td>Jab 74%</td><td>3</td><td>34</td></tr>
+      <tr><td>Meetings cut 25%</td><td>220</td><td>714</td></tr>
+      <tr><td>Meetings cut 50%</td><td>109</td><td>594</td></tr>
+      <tr><td>Jab 25% and meetings cut 25%</td><td>107</td><td>482</td></tr>
+    </table>
+    <p>The smallest jab that keeps the worst day under 100: <strong>40%</strong> (97 ill). The smallest cut in meetings: <strong>52%</strong> (99 ill). A jab takes boys out of the S box before the flu starts; fewer meetings only slow the arrow down, and most boys still catch it in the end.</p>
+    <p><strong>For the nurse</strong>, for example: "If nothing is done, expect about 300 boys in bed on the worst day, around five days after the first cases. A jab for at least 40% of the boys before term keeps it under 100; cutting meetings would have to halve them."</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">4</span>Break it</h2>
+  <p>A model that works only on a good day is not ready. The AI does the sums, you find the reasons.</p>
+  <ol class="tasks">
+    <li><span class="tag">Every team</span> Run Test 2 with a step of 10 days, for 30 days. What happens to the boxes? Why?</li>
+    <li><span class="tag">Every team</span> Count the ill. The model fits the beds well. How many boys does it say were ill at some time? The school counted 512. Give three reasons why 251 boys might never have been ill, and say which box or arrow you would change for each.</li>
+    <li><span class="tag">Every team</span> Start with 1 ill boy instead of 3. What changes? Could the real flu have ended differently?</li>
+    <li><span class="tag">Extra</span> The houses. The boys lived in houses. In the junior house, 83 of 113 boys were ill. Is that more or less than the whole school? What does it tell you about who meets whom? How would you change the boxes?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>Steps of 10 days.</strong> Ill: 3, 42, 528, then −1,491. Can catch it: 760, 708, 32, then −351. Each step, "get better" takes away 10 ÷ 2.2 = 4.5 times the ill boys, more than there are. Check every run: no box below 0, the boxes add up to 763, and a step much shorter than the illness.</p>
+    <p><strong>Count the ill.</strong> The model says <strong>747</strong> boys (98%) were ill at some time; the school counted <strong>512</strong> (67%). Some reasons: the model has every boy meeting every other boy, but boys mostly meet their own house, age group and dormitory, so give each group its own boxes; some boys could not catch this flu, perhaps from an earlier flu like it, so start them in R; some had it lightly and never went to bed, so they were never counted, so add a box for "ill but not in bed". Only 1 of about 130 adults fell ill: clearly not everyone could catch it. A model can fit one set of numbers well and still be wrong about another: test it on numbers you did not fit.</p>
+    <p><strong>One ill boy.</strong> The model gives almost the same flu, a day later: 300 ill on 28 January, 747 ever ill. But a real first boy might pass it to nobody, and the flu would end there. The model has no luck in it: Workshop 5 adds luck.</p>
+    <p><strong>The houses.</strong> 83 of 113 is 73%, more than the school's 67%. Perhaps the juniors met each other more, or caught it more easily. Give each house its own three boxes, with a bigger b inside a house than between houses.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">5</span>In winning papers</h2>
+  <p>Three problems, three models of change. Each team takes one. The page numbers are the ones printed on each page.</p>
+  <ul>
+    <li><strong>Junior Team A:</strong> the pet paper, Team 2024030, IMMC 2024, page 18. You have it from Phase One.</li>
+    <li><strong>Junior Team B:</strong> the volleyball paper, Team 2025017, IMMC 2025, pages 11 and 12. You have it from Phase One.</li>
+    <li><strong>Senior Team:</strong> the bee problem, High School Mathematical Contest in Modeling (HiMCM) 2022, Problem A, "The Need for Bees". The problem is free on <a href="https://contest.comap.com/highschool/contests/himcm/2022_Problems/2022_HiMCM_Problem_A.pdf">COMAP's site</a>. Read its first requirement, and design the model yourselves.</li>
+  </ul>
+  <ol class="tasks">
+    <li><span class="tag">Team · 6 min</span> Answer three questions about your paper or problem. (1) What are the boxes? (2) What are the arrows, and what rule does each follow? (3) What is the step, and is it short enough for how fast things change?</li>
+    <li><span class="tag">Writer · 1 min each</span> Tell the other teams your three answers, and the one question a judge would ask.</li>
+  </ol>
+  <details>
+    <summary>What I found: open after the reports</summary>
+    <p><strong>Pet paper, Team 2024030.</strong> One box: the number of households in a city, N. One arrow: r × N × (1 − N ÷ K) more households a year (equation 6.2), which slows down as N gets near the ceiling K. It is the logistic of Workshop 2, written as next = now + change. The step is one year; the team says this form is "suitable for annual predictions". Is a year short enough? Here, yes: N grows by less than 1% a year (0.73% in Shanghai's first year), and after 15 years the yearly steps differ from the smooth curve (6.1) by less than 0.05%. The flu tripled in a day, so for the flu a day was far too long a step. Look at equation 6.3 too: its words say the share of households suitable for a pet grows by 0.01% a year, but the formula multiplies by 1.0001 to the power t, a bigger factor every year. Over 15 years that gives ×1.0106, not ×1.0015. Small here, but a judge checks that the words and the formula agree, and asks, as in Workshop 2, where r = 0.01 and K come from.</p>
+    <p><strong>Volleyball, Team 2025017.</strong> The boxes: each country's rating. The arrow: after each match, new rating = old rating + 20 × (result − expected result). The expected result comes from the gap between the two ratings (page 11): 1 ÷ (1 + 10<sup>(B − A) ÷ 200</sup>), where A is the team's own rating and B the other team's. The step: one round, one a month, 9 rounds. The same idea as the flu: next = now + change, where the change depends on what is in the boxes now. A judge would ask: why 20 and 200, and were they tested on past results?</p>
+    <p><strong>Bees, HiMCM 2022 Problem A.</strong> The first requirement: "Develop a model to determine the population of a honeybee colony over time." One way: boxes for eggs, young bees and adult workers; arrows for eggs laid each day by the queen, growing up from one box to the next, and dying. A step of a day is short enough: a worker takes about three weeks to grow from an egg. The second requirement asks how the answer changes with the lifespans, the number of eggs laid and so on: the same as the jab and meetings sliders. Every arrow needs a number with a source: how many eggs a day, how long a worker lives. The winning papers are on COMAP's site for members only.</p>
+    <p>All three ask the same question of the reader: where do the numbers on the arrows come from?</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">6</span>Your Model Card</h2>
+  <p>Fill in Model Card 4 on its own, in your own words. Use the template on the <a href="models.html">Model Cards page</a>.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone · 4 min</span> Fill in Model Card 4: Change over time.</li>
+    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) one sign in a problem that tells you to draw boxes and arrows; (2) why did the flu turn before every boy had caught it?</li>
+  </ol>
+
+  <h2 class="wy-section-title"><span class="num">7</span>Senior Team: go further</h2>
+  <p>About 20 minutes more, with the AI writing the code and you doing the checking. Use Google Colab.</p>
+  <ol class="tasks">
+    <li><span class="tag">A smooth curve</span> Ask the AI for Python that solves the three-box model with <code>solve_ivp</code> from the <code>scipy</code> library, which finds the smooth curve without a fixed step. Use b = 1.75 and d = 2.2, and print I at the end of each whole day. Compare it with your steps of 0.1 day. Then ask for <code>curve_fit</code> to find b and d from the real numbers. Do you get the same b and d as the fit in section 3?</li>
+    <li><span class="tag">The step</span> Ask for code that runs the model in steps of 1, 0.5, 0.25, 0.1, 0.01 and 0.001 day, with b = 2 and d = 2, and prints the highest point of the ill curve for each. When does it stop changing? Then fit b and d with steps of 1 day, 0.5 day and 0.01 day. What happens to b, d and R0?</li>
+    <li><span class="tag">A fourth box</span> The school also counted the boys who were out of bed but not yet back in class. From 22 January to 4 February: 0, 0, 0, 0, 9, 17, 105, 162, 176, 166, 150, 85, 47, 20. Add a box C between I and R: boys leave bed into C, and leave C at C ÷ e boys a day. Keep b = 1.75 and d = 2.2, and find the e with the smallest typical gap for C. Is the fit as good as for the beds? Look at 25 to 27 January: what does the model get wrong, and why?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried all three</summary>
+    <p><strong>A smooth curve.</strong> Ill at the end of each day: 3, 11, 37, 109, 227, 297, 274, 212, 152, 105, 71, 48, 32, 21. The worst day is 297, against 298 with steps of 0.1 day: close. <code>curve_fit</code> gives b = 1.70 and d = 2.24, R0 = 3.80; steps of 0.01 day give the same. Steps of 0.1 day gave 1.75 and 2.19: near enough for the nurse, but a paper should say which method it used.</p>
+    <p><strong>The step.</strong> Highest point: 377, 352, 329, 316, 309, 309. It stops changing between 0.01 and 0.001 day. Fitting with steps of 1 day gives b = 2.06, d = 1.68 (R0 = 3.46, typical gap 58.6); 0.5 day, b = 1.94, d = 2.01 (gap 29.0); 0.01 day, b = 1.70, d = 2.24 (gap 16.6). With a long step, the fit moves b and d away from the truth to make up for the step. So the step changes the numbers you report, not only the curve.</p>
+    <p><strong>A fourth box.</strong> The best e is 1.55 days, with a typical gap of 41.3: more than twice the 16.5 for the beds. The model C: 0, 2, 8, 24, 63, 122, 166, 173, 155, … The real C: 0, 0, 0, 0, 9, 17, 105, 162, 176, … The model fills C a day or two too early. Its arrow "I ÷ d" sends a share of the ill boys out of bed each day, even boys who fell ill that morning; real boys stayed in bed for at least a day or two. One thing to try: send ill boys through two "in bed" boxes in turn, so that nobody leaves bed on the first day.</p>
+  </details>
+
+  <div class="tile">
+    <span class="label">Change over time in one box</span>
+    <p><strong>Use it when</strong> a number changes over time and the change depends on what is there now: spread, build up, each day, each year, in and out.</p>
+    <p><strong>Steps:</strong> choose the boxes; draw the arrows; give each arrow a rule, with a reason; step forward with next = now + (in − out) × step; make the step smaller until the answer stops changing; fit the numbers to real data; ask what if; break it.</p>
+    <p><strong>With AI:</strong> check row 1 by hand; check that the boxes always add up and never go below 0; check one point you know, such as 298 ill on 27 January.</p>
+    <p><strong>Weak points:</strong> everyone meets everyone; there is no luck in it; a model can fit one set of numbers and still be wrong about another, such as the 747 ever ill against the real 512; a step that is too long gives nonsense.</p>
+    <p><strong>What a judge wants:</strong> a clear picture of the boxes and arrows, a reason and a source for each arrow's numbers, a check of the step, a test against real data, and what-if answers for the client.</p>
+  </div>
+
+  <p class="note">Model Workshop 4 of 6. Next: Workshop 5, Chance: the same flu, with dice. In <a href="02.html">Workshop 2</a> you fitted a logistic curve to Hong Kong's population. Today the same curve came from a reason: an ill boy can only pass the flu to boys who have not had it.</p>
+</main>
+
+<footer class="site"><div class="wrap"><span>Wah Yan College, Hong Kong · Maths Team</span><span>Model Workshop 4</span></div></footer>
+</body>
+</html>
