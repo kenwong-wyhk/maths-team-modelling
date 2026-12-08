@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 3: Graphs and networks</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../index.html"><img class="wy-signature" src="../assets/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"></a>
+  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 3 of 6 · <a href="03-live.html">Presentation version</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="kicker">Model Workshop 3 of 6 · Graphs and networks</p>
+  <h1>Graphs and networks: where will it jam?</h1>
+  <p class="lede">Many competition problems are about places joined by ways between them: rooms and corridors, bus stops and roads, cities and flights. Today you learn the model behind all of them: draw a graph of dots and lines, then ask the right question of it. The quickest way for one person, the most people a second for a crowd, or the shortest round trip that visits every place. You will see how it works with moving pictures, use it with an AI agent, try to break it, then find it in winning papers. 75 minutes, in your team. This is the reading version: the workshop itself runs from the <a href="03-live.html">presentation version</a>.</p>
+
+  <div class="rule">
+    <p><strong>Today's rule: test the AI first.</strong> The AI turns a description into a graph and does the searching, but only after it gets the same answers as the small building below, including what it must leave out. If it does not, you find out why before you use it. The AI never decides what is a dot and what is a line: your team does, from what can really happen. Every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Words you will meet</span>
+    <div class="table-wrap">
+    <table class="left">
+      <tr><th>English</th><th>中文</th><th>What it means here</th></tr>
+      <tr><td>graph, network</td><td>圖、網絡</td><td>dots joined by lines. Not a graph of y against x: only which dots are joined matters, not where they are drawn</td></tr>
+      <tr><td>dot (node, vertex)</td><td>節點、頂點</td><td>a place: a room, a landing, a bus stop, a city</td></tr>
+      <tr><td>line (edge)</td><td>邊</td><td>a way between two places: a door, a corridor, a stair, a road, a flight</td></tr>
+      <tr><td>weight</td><td>權</td><td>a number on a line: a walking time, a distance or a cost</td></tr>
+      <tr><td>route (path)</td><td>路徑</td><td>a list of dots, each joined to the next by a line</td></tr>
+      <tr><td>shortest path</td><td>最短路徑</td><td>the route with the smallest total weight, such as the quickest way out</td></tr>
+      <tr><td>Dijkstra's method</td><td>迪克斯特拉算法</td><td>a way to find the shortest path one dot at a time: always fix the dot with the smallest time so far</td></tr>
+      <tr><td>capacity</td><td>容量</td><td>the most people that can go into a line each second: a wide stair has a bigger capacity than a narrow one</td></tr>
+      <tr><td>flow</td><td>流量</td><td>how many people a second actually use a line</td></tr>
+      <tr><td>cut</td><td>割</td><td>a set of lines that, if all were closed, would leave no way from the start to the end</td></tr>
+      <tr><td>maximum flow, minimum cut</td><td>最大流、最小割</td><td>the most people a second that can get through the whole network. It always equals the total capacity of the smallest cut</td></tr>
+      <tr><td>bottleneck</td><td>瓶頸</td><td>the part that holds everything up: in a chain, the slowest stage; in a network, the smallest cut</td></tr>
+      <tr><td>travelling salesman problem</td><td>旅行推銷員問題</td><td>find the shortest round trip that visits every place once and comes back to the start</td></tr>
+      <tr><td>nearest neighbour</td><td>最近鄰法</td><td>a quick rule for a round trip: always go to the nearest place not yet visited</td></tr>
+      <tr><td>uncross (2-opt)</td><td>2-opt 交換</td><td>if two legs of a round trip cross, swap them so they do not: the trip always gets shorter</td></tr>
+      <tr><td>simulation</td><td>模擬</td><td>moving people step by step on the computer, to see where queues form</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <h2 class="wy-section-title"><span class="num">1</span>Which problems need this model?</h2>
+  <p>The problems from the last two workshops, and four new ones.</p>
+  <div class="table-wrap">
+  <table class="left">
+    <tr><th>Card</th><th>Problem</th></tr>
+    <tr><td>1</td><td>Which of six districts should get Hong Kong's next public swimming pool?</td></tr>
+    <tr><td>2</td><td>How many people will visit Hong Kong in 2035?</td></tr>
+    <tr><td>3</td><td>Is a family suitable to keep a pet? (IMMC 2024)</td></tr>
+    <tr><td>4</td><td>Which format is best for a new international sports league? (IMMC 2025)</td></tr>
+    <tr><td>5</td><td>How long does it take to empty the school hall after assembly?</td></tr>
+    <tr><td>6</td><td>How fast would flu spread through a class of 30?</td></tr>
+    <tr><td>7</td><td>Rank ten Hong Kong beaches for a family day out.</td></tr>
+    <tr><td>8</td><td>What is the cheapest way to hire coaches for Sports Day?</td></tr>
+    <tr><td>9</td><td>When will Hong Kong's population reach 8 million?</td></tr>
+    <tr><td>10</td><td>What will be the highest temperature recorded in Hong Kong in 2036?</td></tr>
+    <tr><td>11</td><td>Which MTR line should get new trains first?</td></tr>
+    <tr><td>12</td><td>How many tickets will the school sell for next year's concert?</td></tr>
+    <tr><td>13</td><td>What is the quickest way from school to Kai Tak Stadium by public transport?</td></tr>
+    <tr><td>14</td><td>In what order should a school bus pick up students at nine stops?</td></tr>
+    <tr><td>15</td><td>How many fans a minute can leave a stadium through its gates and footbridges?</td></tr>
+    <tr><td>16</td><td>How much will the school's electricity bill be next year?</td></tr>
+  </table>
+  </div>
+  <ol class="tasks">
+    <li><span class="tag">Team · 3 min</span> Which cards are about <strong>places joined by ways</strong>? Write their numbers, and underline the words that told you.</li>
+  </ol>
+  <details>
+    <summary>My answers: open when your team agrees</summary>
+    <p>Cards 5, 13, 14 and 15. The words that tell you: <strong>route</strong>, <strong>way</strong>, <strong>order</strong>, <strong>from … to</strong>, <strong>through</strong>. Each has places (rooms, stops, gates) joined by ways (doors, roads, footbridges).</p>
+    <p>They ask three different questions of a graph. Card 13 asks for the quickest way for one traveller: a shortest path. Card 14 asks for the order to visit every stop: a travelling salesman problem. Card 15 asks how many can get through a network each second: a maximum flow, and its smallest cut. Card 5 is your Hall Problem: if the students pass the stages one after another, the slowest stage decides; if they can use several doors and stairs at once, the smallest cut decides.</p>
+    <p>Card 16 is Workshop 2: fit a curve to past bills. Card 4 is mainly Workshop 1, but the winning volleyball paper also drew a graph of flights between capitals: you will see it in section 5. The other cards are as before: 1, 3, 7 and 11 are Workshop 1; 2, 9, 10 and 12 are Workshop 2; 6 is Workshops 4 and 5; 8 is Workshop 6.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">2</span>How it works</h2>
+  <p>Every graph model has the same steps.</p>
+  <ol>
+    <li><strong>Draw the graph.</strong> Decide what is a dot and what is a line. Leave out what cannot be used: in a fire, nobody may use the lift, so the lift gets no line.</li>
+    <li><strong>Put numbers on each line:</strong> a walking time, a distance or a cost; and if many people use it at once, a capacity, the most people a second.</li>
+    <li><strong>Ask the right question.</strong> One traveller: the <strong>shortest path</strong>. A crowd: the <strong>maximum flow</strong>, which equals the <strong>smallest cut</strong>. Every place once: the <strong>travelling salesman problem</strong>.</li>
+    <li><strong>Estimate.</strong> For a crowd of N people: time ≈ N ÷ (maximum flow) + the walking time of the quickest route.</li>
+    <li><strong>Check with a simulation.</strong> Move people step by step and watch where the queues form. The AI writes it; you check it on cases you can work out by hand.</li>
+    <li><strong>Break it.</strong> Close a door. Find the new smallest cut, and plan again.</li>
+  </ol>
+
+  <div class="tile">
+    <span class="label">Small example: the building</span>
+    <p>A made-up building for a fire drill during a hall event: 600 students in a hall on the second floor must all reach the playground. The numbers are made up, but of a realistic size.</p>
+    <p id="building">Six places: the hall H on 2/F; the east landing E and the west landing W, also on 2/F; the foot of Stair A (A) and the foot of Stair B (B), on G/F; and the playground P. The east doors join H and E: 8 seconds to walk, and they let 2.0 people a second through. The west door joins H and W: 10 s, 1.0 a second. The 2/F corridor joins E and W: 20 s, 1.5 a second. Stair A joins E and A: 30 s, 1.0 a second. Stair B joins W and B: 30 s, 1.5 a second. The G/F corridor joins A and B: 24 s, 1.5 a second. The east path joins A and P: 20 s, 2.0 a second. The west path joins B and P: 36 s, 2.0 a second. There is also a lift from the east landing down to the foot of Stair A, but nobody may use it in a fire.</p>
+  </div>
+  <figure class="tile">
+    <svg viewBox="0 0 560 370" role="img" aria-label="The building as a graph. Six dots: H the hall, E and W the east and west landings, A and B the feet of Stair A and Stair B, P the playground. Eight lines, each with its walking time and the people per second it can take: east doors H to E, 8 s, 2.0; west door H to W, 10 s, 1.0; 2/F corridor E to W, 20 s, 1.5; Stair A E to A, 30 s, 1.0; Stair B W to B, 30 s, 1.5; G/F corridor A to B, 24 s, 1.5; east path A to P, 20 s, 2.0; west path B to P, 36 s, 2.0. There is no line for the lift." style="width:100%;height:auto;display:block">
+      <g stroke="#231f20" stroke-width="2.5" stroke-linecap="round">
+        <line x1="280" y1="36" x2="490" y2="128"/>
+        <line x1="280" y1="36" x2="70" y2="128"/>
+        <line x1="490" y1="128" x2="70" y2="128"/>
+        <line x1="490" y1="128" x2="490" y2="262"/>
+        <line x1="70" y1="128" x2="70" y2="262"/>
+        <line x1="490" y1="262" x2="70" y2="262"/>
+        <line x1="490" y1="262" x2="280" y2="342"/>
+        <line x1="70" y1="262" x2="280" y2="342"/>
+      </g>
+      <g font-size="17" fill="#231f20" text-anchor="middle">
+        <rect x="355" y="57" width="110" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="410" y="76">8 s · 2.0/s</text>
+        <rect x="91" y="57" width="118" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="150" y="76">10 s · 1.0/s</text>
+        <rect x="221" y="115" width="118" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="280" y="134">20 s · 1.5/s</text>
+        <rect x="431" y="182" width="118" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="490" y="201">30 s · 1.0/s</text>
+        <rect x="11" y="182" width="118" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="70" y="201">30 s · 1.5/s</text>
+        <rect x="221" y="249" width="118" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="280" y="268">24 s · 1.5/s</text>
+        <rect x="353" y="309" width="118" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="412" y="328">20 s · 2.0/s</text>
+        <rect x="89" y="309" width="118" height="26" rx="3" fill="#ffffff" stroke="#a7a9ac" stroke-width="0.8"/><text x="148" y="328">36 s · 2.0/s</text>
+      </g>
+      <g font-size="13" fill="#6d6e71" text-anchor="middle" stroke="#ffffff" stroke-width="5" paint-order="stroke">
+        <text x="410" y="46">east doors</text>
+        <text x="150" y="46">west door</text>
+        <text x="280" y="104">2/F corridor</text>
+        <text x="490" y="171">Stair A</text>
+        <text x="70" y="171">Stair B</text>
+        <text x="280" y="238">G/F corridor</text>
+        <text x="412" y="350">east path</text>
+        <text x="148" y="350">west path</text>
+      </g>
+      <g font-size="18" font-weight="600" fill="#231f20" text-anchor="middle">
+        <circle cx="280" cy="36" r="17" fill="#ffffff" stroke="#004898" stroke-width="2.5"/><text x="280" y="42">H</text>
+        <circle cx="490" cy="128" r="17" fill="#ffffff" stroke="#004898" stroke-width="2.5"/><text x="490" y="134">E</text>
+        <circle cx="70" cy="128" r="17" fill="#ffffff" stroke="#004898" stroke-width="2.5"/><text x="70" y="134">W</text>
+        <circle cx="490" cy="262" r="17" fill="#ffffff" stroke="#004898" stroke-width="2.5"/><text x="490" y="268">A</text>
+        <circle cx="70" cy="262" r="17" fill="#ffffff" stroke="#004898" stroke-width="2.5"/><text x="70" y="268">B</text>
+        <circle cx="280" cy="342" r="17" fill="#ffffff" stroke="#004898" stroke-width="2.5"/><text x="280" y="348">P</text>
+      </g>
+    </svg>
+    <figcaption>The building as a graph: walking time · people per second. Eight lines; no line for the lift. Where the dots are drawn does not matter.</figcaption>
+  </figure>
+
+  <p><strong>Optional practice.</strong> In the workshop the presentation works all of this out with moving pictures, so you do not need to. If you want to see why the numbers come out as they do, try these tasks with a pencil.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone</span> Find every route from H to P that does not pass any dot twice. There are six. Add up the walking times on each. Which is quickest?</li>
+    <li><span class="tag">Alone</span> Dijkstra's method by hand. Start with H at 0. Each time, fix the dot with the smallest time so far; from it, add each line's time to the next dots, and write the new time only if it is smaller. In what order are the dots fixed, and with what times?</li>
+    <li><span class="tag">Team</span> Find four different cuts: sets of lines that, if closed, leave no way from H to P. Add up the people a second on each. Which cut is smallest?</li>
+    <li><span class="tag">Team</span> Estimate how long 600 people need to reach P. Then explain: why does the best plan in the drill take 5 minutes 20 seconds, a little more than the estimate?</li>
+    <li><span class="tag">Team</span> The sweep. After the drill a teacher checks seven rooms, starting and finishing at the playground door S. In metres: S (50, 0), room 1 (35, 40), 2 (10, 25), 3 (25, 10), 4 (95, 55), 5 (55, 35), 6 (75, 20), 7 (60, 10). Walk in straight lines. Use Pythagoras to find which room is nearest to S. Then always go to the nearest room not yet visited. How long is the round trip?</li>
+  </ol>
+  <details>
+    <summary>My figures: the answers to the practice tasks</summary>
+    <p><strong>The six routes.</strong> H, E, A, P: 8 + 30 + 20 = <strong>58 s</strong>, the quickest. H, W, B, P: 76 s. H, W, E, A, P: 80 s. H, W, B, A, P: 84 s. H, E, W, B, P: 94 s. H, E, A, B, P: 98 s.</p>
+    <p><strong>Dijkstra's method.</strong> Fix H at 0; write E 8 and W 10. Fix E at 8; W by the corridor would be 28, not smaller than 10; write A 38. Fix W at 10; write B 40. Fix A at 38; B by the G/F corridor would be 62, keep 40; write P 58. Fix B at 40; P by the west path would be 76, keep 58. Fix P at 58. Follow the lines back from P: H, E, A, P.</p>
+    <p><strong>Cuts.</strong> The two stairs: 1.0 + 1.5 = <strong>2.5</strong>, the smallest. The hall doors: 2.0 + 1.0 = 3.0. The west door, the 2/F corridor and Stair A: 1.0 + 1.5 + 1.0 = 3.5. The two paths: 2.0 + 2.0 = 4.0. There are 16 cuts in all; no other is below 2.5. So at most 2.5 people a second can reach the playground, whatever the plan.</p>
+    <p><strong>The estimate.</strong> 600 ÷ 2.5 = 240 s, plus the 58 s of the quickest route: 298 s, about 5 minutes. To keep both stairs busy, Stair A takes 240 people (1.0 a second for 240 s) and Stair B takes 360 (1.5 a second). The west door can pass only 240 in that time, so the other 120 for Stair B go out of the east doors and along the 2/F corridor. The people on Stair B's routes walk at least 76 s, not 58 s: 240 + 76 = 316 s. The drill, which also counts the first few seconds before the queues reach the stairs, gives 320 s, 5 minutes 20 seconds.</p>
+    <p><strong>The sweep.</strong> From S: room 7 is 14.1 m away, the nearest. Nearest room each time: S, 7, 6, 5, 1, 2, 3, 4, S. Legs 14.1 + 18.0 + 25.0 + 20.6 + 29.2 + 21.2 + 83.2 + 71.1 = <strong>282.4 m</strong>. The long leg from 3 to 4 crosses two other legs. Uncross twice and you get S, 7, 6, 4, 5, 1, 2, 3, S: 215.1 m, 24% shorter. A computer that tries all 2,520 different orders finds nothing shorter.</p>
+  </details>
+
+  <h2 class="wy-section-title" id="ai"><span class="num">3</span>With an AI agent</h2>
+  <div class="tile">
+    <span class="label">Problem</span>
+    <p>Your client, the school's safety officer, is planning a fire drill during a hall event, with 600 students in the hall. The client asks: how long until the last student is out, where will it jam, and what should we change?</p>
+  </div>
+  <p>Use the AI agent your coach has set up. If your team cannot use one, your coach types for you on the screen and you tell the coach exactly what to type. Copy each prompt below as it is; change only the parts in square brackets. Where a prompt says [the building], paste the description of the building from section 2, from "Six places" to the end of the paragraph.</p>
+  <p><strong>Team time: 20 minutes.</strong> The Data lead types; everyone checks.</p>
+  <ol class="tasks">
+    <li><span class="tag">Test 1 · the graph</span>
+<pre class="code">Turn this description of a building into a graph. List every line as
+(first dot, second dot, walking time in seconds, people per second).
+Use only the ways that people may use in a fire.
+[the building]</pre>
+      It must give 8 lines, and no line for the lift. Check each line against the description. Do not go on until it is right.</li>
+    <li><span class="tag">Test 2 · one person</span>
+<pre class="code">Using this graph, find the quickest route from H to P for one person,
+with Dijkstra's method. Show the order in which the dots are fixed, with their times.</pre>
+      It must fix H, E, W, A, B, P at 0, 8, 10, 38, 40 and 58 seconds, and give the route H, E, A, P. The Modeller checks by adding the times along the route.</li>
+    <li><span class="tag">Test 3 · the crowd</span>
+<pre class="code">Now use the people per second as capacities. People may use every line in either direction.
+Find the maximum flow from H to P, and a minimum cut. Show how many people a second
+use each line.</pre>
+      It must give 2.5 people a second, and a cut at Stair A and Stair B. The Modeller checks by adding the capacities across the cut.</li>
+    <li><span class="tag">The client · how long?</span>
+<pre class="code">600 people start at H. Estimate the time for all of them to reach P:
+600 divided by the maximum flow, plus the walking time of the quickest route.
+Then make a plan: how many people should use each route, so that every line in
+the minimum cut stays busy until the end?</pre>
+      Do you get about 5 minutes? Does the plan send 240 people down Stair A and 360 down Stair B?</li>
+    <li><span class="tag">The client · widen one thing</span>
+<pre class="code">For each line in turn, add 0.5 to its people per second, keep the others as they were,
+and give the new maximum flow. Show the results in a table.</pre>
+      Which lines make a difference? Explain why with the smallest cut.</li>
+    <li><span class="tag">Your own hall</span> Take your Hall Problem Team Paper. Write your hall's doors, stairs and paths as a description like the one above, with the times and the people per second from your own data. Ask the AI for the graph, the maximum flow and the minimum cut. Is your smallest cut where your paper said the slowest stage was?</li>
+    <li><span class="tag">Every team</span> Write your answer for the client in two sentences: how long, and the one thing to change. Do not ask the AI for these sentences: they are your team's judgement.</li>
+    <li><span class="tag">Writer</span> Add every prompt to your AI Log, with what came back and how you checked it.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>Test 1:</strong> east doors H–E 8 s, 2.0; west door H–W 10 s, 1.0; 2/F corridor E–W 20 s, 1.5; Stair A E–A 30 s, 1.0; Stair B W–B 30 s, 1.5; G/F corridor A–B 24 s, 1.5; east path A–P 20 s, 2.0; west path B–P 36 s, 2.0. If the AI adds the lift, it has not read the last sentence: tell it so. A lift line with even 0.3 people a second would raise the maximum flow to 2.8, a promise the building cannot keep in a fire.</p>
+    <p><strong>Test 2:</strong> H 0, E 8, W 10, A 38, B 40, P 58; route H, E, A, P in 58 s. <strong>Test 3:</strong> 2.5 people a second; the minimum cut is Stair A and Stair B. One way to reach it: east doors 1.5, west door 1.0, 2/F corridor 0.5 from E to W, Stair A 1.0, Stair B 1.5, G/F corridor 0, east path 1.0, west path 1.5. The AI may give a different flow on some lines with the same total: that is fine.</p>
+    <p><strong>How long:</strong> 600 ÷ 2.5 = 240 s, plus 58 s: about 298 s, 5 minutes. In the drill on the presentation: everyone by the quickest route, 10 minutes 56 seconds; the best split between the east and west routes, 6 minutes 6 seconds; 240 by the east route, 240 by the west route and 120 along the 2/F corridor to Stair B, 5 minutes 20 seconds.</p>
+    <p><strong>Widen one thing:</strong> Stair A (to 1.5) or Stair B (to 2.0) raises the maximum flow to 3.0. Every other line leaves it at 2.5, because the smallest cut, the two stairs, has not changed. After widening a stair, the hall doors (3.0) are as small as the stairs (3.0): there are now two smallest cuts, and widening only one of them changes nothing more.</p>
+    <p><strong>For the client</strong>, for example: "With a plan that uses both stairs and the 2/F corridor, about 5 minutes; if everyone takes the quickest way, about 11. The jam is at the stairs: widen a stair, not the hall doors."</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">4</span>Break it</h2>
+  <p>A plan that works only when everything goes right is not ready. The AI does the sums, you find the reasons.</p>
+  <ol class="tasks">
+    <li><span class="tag">Every team</span> The west door is locked. Find the new maximum flow and the smallest cut. Estimate the new time. How should the plan change?</li>
+    <li><span class="tag">Every team</span> Smoke fills the 2/F corridor. Same questions. Which plan from the workshop still works?</li>
+    <li><span class="tag">Every team</span> Nobody follows the plan: everyone runs the way they know, the quickest route. What happens? What would you tell the client to do about it?</li>
+    <li><span class="tag">Extra</span> Ask the AI for the shortest path and the maximum flow again, but in the description write "the lift may be used" and give it 40 s and 0.3 people a second. What changes? Why must your paper say which lines you left out, and why?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>West door locked.</strong> Maximum flow 2.0 a second: the smallest cut is now the east doors alone. Estimate 600 ÷ 2.0 + 58 = 358 s, about 6 minutes. Everyone goes out through the east doors; then keep both stairs busy, with some going along the 2/F corridor to Stair B. In the drill, 330 by Stair A and 270 by the corridor take 6 minutes 32 seconds.</p>
+    <p><strong>Smoke in the 2/F corridor.</strong> Maximum flow 2.0: the smallest cut is the west door and Stair A, 1.0 + 1.0. The three-route plan needs the corridor, so it fails. The two-route plan never used the corridor: 310 east and 290 west still take 6 minutes 6 seconds.</p>
+    <p><strong>Nobody follows the plan.</strong> Everyone goes H, E, A, P. Stair A takes 1 person a second, so 600 people need at least 600 s; the drill takes 10 minutes 56 seconds, almost twice as long as the plan. A plan only works if people know it: signs, practice, and a teacher at each door sending people the right way.</p>
+    <p><strong>The lift.</strong> The shortest path does not change (the lift takes 40 s, Stair A 30 s), but the maximum flow goes up to 2.8. A model can look better by including a way that will not be there. Say in your paper what you left out, and why.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">5</span>In winning papers</h2>
+  <p>Three winning papers, three graphs. Each team takes one. The page numbers are the ones printed on each page, except for the first paper, which is inside a longer article.</p>
+  <ul>
+    <li><strong>Junior Team A:</strong> the evacuation sweep paper, Team 16603 (Taipei American School), High School Mathematical Contest in Modeling (HiMCM) 2025, Problem A. It is free inside COMAP's <a href="https://contest.comap.com/highschool/contests/himcm/flyers/Cons_HiMCM.pdf">article on the 2025 HiMCM</a>: pages 13 to 15 of the paper are pages 104 to 106 of the PDF.</li>
+    <li><strong>Junior Team B:</strong> the volleyball paper, Team 2025017, page 17. You have it from Phase One.</li>
+    <li><strong>Senior Team:</strong> the national park paper, Team 2026025, IMMC 2026, page 7, and pages 9 to 11. Your coach has printed them.</li>
+  </ul>
+  <ol class="tasks">
+    <li><span class="tag">Team · 6 min</span> Answer three questions about your paper. (1) What are the dots, and what are the lines? (2) What number is on each line, and where does it come from? (3) Which question does the team ask of its graph: one traveller, a crowd, or every place once?</li>
+    <li><span class="tag">Writer · 1 min each</span> Tell the other teams your three answers, and the one question a judge would ask.</li>
+  </ol>
+  <details>
+    <summary>What I found: open after the reports</summary>
+    <p><strong>Evacuation sweep, Team 16603.</strong> After a building is evacuated, responders must check every room for people who could not leave. The dots are the centres of rooms and the corners where corridors meet; the lines are the connections, with their lengths (the office floor plan is on page 15). Like our building, it leaves out the lifts: "responders always use stairs, not elevators". The rooms are shared out into zones, one for each responder. Each responder's round trip is a travelling salesman problem: nearest room first for one responder, and the Lin–Kernighan method, a stronger way to uncross a route, for more. In an earthquake, each time a responder uses a line there is a chance of 0.15 that it is blocked; the line is then removed, and A*, a quicker form of Dijkstra's method, finds a new way round. Later (page 21) the team checked the program with all chance switched off: the time came out as the route length ÷ walking speed, as it should. For an office with three responders: 4.1 minutes on average, and 95% of runs under 8.4 minutes. A judge would ask: how much shorter is the best round trip than nearest room first?</p>
+    <p><strong>Volleyball, Team 2025017.</strong> Twenty countries; the dots are their capital cities, and every pair is joined, so there are 190 lines. The number on each line is a flight time: the distance between the capitals, found from their latitude and longitude with the Haversine formula, divided by the cruising speed of a Boeing 737. Then come rest days: one day after arriving, and one more for every hour of time difference over 6. A judge would ask: are there direct flights between all 190 pairs, and does a team really fly from capital to capital?</p>
+    <p><strong>National park, Team 2026025.</strong> The dots are camps, gates and road junctions; the lines are roads, each weighted by its travel time, not its length: a main road is faster than a small road, and a steep road is slower than a flat one (page 9). For every 5 km square of the park, the response time is the shortest road time from a base, plus a walk from the road to the square; the team takes the best base. The median is 1.94 hours; 89.6% of squares can be reached within 4 hours and 96.6% within 6 hours; 3 squares can hardly be reached at all. A judge would ask: where do the travel times on each road come from, and were they checked?</p>
+    <p>All three papers won. A judge would still ask each team the same thing: where does the number on each line come from?</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">6</span>Your Model Card</h2>
+  <p>Fill in Model Card 3 on its own, in your own words. Use the template on the <a href="models.html">Model Cards page</a>.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone · 4 min</span> Fill in Model Card 3: Graphs and networks.</li>
+    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) one sign in a problem that tells you to draw a graph; (2) why is the quickest route for one person not the best plan for 600?</li>
+  </ol>
+
+  <h2 class="wy-section-title"><span class="num">7</span>Senior Team: go further</h2>
+  <p>About 20 minutes more, with the AI writing the code and you doing the checking. Use Google Colab.</p>
+  <ol class="tasks">
+    <li><span class="tag">networkx</span> Ask the AI for Python that builds the building with the <code>networkx</code> library and uses <code>shortest_path</code>, <code>maximum_flow</code> and <code>minimum_cut</code>. Check it against Tests 2 and 3. Then loop over the lines, widen each by 0.5 in turn, and print the new maximum flow. Ask the AI: can people use every line in both directions in its code?</li>
+    <li><span class="tag">The drill</span> Ask the AI for a simulation with these rules. Time goes in steps of 2 seconds. In each step, every line lets in at most (people per second × 2) people from the queue at its start, first come first served. Each person then takes the line's walking time to reach the far end, and joins the next queue on their route. Check it: one person by H, E, A, P takes 58 s; all 600 by that route take 656 s; 310 east and 290 west, 366 s; 240 east, 240 west and 120 by the corridor, 320 s. Other rules give other times: if yours differ, find out which rule is different. Then search every three-route plan in steps of 10. What is the best?</li>
+    <li><span class="tag">The sweep</span> Ask for code that tries every order of the seven rooms with <code>itertools.permutations</code>, and code for nearest room first followed by uncrossing. Do they agree? Then put 10 rooms at random on the same floor and compare the two again. Time the code that tries every order for 8, 9, 10 and 11 rooms. How does the time grow?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried all three</summary>
+    <p><strong>networkx.</strong> Shortest path H, E, A, P with length 58; maximum flow 2.5; minimum cut Stair A and Stair B. Widening: only Stair A or Stair B gives 3.0. In a networkx <code>Graph</code> every line can be used both ways. In a <code>DiGraph</code> each line goes one way only, the way it was typed. Typed as H to E, H to W, E to W and so on, it happens to give 2.5 as well; but type the 2/F corridor as W to E and the maximum flow drops to 2.0. Check which kind the AI used, and why.</p>
+    <p><strong>The drill.</strong> With the rules above: 58, 656, 366 and 320 seconds, the figures in the presentation. The best plan in steps of 10 sends 250 by the east route, 240 by the west route and 110 along the corridor: 314 s. That is only 6 s better than the plan made from the smallest cut, 320 s: the smallest cut already gives a plan close to the best.</p>
+    <p><strong>The sweep.</strong> All 2,520 orders give a best of 215.1 m: S, 3, 2, 1, 5, 4, 6, 7, S, the same round trip as nearest room first and two uncrossings, walked the other way. For n rooms there are n! ÷ 2 different orders: 20,160 for 8, 181,440 for 9, 1,814,400 for 10. Each extra room multiplies the time by about the number of rooms. With 20 rooms, a computer checking a billion orders a second would need 38 years. That is why real papers use quick rules, and say how far from the best their route might be.</p>
+  </details>
+
+  <div class="tile">
+    <span class="label">Graphs and networks in one box</span>
+    <p><strong>Use it when</strong> the problem has places joined by ways: a route, an order, a flow of people or goods, a network.</p>
+    <p><strong>Steps:</strong> draw the graph, leaving out what cannot be used; put a time and a capacity on each line; ask the right question (shortest path, maximum flow and smallest cut, or every place once); estimate; check with a simulation; break it.</p>
+    <p><strong>With AI:</strong> test it on a small graph you can check by adding along a route and across a cut; read the list of lines it made; check that it did not add a line that cannot be used.</p>
+    <p><strong>Weak points:</strong> the answer is only as good as the numbers on the lines; the quickest route for one is not the best plan for many; people do not always follow the plan; with many places, nobody can try every order.</p>
+    <p><strong>What a judge wants:</strong> a clear picture of the graph, a source for the numbers on the lines, the bottleneck named, and a plan that still works when one line is closed.</p>
+  </div>
+
+  <p class="note">Model Workshop 3 of 6. Next: Workshop 4, Change over time. In the <a href="../hall.html">Hall Problem</a> you found that a stream goes no faster than its slowest stage. Today's rule is the same idea for a network: the smallest cut decides.</p>
+</main>
+
+<footer class="site"><div class="wrap"><span>Wah Yan College, Hong Kong · Maths Team</span><span>Model Workshop 3</span></div></footer>
+</body>
+</html>
