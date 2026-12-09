@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 6 Live: The best plan</title>
+<link rel="stylesheet" href="../sessions/live/live.css">
+<style>
+/* Styles for this lesson only. Shared styles live in sessions/live/live.css. */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .22rem .6rem; }
+.card { border: 0.07rem solid var(--frame); padding: .15rem .7rem .2rem; font-size: .9rem; line-height: 1.16; display: flex; flex-direction: column; gap: .2rem; }
+.card .n { font-family: var(--font-display); font-size: 1.1rem; color: var(--blue); line-height: 1; }
+.card .tag { align-self: flex-start; font-size: .95rem; font-weight: 400; padding: 0 .6rem; border: 0.07rem solid var(--ink-muted); color: var(--ink-muted); margin-top: auto; }
+.card .tag.yes { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.card.new { border-color: var(--blue); }
+.split2 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 2.2rem; align-items: center; min-height: 0; }
+.split2 .stack p { margin: 0; }
+.tasks { margin: 0; padding-left: 1.3em; font-size: 1.25rem; display: flex; flex-direction: column; gap: .4rem; }
+.sheet.short { height: 52vh !important; }
+.small-list p { font-size: 1.1rem; margin: 0 0 .35rem; }
+.btns.small .btn { font-size: 1.2rem; padding: .2rem .8rem; }
+.slider { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 3.6em; gap: 1rem; align-items: center; font-size: 1.25rem; }
+.slider input { width: 100%; }
+.slider b { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; text-align: right; font-variant-numeric: tabular-nums; }
+.say { font-size: 1.25rem; min-height: 2.9em; }
+.say b { color: var(--blue); }
+.btn:disabled { opacity: .35; pointer-events: none; }
+.readout { display: flex; gap: 2.4rem; font-size: 1.15rem; flex-wrap: wrap; }
+.readout b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 2.6rem; color: var(--blue); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.readout b.bad { color: var(--red); }
+.pic svg { max-height: 64vh; width: 100%; display: block; }
+.pic.mid svg { max-height: 52vh; }
+.parts p { font-size: 1.35rem; }
+.parts strong { color: var(--blue); }
+.checks { margin: 0; padding: 0; list-style: none; font-size: 1.15rem; }
+.checks li { margin: 0 0 .15rem; }
+.checks .ok::before { content: "✓ "; color: var(--blue); font-weight: 500; }
+.checks .no::before { content: "✗ "; color: var(--red); font-weight: 500; }
+.checks .no { color: var(--red); }
+.kept p { font-size: 1.05rem; margin: 0 0 .1rem; }
+.key { display: flex; gap: 1.4rem; font-size: 1rem; color: var(--ink-muted); align-items: center; flex-wrap: wrap; }
+.key i { display: inline-block; width: 1.4em; height: 1em; border: 0.1rem solid var(--ink); vertical-align: -.15em; margin-right: .35em; }
+.key i.over { background: #f1f2f2; border-color: #f1f2f2; }
+.key i.nogate { border: 0.1rem dashed var(--frame); }
+.key i.best { background: var(--blue); border-color: var(--blue); }
+.glist { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) 6.5em 7.5em; gap: .1rem .6rem; font-size: 1.1rem; align-items: baseline; }
+.glist span { padding: .05rem 0; border-bottom: 0.07rem solid #f1f2f2; transition: color .3s, background .3s; }
+.glist .k { font-family: var(--font-display); color: var(--blue); font-size: 1.25rem; }
+.glist .r { text-align: right; font-variant-numeric: tabular-nums; }
+.glist .s { color: var(--ink-muted); }
+.glist .now { background: #f1f2f2; }
+.glist .in-plan { color: var(--blue); font-weight: 500; }
+.glist .out { color: var(--red); }
+.chain { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .9rem; }
+.chain .node { border-top: 0.14rem solid var(--blue); padding: .5rem .2rem 0 0; }
+.chain .w { font-family: var(--font-display); color: var(--blue); font-size: 1.05rem; }
+.chain h3 { margin: .1rem 0 .2rem; font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; color: var(--blue); line-height: 1.1; }
+.chain p { margin: 0; font-size: 1rem; line-height: 1.3; }
+.probs p { font-size: 1.2rem; margin: 0 0 .3rem; }
+.hide { display: none !important; }
+@media (max-width: 800px) { .cards, .split2, .chain { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-reading="06.html">
+
+<!-- 1 Title -->
+<section class="scene blue title">
+  <span class="cross-v"></span><span class="cross-h"></span>
+  <div class="body">
+    <p class="kicker in" style="--i:5">Maths Team · Model Workshop 6 of 6</p>
+    <h1 class="display huge in" style="--i:7">The best plan</h1>
+    <p class="in" style="--i:9">The most you can get, under the rules. And one problem, several models.</p>
+    <p class="kicker in" style="--i:14">Scroll down to begin</p>
+  </div>
+  <div class="foot bare"><h2></h2></div>
+</section>
+
+<!-- 2 Which problems need this model? -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="180"></button></div><p>Sixteen problems, three new. <strong>Which ask for the best plan, with limits?</strong> Which words told you?</p></div>
+    <div class="cards">
+      <div class="card in" style="--i:2"><span class="n">1</span>Which of six districts should get Hong Kong's next public swimming pool?<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:2"><span class="n">2</span>How many people will visit Hong Kong in 2035?<span class="tag" data-step="2">Workshop 2</span></div>
+      <div class="card in" style="--i:2"><span class="n">3</span>How long does it take to empty the school hall after assembly?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card new in" style="--i:2"><span class="n">4</span>With $5,000, which books should the library buy?<span class="tag yes" data-step="1">best plan</span></div>
+      <div class="card in" style="--i:3"><span class="n">5</span>Rank ten Hong Kong beaches for a family day out.<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:3"><span class="n">6</span>What is the cheapest way to hire coaches for Sports Day?<span class="tag yes" data-step="1">best plan</span></div>
+      <div class="card in" style="--i:3"><span class="n">7</span>When will Hong Kong's population reach 8 million?<span class="tag" data-step="2">Workshop 2, or 4</span></div>
+      <div class="card in" style="--i:3"><span class="n">8</span>What is the quickest way from school to Kai Tak Stadium?<span class="tag" data-step="2">Workshop 3</span></div>
+      <div class="card in" style="--i:4"><span class="n">9</span>How many bees will a hive have next spring? (HiMCM 2022)<span class="tag" data-step="2">Workshop 4</span></div>
+      <div class="card in" style="--i:4"><span class="n">10</span>Is a family suitable to keep a pet? (IMMC 2024)<span class="tag" data-step="2">Workshop 1</span></div>
+      <div class="card in" style="--i:4"><span class="n">11</span>Rubbish goes into the harbour; the tide takes some out. How much builds up?<span class="tag" data-step="2">Workshop 4</span></div>
+      <div class="card in" style="--i:4"><span class="n">12</span>In what order should a school bus pick up students at nine stops?<span class="tag yes" data-step="1">best plan</span></div>
+      <div class="card in" style="--i:5"><span class="n">13</span>How long is the tuck shop queue at lunch?<span class="tag" data-step="2">Workshop 5</span></div>
+      <div class="card new in" style="--i:5"><span class="n">14</span>Plan the exam timetable in the fewest days, with no clashes.<span class="tag yes" data-step="1">best plan</span></div>
+      <div class="card new in" style="--i:5"><span class="n">15</span>Where should three new ambulance depots go?<span class="tag yes" data-step="1">best plan</span></div>
+      <div class="card in" style="--i:5"><span class="n">16</span>Passengers board a plane: back rows first, or window seats first? (IMMC 2022)<span class="tag" data-step="2">Workshop 5</span></div>
+    </div>
+    <p class="note" data-step="1" style="font-size:1.3rem">The words: <strong>best, most, least, cheapest, fewest, with only $5,000</strong>. You choose, and something limits you.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"><h2>1 | Which model?</h2></div>
+</section>
+
+<!-- 3 The Mini Reserve -->
+<section class="scene" data-enter="reserve">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="mapIntro"></div>
+      <div class="stack parts">
+        <p class="in" style="--i:2">A made-up reserve: a small Etosha, the park in IMMC 2026. Six zones. Poachers come in through the two gates.</p>
+        <p class="display in" style="--i:3;font-size:2.3rem;line-height:1.15">Today we have <span class="blue-text">10 ranger teams</span>. Which zones do we guard?</p>
+        <p data-step="1"><strong>Decide:</strong> which zones get teams. A zone gets all the teams it needs, or none.</p>
+        <p data-step="2"><strong>Goal:</strong> keep the most animals safe.</p>
+        <p data-step="3"><strong>Rules:</strong> (1) at most 10 teams; (2) at least one gate is guarded.</p>
+        <p class="note" data-step="4" style="font-size:1.2rem">Every best-plan problem has these three parts. Papers call them the <strong>decision variables</strong>, the <strong>objective</strong> and the <strong>constraints</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>2 | The Mini Reserve</h2></div>
+</section>
+
+<!-- 4 Your plan -->
+<section class="scene" data-enter="mine">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="mapMine"></div>
+      <div class="stack">
+        <div class="in" style="--i:2"><p><strong>Two minutes, no calculator.</strong> Your team chooses its zones. Then tell me, and I tap them in.</p><p style="margin-top:.5rem"><button class="timer" data-sec="120"></button></p></div>
+        <div class="btns small choice in" style="--i:3" id="mineTeams"></div>
+        <div class="readout in" style="--i:3"><span>Teams<b id="mineTeamsUsed">0 of 10</b></span><span>Animals safe<b id="mineAnimals">0</b></span></div>
+        <ul class="checks in" style="--i:3"><li id="mineRule1" class="ok">Rule 1: at most 10 teams</li><li id="mineRule2" class="no">Rule 2: a gate is guarded</li></ul>
+        <div class="btns small in" style="--i:4"><button class="btn" type="button" id="mineKeep">Keep this plan</button><button class="btn" type="button" id="mineClear">Clear the map</button></div>
+        <div class="kept in" style="--i:4" id="mineList"></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>3 | Your plan</h2></div>
+</section>
+
+<!-- 5 Every plan -->
+<section class="scene" data-enter="every">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="planGrid"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The computer tries <strong>every</strong> plan. Each zone: guard it or not. 2 × 2 × 2 × 2 × 2 × 2 = <strong>64</strong> plans.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="everyGo">Try all 64</button></div>
+        <div class="readout in" style="--i:3"><span>Plans tried<b id="evTried">0</b></span><span>Obey the rules<b id="evOk">0</b></span><span>Best so far<b id="evBest">–</b></span></div>
+        <div class="key in" style="--i:3"><span><i class="over"></i>more than 10 teams</span><span><i class="nogate"></i>no gate</span><span><i class="best"></i>the best</span></div>
+        <div class="kept in" style="--i:4" id="evTeams"></div>
+        <p class="say" data-step="1" style="min-height:0">The best plan, <b>C, D, E, F</b>, leaves out the Big Waterhole and guards the Hills. Judge whole plans, not zones one by one.</p>
+        <p class="note" data-step="2" style="font-size:1.15rem">6 zones: 64 plans. 30 zones: over a billion. Winning paper 2026025 chose from about 10<sup>17</sup> plans: at a million plans a second, that takes about 3,200 years.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>4 | Every plan</h2></div>
+</section>
+
+<!-- 6 Greedy -->
+<section class="scene" data-enter="greedy">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="mapGreedy"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">The <strong>greedy</strong> way: <strong>most animals per team first</strong>. Rule 2 first: the better gate. Then the best zone that still fits, again and again. Never go back.</p>
+        <div class="glist in" style="--i:3" id="greedyList"></div>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="greedyGo">Greedy, step by step</button><button class="btn" type="button" id="greedyAgain">Start again</button></div>
+        <div class="readout in" style="--i:4"><span>Teams<b id="grTeams">0 of 10</b></span><span>Animals safe<b id="grAnimals">0</b></span></div>
+        <p class="note" data-step="1" style="font-size:1.15rem">Greedy: 56 animals, 3 teams doing nothing. The best: 63. <strong>Quick and close, not always the best.</strong> For a huge problem, that may be all you can get.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>5 | Greedy</h2></div>
+</section>
+
+<!-- 7 Rangers and drones: the rules -->
+<section class="scene" data-enter="rules">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="gRules"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Next year. <strong>Decide:</strong> x ranger teams and y drones. <strong>Goal:</strong> the most area watched each day: 30 km² for a team, 40 km² for a drone.</p>
+        <p class="in" style="--i:2"><strong>Rules.</strong> A team costs 5 points a year and a drone 7, the costs in winning paper 2026033. A team is 5 people; 2 people fly a drone.</p>
+        <div class="btns small in" style="--i:3"><button class="btn" type="button" data-rule="money">Money: 5x + 7y ≤ 90</button><button class="btn" type="button" data-rule="staff">Staff: 5x + 2y ≤ 60</button><button class="btn" type="button" data-rule="drones">Drones: y ≤ 8</button><button class="btn" type="button" id="rulesAgain">Start again</button></div>
+        <p class="say in" style="--i:3" id="rulesSay">Add the rules one at a time.</p>
+        <p class="note" data-step="1" style="font-size:1.2rem">Each rule is a straight line, with the allowed plans on one side. The plans that obey <strong>every</strong> rule: the blue shape.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>6 | Rangers and drones</h2></div>
+</section>
+
+<!-- 8 The best is at a corner -->
+<section class="scene" data-enter="corner">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="gCorner"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Every plan on the dashed line watches the same area. Slide the line out, away from 0, until it last touches the blue shape.</p>
+        <div class="btns in" style="--i:3"><button class="btn" type="button" id="cornerGo">Slide the goal line</button></div>
+        <div class="slider in" style="--i:3"><span>km² a drone watches</span><input type="range" min="10" max="60" step="1" value="40" id="droneKm"><b id="droneKmOut">40</b></div>
+        <div class="readout in" style="--i:4"><span>Best plan<b id="cornerBest">–</b></span><span>Area, km²<b id="cornerArea">–</b></span></div>
+        <p class="say in" style="--i:4" id="cornerSay"></p>
+        <p class="note" data-step="1" style="font-size:1.15rem">The best plan is always at a <strong>corner</strong>, so the computer checks only the corners: 5 here. This is <strong>linear programming</strong>. Near 42 km², two very different corners are almost as good.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>7 | The best corner</h2></div>
+</section>
+
+<!-- 9 Whole numbers only -->
+<section class="scene" data-enter="whole">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="gWhole"></div>
+      <div class="stack">
+        <p class="display in" style="--i:2;font-size:2.2rem;line-height:1.15">9.6 ranger teams? <span class="blue-text">We cannot hire 0.6 of a team.</span></p>
+        <div class="btns small in" style="--i:3"><button class="btn" type="button" id="wholeUp">Round: 10 and 6</button><button class="btn" type="button" id="wholeDown">Round down: 9 and 6</button><button class="btn" type="button" id="wholeAll">Check every whole-number plan</button></div>
+        <div class="readout in" style="--i:3"><span>Plans checked<b id="wholeN">0</b></span><span>Best so far<b id="wholeBest">–</b></span></div>
+        <p class="say in" style="--i:3" id="wholeSay">Each dot is a plan in whole numbers that obeys every rule.</p>
+        <p class="note" data-step="1" style="font-size:1.15rem">Rounding breaks a rule, or misses the best. The best whole-number plan, <strong>8 teams and 7 drones</strong>, is not next to the corner. This is <strong>integer programming</strong>: a solver searches the dots cleverly.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>8 | Whole numbers only</h2></div>
+</section>
+
+<!-- 10 How many staff? -->
+<section class="scene" data-enter="staff">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="staffCurve"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">IMMC 2026 asked: how many staff does the park need? Find the best plan again for <strong>every</strong> number of staff.</p>
+        <div class="slider in" style="--i:3"><span>Staff</span><input type="range" min="0" max="100" step="1" value="60" id="staffN"><b id="staffNOut">60</b></div>
+        <div class="readout in" style="--i:3"><span>Best plan<b id="staffPlan">–</b></span><span>Area, km²<b id="staffArea">–</b></span></div>
+        <div class="btns in" style="--i:4"><button class="btn" type="button" id="staffHalve">Fewest staff for 500 km²</button></div>
+        <p class="say in" style="--i:4" id="staffSay"></p>
+        <p class="note" data-step="1" style="font-size:1.15rem">Each extra person helps less: 20 km² each for the first 16 (they fly drones), then 6 each (ranger teams), then almost nothing: the money has run out. Winning paper 2026025 drew a curve like this.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>9 | How many staff?</h2></div>
+</section>
+
+<!-- 11 Team time with an AI -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Team</div><button class="timer" data-sec="1200"></button></div>
+      <div><p>Twenty minutes. Open the <a href="06.html#ai">reading version, section 3</a>, and copy the prompts from there. The AI writes the model; your job is to check it.</p>
+      <ol class="tasks" style="margin-top:.7rem">
+        <li><strong>Test 1: the Mini Reserve.</strong> Try all 64 plans: 30 obey both rules, and the best is C, D, E, F, with 63 animals.</li>
+        <li><strong>Test 2: rangers and drones.</strong> Parts of a team allowed: 9.6 teams and 6 drones, 528 km². Whole numbers: 8 and 7, 520 km².</li>
+        <li><strong>Check every rule.</strong> Point to the place in the AI's sheet or code for each rule in the story. Then check its best plan against every rule, by hand.</li>
+        <li><strong>The manager.</strong> "Drones cannot stop anyone: keep at least 10 ranger teams." The best plan now? What does this rule cost?</li>
+      </ol></div></div>
+    <div class="cycle jobs in" style="--n:4;--i:2">
+      <div class="node"><h3>Data lead</h3><p>Types the prompts, runs the code.</p></div>
+      <div class="node"><h3>Modeller</h3><p>Checks the tests, and every rule against the story.</p></div>
+      <div class="node"><h3>Team lead</h3><p>Decides which rules are real, and what to tell the manager.</p></div>
+      <div class="node"><h3>Writer</h3><p>Keeps the AI Log, and writes the answer for the manager.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>10 | Team time with an AI</h2></div>
+</section>
+
+<!-- 12 Break it -->
+<section class="scene" data-enter="break">
+  <div class="body">
+    <div class="split2">
+      <div class="in pic" style="--i:1" id="mapBreak"></div>
+      <div class="stack">
+        <p class="in" style="--i:2">Three things that happen with an AI, and with real numbers. The best plan was C, D, E, F: 63 animals.</p>
+        <div class="btns small choice in" style="--i:3"><button class="btn" type="button" data-brk="drop">The AI's plan</button><button class="btn" type="button" data-brk="nine">"Fewer than 10 teams"</button><button class="btn" type="button" data-brk="recount">A recount</button></div>
+        <div class="readout in" style="--i:3"><span>Teams<b id="brTeams">–</b></span><span>Animals safe<b id="brAnimals">–</b></span></div>
+        <ul class="checks in" style="--i:3" id="brRules"></ul>
+        <p class="say in" style="--i:4" id="breakSay">Choose one.</p>
+        <p class="note" data-step="1" style="font-size:1.15rem">Check every rule against the story, one by one. When two very different plans are almost as good, tell the client <strong>both</strong>, and what would make you choose one.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>11 | Break it</h2></div>
+</section>
+
+<!-- 13 Winning papers -->
+<section class="scene" data-enter="papers">
+  <div class="body">
+    <div class="two">
+      <div class="in" style="--i:1">
+        <div class="sheet short"><div class="page">
+          <img id="paperGreedy" src="../assets/papers/immc2026-team2026033-greedy.png" alt="Part of the wildlife paper by Team 2026033, page 11: exact integer programming solvers would take too long, so the team wrote a cost-benefit greedy algorithm that each time picks the step with the most protection gained per unit of budget, until the budget of 300 is used up or a limit such as 16 drones is reached. Algorithm 1 lists the steps: first the minimum volunteers, then the main greedy loop over rangers, drones, cameras and volunteers.">
+          <img id="paperMilp" class="hide" src="../assets/papers/immc2026-team2026025-milp.png" alt="Part of the wildlife paper by Team 2026025, page 15: the allocation problem is a mixed-integer linear program. It chooses yes or no for each patrol route, drone sortie and sensor site, to make the avoided loss as big as possible, with limits on the number of patrols, drones and sensors and on patrol and drone hours.">
+        </div></div>
+        <div class="btns small choice" style="margin-top:.5rem"><button class="btn on" type="button" data-paper="greedy">2026033: greedy</button><button class="btn" type="button" data-paper="milp">2026025: MILP</button></div>
+        <p class="cap" id="paperCap">Team 2026033, International Mathematical Modeling Challenge 2026, page 11. Shown for study in class.</p>
+      </div>
+      <div class="stack">
+        <div class="row in" style="--i:2"><div><div class="who">Team</div><button class="timer" data-sec="360"></button></div><p><strong>Same problem, both Outstanding.</strong> Decide? Goal? Rules? How do they find the best?</p></div>
+        <div class="small-list in" style="--i:2"><p>Junior A: 2026033, pp. 10, 11, 18. Junior B: 2026025, pp. 14, 15, 18, 19. Seniors: 2026025's chain of models (next).</p></div>
+        <div class="small-list" data-step="1">
+          <p><strong>2026033, greedy:</strong> ranger squads, drones, cameras and volunteers on a grid; a protection score; 300 points. Most score per point first. It may miss the best, they say (p. 18).</p>
+          <p><strong>2026025, MILP:</strong> yes or no for 24 patrol routes, 12 drone flights, 26 sensors; at most 10, 4, 12. A solver finds the best for sure (p. 15).</p>
+        </div>
+        <p class="note" data-step="2" style="font-size:1.15rem">Both say what they decide, the goal, the rules, and why that method.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>12 | In winning papers</h2></div>
+</section>
+
+<!-- 14 One problem, six models -->
+<section class="scene">
+  <div class="body">
+    <p class="display in" style="--i:1;font-size:2.3rem;line-height:1.15">Winning paper 2026025 used <span class="blue-text">all six workshops</span>.</p>
+    <div class="chain in" style="--i:2">
+      <div class="node"><span class="w">Workshop 1</span><h3>Score</h3><p>Value and threat maps, each scaled 0 to 1; four threats weighted 0.40, 0.35, 0.15, 0.10.</p></div>
+      <div class="node"><span class="w">Workshop 3</span><h3>Graph</h3><p>Roads weighted by travel time: a square can be reached in 1.94 hours (median).</p></div>
+      <div class="node"><span class="w">Workshop 2</span><h3>S-curve</h3><p>A logistic curve turns travel time into the chance of stopping the harm.</p></div>
+      <div class="node"><span class="w">Workshop 6</span><h3>Best plan</h3><p>A MILP picks patrol routes, drone flights and sensors.</p></div>
+      <div class="node"><span class="w">Workshop 4</span><h3>Over time</h3><p>Leave the plan unchanged and protection falls from 0.135 to 0.064 in 8 periods.</p></div>
+      <div class="node"><span class="w">Workshop 5</span><h3>Chance</h3><p>Random changes to the inputs: 9 runs in 10 between 0.120 and 0.134.</p></div>
+    </div>
+    <div class="row in" style="--i:3"><div><div class="who">Team</div><button class="timer" data-sec="300"></button></div>
+      <div class="probs"><p><strong>Your turn.</strong> Take one problem. Which model cards, in which order? Draw the arrows.</p>
+        <p>(A) Where should Hong Kong put three new ambulance depots?</p>
+        <p>(B) How should our school spend $200,000 to cut its electricity bill?</p></div></div>
+    <div class="small-list" data-step="1"><p><strong>One answer.</strong> (A) Forecast calls in each district (2) → travel times on the roads (3) → choose the 3 sites (6) → test with calls at random times (5). (B) Score the ideas (1) → forecast the use (2) → savings year by year (4) → the best mix for $200,000 (6).</p></div>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>13 | One problem, six models</h2></div>
+</section>
+
+<!-- 15 Model Card and exit slip -->
+<section class="scene">
+  <div class="body">
+    <div class="row in" style="--i:1"><div><div class="who">Alone</div><button class="timer" data-sec="240"></button></div><p><strong>Model Card 6: Optimisation, the best plan.</strong> Use the template on the <a href="models.html">Model Cards page</a>. Your own words: when to use it, the three parts, the AI test, two strengths, two weak points, one winning paper.</p></div>
+    <div class="row" data-step="1"><div><div class="who">Exit slip</div><button class="timer" data-sec="60"></button></div><p>(1) The three parts of every best-plan problem. (2) Why might "the best plan" not be the only plan to give the client?</p></div>
+    <p class="display big blue-text" data-step="2" style="font-size:2.6rem">Six cards: your model handbook. Take it to every competition.</p>
+  </div>
+  <div class="foot"><img src="../sessions/live/brand/signature-en-horizontal.svg" alt=""><h2>14 | Model Card</h2></div>
+</section>
+
+<script src="../sessions/live/live.js"></script>
+<script src="../assets/plan-demos.js"></script>
+<script>
+(function () {
+  /* EDIT: the three team names. Names typed on a board in a Phase One session are remembered on this computer. */
+  var TEAMS = ["Junior Team A", "Junior Team B", "Senior Team"];
+  try {
+    var kept = JSON.parse(localStorage.getItem("wyhk-maths-team-names"));
+    if (Array.isArray(kept) && kept.length === TEAMS.length) TEAMS = kept.map(function (n, i) { return n || TEAMS[i]; });
+  } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+  var P = PlanDemos, Z = P.ZONES, num = P.num;
+  var many = function (n, word) { return n + " " + word + (String(n) === "1" ? "" : "s"); };
+  var BLUE = "#004898", RED = "#d7000f";
+  var BEST = P.ranked()[0];
+
+  /* Scene 3: the reserve. */
+  var mapIntro = P.map($("mapIntro"));
+  Live.onEnter("reserve", function () { mapIntro.show([]); });
+
+  /* Scene 4: each team's plan. */
+  var mine = [], teamPlans = TEAMS.map(function () { return null; }), editing = 0;
+  var mapMine = P.map($("mapMine"), { click: function (i) {
+    var k = mine.indexOf(i);
+    if (k >= 0) mine.splice(k, 1); else mine.push(i);
+    mine.sort(); mineShow();
+  } });
+  function rulesOk(p) { return { r1: P.teams(p) <= P.BUDGET, r2: P.hasGate(p) }; }
+  function describe(p) {
+    var ok = rulesOk(p), broken = [];
+    if (!ok.r1) broken.push("rule 1"); if (!ok.r2) broken.push("rule 2");
+    return P.letters(p) + ": " + many(P.teams(p), "team") + ", " + P.animals(p) + " animals" + (broken.length ? ", breaks " + broken.join(" and ") : "");
+  }
+  function mineShow() {
+    mapMine.show(mine);
+    var t = P.teams(mine), ok = rulesOk(mine);
+    $("mineTeamsUsed").textContent = t + " of 10"; $("mineTeamsUsed").classList.toggle("bad", !ok.r1);
+    $("mineAnimals").textContent = P.animals(mine);
+    $("mineRule1").className = ok.r1 ? "ok" : "no"; $("mineRule2").className = ok.r2 ? "ok" : "no";
+  }
+  function keptShow() {
+    var box = $("mineList"); box.textContent = "";
+    teamPlans.forEach(function (p, i) {
+      if (!p) return;
+      var line = document.createElement("p"); line.textContent = TEAMS[i] + ": " + describe(p); box.appendChild(line);
+    });
+  }
+  TEAMS.forEach(function (team, i) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn" + (i === 0 ? " on" : ""); b.textContent = team;
+    b.addEventListener("click", function () {
+      editing = i;
+      each($("mineTeams").children, function (o, j) { o.classList.toggle("on", j === i); });
+      mine = teamPlans[i] ? teamPlans[i].slice() : []; mineShow();
+    });
+    $("mineTeams").appendChild(b);
+  });
+  $("mineKeep").addEventListener("click", function () { teamPlans[editing] = mine.slice(); keptShow(); });
+  $("mineClear").addEventListener("click", function () { mine = []; mineShow(); });
+  Live.onEnter("mine", function () { mine = teamPlans[editing] ? teamPlans[editing].slice() : []; mineShow(); keptShow(); });
+
+  /* Scene 5: every plan. */
+  var grid = P.grid($("planGrid")), everyAlive = function () { return true; };
+  function teamRanks() {
+    var box = $("evTeams"), ok = P.ranked(); box.textContent = "";
+    teamPlans.forEach(function (p, i) {
+      if (!p) return;
+      var line = document.createElement("p"), v = P.animals(p), better = ok.filter(function (q) { return P.animals(q) > v; }).length;
+      var legal = P.status(p) === "ok";
+      line.textContent = TEAMS[i] + ": " + P.letters(p) + ", " + v + " animals: " +
+        (!legal ? "breaks a rule." : better === 0 ? "the best!" : better === 1 ? "1 plan does better." : better + " plans do better.");
+      box.appendChild(line);
+      grid.tag(p, "T" + (i + 1));
+    });
+  }
+  $("everyGo").addEventListener("click", function () {
+    var ok = 0;
+    grid.scan(2600, everyAlive, function (k, lead) {
+      if (P.status(P.plan(k - 1)) === "ok") ok++;
+      $("evTried").textContent = k; $("evOk").textContent = ok; $("evBest").textContent = lead ? P.animals(lead) : "–";
+    }).then(function (full) { if (full) teamRanks(); });
+  });
+  Live.onEnter("every", function (alive) {
+    everyAlive = alive; grid.hide(); $("evTeams").textContent = "";
+    $("evTried").textContent = 0; $("evOk").textContent = 0; $("evBest").textContent = "–";
+  });
+
+  /* Scene 6: greedy. */
+  var mapGreedy = P.map($("mapGreedy")), G = P.greedy(), greedyRun = 0;
+  var rows = [];
+  (function buildList() {
+    var box = $("greedyList");
+    G.steps.forEach(function (s) {
+      var z = Z[s.zone], cells = [];
+      [z.key, z.name, z.animals + " ÷ " + z.teams + " = " + num(z.animals / z.teams), ""].forEach(function (t, j) {
+        var c = document.createElement("span"); c.textContent = t; c.className = ["k", "", "r", "s"][j]; box.appendChild(c); cells.push(c);
+      });
+      rows.push(cells);
+    });
+  })();
+  function greedyReset() {
+    greedyRun++; mapGreedy.show([]); mapGreedy.ring(-1);
+    rows.forEach(function (r) { r.forEach(function (c) { c.classList.remove("now", "in-plan", "out"); }); r[3].textContent = ""; });
+    $("grTeams").textContent = "0 of 10"; $("grAnimals").textContent = 0; $("greedyGo").disabled = false;
+  }
+  var greedyAlive = function () { return true; };
+  $("greedyGo").addEventListener("click", function () {
+    greedyReset(); $("greedyGo").disabled = true;
+    var me = greedyRun, k = 0, plan = [], live = function () { return me === greedyRun && greedyAlive(); };
+    (function step() {
+      if (!live()) return;
+      if (k >= G.steps.length) { mapGreedy.ring(-1); rows.forEach(function (r) { r.forEach(function (c) { c.classList.remove("now"); }); }); $("greedyGo").disabled = false; return; }
+      var s = G.steps[k], r = rows[k];
+      rows.forEach(function (x, j) { x.forEach(function (c) { c.classList.toggle("now", j === k); }); });
+      mapGreedy.ring(s.zone);
+      P.wait(700, live).then(function (go) {
+        if (!go) return;
+        if (s.fits) { plan.push(s.zone); r.forEach(function (c) { c.classList.add("in-plan"); }); r[3].textContent = s.why === "gate" ? "gate first" : "fits"; }
+        else { r[3].classList.add("out"); r[3].textContent = "does not fit"; }
+        mapGreedy.show(plan);
+        $("grTeams").textContent = P.teams(plan) + " of 10"; $("grAnimals").textContent = P.animals(plan);
+        k++;
+        P.wait(700, live).then(function (go2) { if (go2) step(); });
+      });
+    })();
+  });
+  $("greedyAgain").addEventListener("click", greedyReset);
+  Live.onEnter("greedy", function (alive) { greedyAlive = alive; greedyReset(); });
+
+  /* Scene 7: the rules draw a shape. */
+  var gRules = P.graph($("gRules")), rulesAlive = function () { return true; }, rulesOn = [];
+  var RULE_SAY = {
+    money: "Money: 5 points a team, 7 a drone, 90 points in all. 18 teams and no drones, or about 12.9 drones and no teams, or anything between.",
+    staff: "Staff: 5 people a team, 2 a drone, 60 people. At most 12 teams. Drones save staff; teams save money.",
+    drones: "Drones: licences for at most 8."
+  };
+  each(document.querySelectorAll("[data-rule]"), function (b) {
+    b.addEventListener("click", function () {
+      var key = b.dataset.rule;
+      if (rulesOn.indexOf(key) >= 0) return;
+      rulesOn.push(key); b.classList.add("on");
+      $("rulesSay").textContent = RULE_SAY[key];
+      gRules.addRule(key, 900, rulesAlive).then(function () {
+        if (rulesOn.length === 3) $("rulesSay").innerHTML = "Every plan in the blue shape obeys all three rules. Its corners: (0, 0), (12, 0), <b>(9.6, 6)</b>, <b>(6.8, 8)</b> and (0, 8).";
+      });
+    });
+  });
+  function rulesReset() {
+    gRules.reset(); rulesOn = [];
+    each(document.querySelectorAll("[data-rule]"), function (b) { b.classList.remove("on"); });
+    $("rulesSay").textContent = "Add the rules one at a time.";
+  }
+  $("rulesAgain").addEventListener("click", rulesReset);
+  Live.onEnter("rules", function (alive) { rulesAlive = alive; rulesReset(); });
+
+  /* Scene 8: the best is at a corner. */
+  var gCorner = P.graph($("gCorner"), { light: true }), cornerAlive = function () { return true; };
+  function cornerShow(slide) {
+    var d = +$("droneKm").value, ar = [30, d];
+    $("droneKmOut").textContent = d;
+    var bc = gCorner.showCorners(ar), b = bc[0], tie = Math.abs(bc[0].v - bc[1].v) < 1e-9;
+    $("cornerBest").textContent = tie ? "a tie" : many(num(b.x), "team") + ", " + many(num(b.y), "drone");
+    $("cornerArea").textContent = num(b.v);
+    $("cornerSay").innerHTML = "Goal: 30x + " + d + "y. " + (tie ? "Two corners tie at <b>" + num(b.v) + " km²</b>: so does every plan on the edge between them." :
+      "Next best corner: (" + num(bc[1].x) + ", " + num(bc[1].y) + "), " + num(bc[1].v) + " km².");
+    if (slide) return gCorner.slideGoal(ar, b.v, 2400, cornerAlive);
+    gCorner.goal(ar, b.v);
+    return Promise.resolve(true);
+  }
+  $("cornerGo").addEventListener("click", function () { cornerShow(true); });
+  $("droneKm").addEventListener("input", function () { cornerShow(false); });
+  Live.onEnter("corner", function (alive) {
+    cornerAlive = alive; gCorner.reset(); $("droneKm").value = 40;
+    gCorner.setRules(["money", "staff", "drones"]);
+    $("droneKmOut").textContent = 40; $("cornerBest").textContent = "–"; $("cornerArea").textContent = "–";
+    $("cornerSay").textContent = "Goal: 30x + 40y km².";
+    gCorner.goal(null, null);
+  });
+
+  /* Scene 9: whole numbers only. */
+  var gWhole = P.graph($("gWhole")), wholeAlive = function () { return true; }, wholeRun = 0;
+  function wholeStart() {
+    wholeRun++;
+    gWhole.reset(); gWhole.setRules(["money", "staff", "drones"]); gWhole.showDots();
+    gWhole.mark(9.6, 6, "9.6 and 6: 528", { r: 11, at: [10.6, 6.52] });
+    $("wholeN").textContent = 0; $("wholeBest").textContent = "–";
+    $("wholeSay").textContent = "Each dot is a plan in whole numbers that obeys every rule.";
+  }
+  $("wholeUp").addEventListener("click", function () {
+    gWhole.mark(10, 6, "10 and 6", { broken: true, at: [10.6, 5.72] });
+    $("wholeSay").innerHTML = "10 teams and 6 drones: money 92 of 90, staff 62 of 60. <b>It breaks two rules.</b>";
+  });
+  $("wholeDown").addEventListener("click", function () {
+    gWhole.mark(9, 6, "", { fill: "#231f20", r: 11 });
+    $("wholeSay").innerHTML = "9 teams and 6 drones: allowed, <b>510 km²</b>. Is it the best whole-number plan?";
+  });
+  $("wholeAll").addEventListener("click", function () {
+    var me = ++wholeRun;
+    gWhole.showDots();
+    gWhole.scanDots([30, 40], null, 2600, function () { return me === wholeRun && wholeAlive(); }, function (k, n, lead) {
+      $("wholeN").textContent = k + " of " + n; $("wholeBest").textContent = lead.v;
+    }).then(function (lead) {
+      if (!lead || me !== wholeRun) return;
+      gWhole.mark(8, 7, "8 and 7: 520", { fill: RED, r: 13, at: [10.6, 7.32] });
+      $("wholeSay").innerHTML = "The best of all 96: <b>8 teams and 7 drones, 520 km²</b>. Money 89, staff 54: no rule is even full.";
+    });
+  });
+  Live.onEnter("whole", function (alive) { wholeAlive = alive; wholeStart(); });
+
+  /* Scene 10: how many staff? */
+  var curve = P.curve($("staffCurve")), staffAlive = function () { return true; }, staffRun = 0;
+  function staffShow() {
+    var s = +$("staffN").value, p = curve.at(s);
+    $("staffNOut").textContent = s;
+    $("staffPlan").textContent = many(p.x, "team") + ", " + many(p.y, "drone");
+    $("staffArea").textContent = p.v;
+  }
+  $("staffN").addEventListener("input", function () { staffRun++; curve.clearTries(); staffShow(); });
+  $("staffHalve").addEventListener("click", function () {
+    var me = ++staffRun, h = P.halving(500), k = 0, said = [];
+    var live = function () { return me === staffRun && staffAlive(); };
+    curve.clearTries(); curve.target(500);
+    $("staffSay").innerHTML = "Halve the gap each time: 0 staff is too few, 100 is enough.";
+    (function next() {
+      if (!live()) return;
+      if (k >= h.tries.length) {
+        $("staffSay").innerHTML = said.join(", ") + ". <b>Fewest: " + h.need + " staff</b> (6 teams, 8 drones), in " + h.tries.length + " tries, not 100.";
+        $("staffN").value = h.need; staffShow(); curve.answer(h.need);
+        return;
+      }
+      var t = h.tries[k];
+      curve.tryMark(t);
+      said.push(t.staff + (t.good ? " yes" : " no"));
+      $("staffSay").innerHTML = said.join(", ") + " …";
+      k++;
+      P.wait(800, live).then(function (go) { if (go) next(); });
+    })();
+  });
+  Live.onEnter("staff", function (alive) {
+    staffAlive = alive; staffRun++; curve.reset(); $("staffN").value = 60; $("staffSay").textContent = "";
+    curve.draw(1800, alive).then(function (ok) { if (ok) staffShow(); });
+  });
+
+  /* Scene 12: break it. */
+  var mapBreak = P.map($("mapBreak"));
+  function breakShow(p, animals, broken) {
+    mapBreak.show(p);
+    $("brTeams").textContent = P.teams(p) + " of 10"; $("brAnimals").textContent = P.animals(p, animals);
+    var r1 = P.teams(p) <= 10, r2 = P.hasGate(p), box = $("brRules");
+    box.innerHTML = "<li class=\"" + (r1 ? "ok" : "no") + "\">Rule 1: at most 10 teams</li><li class=\"" + (r2 ? "ok" : "no") + "\">Rule 2: a gate is guarded</li>";
+  }
+  var BRK = {
+    drop: function () {
+      var p = P.ranked({ gateRule: false })[0];
+      breakShow(p);
+      return "The AI left out rule 2. Its plan, <b>" + P.names(p) + "</b>, keeps " + P.animals(p) + " animals, 7 more on paper, and no gate is guarded: the poachers walk in.";
+    },
+    nine: function () {
+      var p = P.ranked({ budget: 9 })[0];
+      breakShow(p);
+      return "The AI wrote \"fewer than 10 teams\", not \"at most 10\". Its plan, <b>" + P.letters(p) + "</b>, keeps " + P.animals(p) + " animals, 2 fewer, with 1 team doing nothing. A small slip, a different plan.";
+    },
+    recount: function () {
+      var a = Z.map(function (z) { return z.animals; }); a[1] = 32;
+      var p = P.ranked({ animals: a })[0];
+      mapBreak.setAnimals(1, 32); breakShow(p, a); mapBreak.ring(1);
+      return "A recount finds <b>32</b> animals at the Big Waterhole, not 30. The best plan becomes <b>" + P.letters(p) + "</b>, " + P.animals(p, a) +
+        " animals: only the River stays. The old plan now keeps " + P.animals(BEST, a) + ", just 1 fewer.";
+    }
+  };
+  each(document.querySelectorAll("[data-brk]"), function (b) {
+    b.addEventListener("click", function () {
+      each(document.querySelectorAll("[data-brk]"), function (o) { o.classList.toggle("on", o === b); });
+      mapBreak.setAnimals(1, Z[1].animals); mapBreak.ring(-1);
+      $("breakSay").innerHTML = BRK[b.dataset.brk]();
+    });
+  });
+  Live.onEnter("break", function () {
+    each(document.querySelectorAll("[data-brk]"), function (o) { o.classList.remove("on"); });
+    mapBreak.setAnimals(1, Z[1].animals); mapBreak.ring(-1); breakShow(BEST);
+    $("breakSay").textContent = "Choose one.";
+  });
+
+  /* Scene 13: two papers. */
+  var CAPS = {
+    greedy: "Team 2026033, International Mathematical Modeling Challenge 2026, page 11. Shown for study in class.",
+    milp: "Team 2026025, International Mathematical Modeling Challenge 2026, page 15. Shown for study in class."
+  };
+  function paper(which) {
+    $("paperGreedy").classList.toggle("hide", which !== "greedy"); $("paperMilp").classList.toggle("hide", which !== "milp");
+    $("paperCap").textContent = CAPS[which];
+    each(document.querySelectorAll("[data-paper]"), function (o) { o.classList.toggle("on", o.dataset.paper === which); });
+  }
+  each(document.querySelectorAll("[data-paper]"), function (b) { b.addEventListener("click", function () { paper(b.dataset.paper); }); });
+  Live.onEnter("papers", function () { paper("greedy"); });
+})();
+</script>
+</body>
+</html>
