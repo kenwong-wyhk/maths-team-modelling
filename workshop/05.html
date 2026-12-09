@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 5: Chance</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../index.html"><img class="wy-signature" src="../assets/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"></a>
+  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 5 of 6 · <a href="05-live.html">Presentation version</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="kicker">Model Workshop 5 of 6 · Chance</p>
+  <h1>Chance: how likely is the worst case?</h1>
+  <p class="lede">Some problems have luck in them: who meets whom, how long each person takes, who wins a match. Play the same story twice and you get two different answers. Today you learn the model for these problems: a simulation. Write down one run of the story, with a random number for every chance, let the computer play it a thousand times, and look at the whole spread of answers, not just one. You will use it on the 1978 flu from <a href="04.html">Workshop 4</a>, see how it works with dice and moving pictures, use it with an AI agent, try to break it, then find it in winning papers. 75 minutes, in your team. This is the reading version: the workshop itself runs from the <a href="05-live.html">presentation version</a>.</p>
+
+  <div class="rule">
+    <p><strong>Today's rule: test the AI first.</strong> The AI writes the simulation and runs it, but only after it passes tests with answers you already know: two dice, and the one-die game from section 2. Every run gives a different answer, so ask for a <strong>seed</strong>: then the same runs come out again, and anyone can check them. The AI never decides what is left to chance, how many runs are enough, or which number goes to the client: your team does, with a reason. Every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Words you will meet</span>
+    <div class="table-wrap">
+    <table class="left">
+      <tr><th>English</th><th>中文</th><th>What it means here</th></tr>
+      <tr><td>simulation</td><td>模擬</td><td>playing a story many times on a computer, with random numbers for everything left to chance, and counting what happens</td></tr>
+      <tr><td>run</td><td>一次模擬</td><td>one go of the story from start to end: one dice game, one January at the school, one tournament</td></tr>
+      <tr><td>random number</td><td>隨機數</td><td>a number picked by chance. RAND() in Google Sheets gives a number from 0 up to 1, every value equally likely; RANDBETWEEN(1, 6) rolls a die</td></tr>
+      <tr><td>probability (chance)</td><td>概率（機會率）</td><td>how often something happens in the long run: 1 in 6 for a six. In a run, something with chance p happens when RAND() is less than p</td></tr>
+      <tr><td>Monte Carlo method</td><td>蒙地卡羅方法</td><td>the name papers use for a simulation with random numbers, after the casino in Monaco</td></tr>
+      <tr><td>distribution</td><td>分佈</td><td>how the answers of many runs spread out, drawn as a bar chart of how many runs gave each answer (a histogram, 直方圖)</td></tr>
+      <tr><td>mean, median</td><td>平均數、中位數</td><td>the mean adds up the answers of all the runs and divides by how many there are; the median is the middle run when the runs are put in order</td></tr>
+      <tr><td>percentile</td><td>百分位數</td><td>put the runs in order. The 95th percentile is the run 95% of the way along: with 1,000 runs, run number 950. 95 runs in 100 are at or below it</td></tr>
+      <tr><td>seed</td><td>隨機種子</td><td>the starting number for the computer's random numbers. The same seed gives the same runs again</td></tr>
+      <tr><td>fizzle out</td><td>自行平息</td><td>a flu that ends by luck before it takes off. Here: fewer than 50 boys ever ill</td></tr>
+      <tr><td>R0 ("R nought")</td><td>基本傳染數</td><td>as in Workshop 4: how many others one ill person passes it to on average, while everyone can still catch it</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <h2 class="wy-section-title"><span class="num">1</span>Which problems need this model?</h2>
+  <p>Problems from the last four workshops, and three new ones.</p>
+  <div class="table-wrap">
+  <table class="left">
+    <tr><th>Card</th><th>Problem</th></tr>
+    <tr><td>1</td><td>Which of six districts should get Hong Kong's next public swimming pool?</td></tr>
+    <tr><td>2</td><td>How many people will visit Hong Kong in 2035?</td></tr>
+    <tr><td>3</td><td>How long does it take to empty the school hall after assembly?</td></tr>
+    <tr><td>4</td><td>How fast would flu spread through a class of 30?</td></tr>
+    <tr><td>5</td><td>Rank ten Hong Kong beaches for a family day out.</td></tr>
+    <tr><td>6</td><td>What is the cheapest way to hire coaches for Sports Day?</td></tr>
+    <tr><td>7</td><td>When will Hong Kong's population reach 8 million?</td></tr>
+    <tr><td>8</td><td>What is the quickest way from school to Kai Tak Stadium by public transport?</td></tr>
+    <tr><td>9</td><td>How many bees will a hive have next spring? (HiMCM 2022)</td></tr>
+    <tr><td>10</td><td>Is a family suitable to keep a pet? (IMMC 2024)</td></tr>
+    <tr><td>11</td><td>Rubbish goes into the harbour each day; the tide takes some out. How much builds up?</td></tr>
+    <tr><td>12</td><td>In what order should a school bus pick up students at nine stops?</td></tr>
+    <tr><td>13</td><td>How long is the tuck shop queue at lunch?</td></tr>
+    <tr><td>14</td><td>What is the chance our team wins a four-team league?</td></tr>
+    <tr><td>15</td><td>A rumour starts with 3 students. When has the whole school heard it?</td></tr>
+    <tr><td>16</td><td>Passengers board a plane: back rows first, or window seats first? (IMMC 2022)</td></tr>
+  </table>
+  </div>
+  <ol class="tasks">
+    <li><span class="tag">Team · 3 min</span> Which cards have <strong>luck</strong> in them: if you played the story twice, you would get two different answers? Write their numbers, and underline the words that told you.</li>
+  </ol>
+  <details>
+    <summary>My answers: open when your team agrees</summary>
+    <p>Cards 4, 13, 14, 15 and 16. The words that tell you: <strong>chance</strong>, <strong>likely</strong>, <strong>might</strong>, <strong>risk</strong>, <strong>queue</strong>, <strong>how long</strong>, and small numbers at the start. Card 4: in a class of 30, one student's luck changes everything. Card 13: students arrive at random times, and each one takes a different time to be served. Card 14: who wins each match is down to chance, even when one team is stronger. Card 15: a rumour that starts with only 3 students can die out, like the flu. Card 16: passengers arrive in a random order and take different times to stow their bags; the IMMC 2022 problem asks for the average boarding time and the 5th and 95th percentiles.</p>
+    <p>Card 3 says "how long" too. <a href="03.html">Workshop 3</a> finds the quickest way out; if people walk at different speeds or a door jams, add chance, as the evacuation sweep paper in section 5 does. Cards 4 and 15 were Workshop 4 cards as well: Workshop 4 gives the average story, today gives the luck around it. The other cards are as before: 1, 5 and 10 are Workshop 1; 2 is Workshop 2; 7 is Workshop 2 or 4; 8 and 12 are Workshop 3; 9 and 11 are Workshop 4; 6 is Workshop 6.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">2</span>How it works</h2>
+  <p>Every simulation has the same steps.</p>
+  <ol>
+    <li><strong>Decide what is left to chance:</strong> who meets whom, how long each person is ill, who wins. Everything else stays fixed.</li>
+    <li><strong>Give each chance a number, with a source:</strong> a die, a survey, past results, or a model you trust, such as Workshop 4's flu.</li>
+    <li><strong>Write one run, step by step.</strong> At each chance, draw a random number: if it is less than the chance, it happens.</li>
+    <li><strong>Test it</strong> on cases where you know the answer, and follow one run by hand.</li>
+    <li><strong>Run it many times</strong>, 1,000 or more, with a seed.</li>
+    <li><strong>Look at the whole spread:</strong> the bar chart, the median, the 5th and 95th percentiles, and how often the bad thing happens. An average on its own can hide the story.</li>
+    <li><strong>Check that you have enough runs:</strong> run again with another seed. If the answer moves, run more.</li>
+    <li><strong>Answer the client</strong> with a chance or a range, in the client's words: "in 19 Januarys in 20, no more than 337 boys in bed".</li>
+  </ol>
+
+  <div class="tile">
+    <span class="label">Small example 1: the one-die game</span>
+    <p>One ill student. On an ill student's turn, roll one die. <strong>1 or 2:</strong> the student gets better. <strong>3, 4, 5 or 6:</strong> the student passes it to someone new. Stop when nobody is ill (it <strong>fizzled</strong>) or when 5 are ill at once (it <strong>took off</strong>).</p>
+    <p>Four faces pass it on and two make a student better, so each ill student passes it to 4 ÷ 2 = 2 others on average: R0 = 2. Even so, the game fizzles about half the time, because with one ill student the first roll or two decide everything. The exact chance is 15 ÷ 31 = 48.4%. A game takes about 5 rolls.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Small example 2: a class of 30</span>
+    <p>The same die, now with a class of 30 in 5 rows of 6 seats, played to the end. On 3 to 6, roll a row and a seat: that student catches it, but only if they have not had it. Late in the game most of the students an ill student meets have had it already, so the flu ends by itself, as in Workshop 4.</p>
+  </div>
+  <figure class="tile">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Bar chart: the chance of each number of students ever ill in the class game. One student only: 34.1%. Then the bars fall to under 1% for 8 to 15 students, and rise again to a second hump with its top at 27 students, 4.8%. The average, 11.7, is in the low dip between the two humps." style="width:100%;height:auto;display:block">
+      <g stroke="#e6e7e8" stroke-width="1"><line x1="52" y1="191.4" x2="620" y2="191.4"/><line x1="52" y1="130.9" x2="620" y2="130.9"/><line x1="52" y1="70.3" x2="620" y2="70.3"/></g>
+      <line x1="52" y1="252" x2="620" y2="252" stroke="#231f20" stroke-width="1.2"/>
+      <g font-size="15" fill="#6d6e71" text-anchor="end"><text x="44" y="256.0">0%</text><text x="44" y="195.4">10%</text><text x="44" y="134.9">20%</text><text x="44" y="74.3">30%</text></g>
+      <g font-size="15" fill="#6d6e71" text-anchor="middle"><text x="61.5" y="272">1</text><text x="137.2" y="272">5</text><text x="231.9" y="272">10</text><text x="326.5" y="272">15</text><text x="421.2" y="272">20</text><text x="515.9" y="272">25</text><text x="610.5" y="272">30</text></g>
+      <text x="336" y="292" font-size="15" fill="#6d6e71" text-anchor="middle">Students ever ill, out of 30</text>
+      <text x="44" y="22" font-size="15" fill="#6d6e71" text-anchor="start">Chance</text>
+      <g fill="#004898"><rect x="53.0" y="45.5" width="16.9" height="206.5"><title>1 ill: 34.1%</title></rect><rect x="71.9" y="203.4" width="16.9" height="48.6"><title>2 ill: 8.0%</title></rect><rect x="90.9" y="228.6" width="16.9" height="23.4"><title>3 ill: 3.9%</title></rect><rect x="109.8" y="237.6" width="16.9" height="14.4"><title>4 ill: 2.4%</title></rect><rect x="128.7" y="241.9" width="16.9" height="10.1"><title>5 ill: 1.7%</title></rect><rect x="147.7" y="244.2" width="16.9" height="7.8"><title>6 ill: 1.3%</title></rect><rect x="166.6" y="245.6" width="16.9" height="6.4"><title>7 ill: 1.1%</title></rect><rect x="185.5" y="246.4" width="16.9" height="5.6"><title>8 ill: 0.9%</title></rect><rect x="204.5" y="247.0" width="16.9" height="5.0"><title>9 ill: 0.8%</title></rect><rect x="223.4" y="247.3" width="16.9" height="4.7"><title>10 ill: 0.8%</title></rect><rect x="242.3" y="247.4" width="16.9" height="4.6"><title>11 ill: 0.8%</title></rect><rect x="261.3" y="247.4" width="16.9" height="4.6"><title>12 ill: 0.8%</title></rect><rect x="280.2" y="247.2" width="16.9" height="4.8"><title>13 ill: 0.8%</title></rect><rect x="299.1" y="246.9" width="16.9" height="5.1"><title>14 ill: 0.8%</title></rect><rect x="318.1" y="246.5" width="16.9" height="5.5"><title>15 ill: 0.9%</title></rect><rect x="337.0" y="245.9" width="16.9" height="6.1"><title>16 ill: 1.0%</title></rect><rect x="355.9" y="245.1" width="16.9" height="6.9"><title>17 ill: 1.1%</title></rect><rect x="374.9" y="244.0" width="16.9" height="8.0"><title>18 ill: 1.3%</title></rect><rect x="393.8" y="242.6" width="16.9" height="9.4"><title>19 ill: 1.5%</title></rect><rect x="412.7" y="240.9" width="16.9" height="11.1"><title>20 ill: 1.8%</title></rect><rect x="431.7" y="238.7" width="16.9" height="13.3"><title>21 ill: 2.2%</title></rect><rect x="450.6" y="236.1" width="16.9" height="15.9"><title>22 ill: 2.6%</title></rect><rect x="469.5" y="233.0" width="16.9" height="19.0"><title>23 ill: 3.1%</title></rect><rect x="488.5" y="229.6" width="16.9" height="22.4"><title>24 ill: 3.7%</title></rect><rect x="507.4" y="226.2" width="16.9" height="25.8"><title>25 ill: 4.3%</title></rect><rect x="526.3" y="223.6" width="16.9" height="28.4"><title>26 ill: 4.7%</title></rect><rect x="545.3" y="223.0" width="16.9" height="29.0"><title>27 ill: 4.8%</title></rect><rect x="564.2" y="225.8" width="16.9" height="26.2"><title>28 ill: 4.3%</title></rect><rect x="583.1" y="233.3" width="16.9" height="18.7"><title>29 ill: 3.1%</title></rect><rect x="602.1" y="243.9" width="16.9" height="8.1"><title>30 ill: 1.3%</title></rect></g>
+      <line x1="264.0" y1="44" x2="264.0" y2="252" stroke="#231f20" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="270.0" y="56" font-size="15" fill="#231f20">average 11.7</text>
+    </svg>
+    <figcaption>The class game: the chance of each final number of students ever ill, worked out exactly. One class in three: only the first student. Half the classes: 5 or fewer. A third: 20 or more. The average, 11.7, hardly ever happens: <strong>an average can hide two different stories.</strong> The presentation plays 1,000 games and gets nearly the same chart. On a computer, point at a bar to see its number.</figcaption>
+  </figure>
+
+  <div class="tile">
+    <span class="label">Small example 3: the 1978 flu with dice</span>
+    <p id="flu">The school from Workshop 4: 763 boys, 3 ill in bed on 22 January 1978, and 298 boys in bed on the worst day, 27 January. Workshop 4 moved parts of a boy along each arrow, so it gave one answer. Now every boy rolls his own dice, every 0.1 day:</p>
+    <ul>
+      <li>each ill boy gets better with chance 0.1 ÷ 2.2 = 0.045, about <strong>4.5%</strong>;</li>
+      <li>each boy who can catch it catches it with chance <strong>1.75 × (ill boys) ÷ 763 × 0.1</strong>.</li>
+    </ul>
+    <p>On average, these chances move the same numbers as Workshop 4's arrows. In the first 0.1 day, each of the 760 healthy boys catches it with chance 1.75 × 3 ÷ 763 × 0.1 = 0.00069, so on average 760 × 0.00069 = 0.52 boys catch it: Workshop 4's 0.52. But a real step cannot move half a boy. In 59 runs in 100, nobody catches it in that first step.</p>
+    <p>The presentation runs January 1978 <strong>1,000 times</strong>. In 12 runs the flu fizzled out. In the other 988, between 728 and 759 boys were ill at some time, and the worst day was 27 or 28 January in 831 of them. The worst day, in boys in bed: median <strong>301</strong>, 5th percentile <strong>270</strong>, 95th percentile <strong>337</strong>. The real 1978, 298, is close to the middle: it was one roll of the dice.</p>
+  </div>
+  <figure class="tile">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Bar chart: the worst day in 1,000 runs of the 1978 flu with chance. 12 runs fizzled out with fewer than 10 in bed. All the others had between 230 and 390 in bed on the worst day, most of them between 280 and 320. The 5th percentile is 270, the median 301, the 95th percentile 337. The real 1978 flu, 298, is near the middle." style="width:100%;height:auto;display:block">
+      <g stroke="#e6e7e8" stroke-width="1"><line x1="52" y1="209.6" x2="620" y2="209.6"/><line x1="52" y1="167.2" x2="620" y2="167.2"/><line x1="52" y1="124.8" x2="620" y2="124.8"/><line x1="52" y1="82.4" x2="620" y2="82.4"/><line x1="52" y1="40.0" x2="620" y2="40.0"/></g>
+      <line x1="52" y1="252" x2="620" y2="252" stroke="#231f20" stroke-width="1.2"/>
+      <g font-size="15" fill="#6d6e71" text-anchor="end"><text x="44" y="256.0">0</text><text x="44" y="213.6">50</text><text x="44" y="171.2">100</text><text x="44" y="128.8">150</text><text x="44" y="86.4">200</text><text x="44" y="44.0">250</text></g>
+      <g font-size="15" fill="#6d6e71" text-anchor="middle"><text x="52.0" y="272">0</text><text x="123.0" y="272">50</text><text x="194.0" y="272">100</text><text x="265.0" y="272">150</text><text x="336.0" y="272">200</text><text x="407.0" y="272">250</text><text x="478.0" y="272">300</text><text x="549.0" y="272">350</text><text x="620.0" y="272">400</text></g>
+      <text x="336" y="292" font-size="15" fill="#6d6e71" text-anchor="middle">Boys in bed on the worst day</text>
+      <text x="44" y="22" font-size="15" fill="#6d6e71" text-anchor="start">Runs</text>
+      <g fill="#004898"><rect x="53.0" y="241.8" width="12.2" height="10.2"><title>fewer than 10 in bed: 12 runs</title></rect><rect x="379.6" y="251.2" width="12.2" height="0.8"><title>230 to 239 in bed: 1 run</title></rect><rect x="393.8" y="251.2" width="12.2" height="0.8"><title>240 to 249 in bed: 1 run</title></rect><rect x="408.0" y="248.6" width="12.2" height="3.4"><title>250 to 259 in bed: 4 runs</title></rect><rect x="422.2" y="232.5" width="12.2" height="19.5"><title>260 to 269 in bed: 23 runs</title></rect><rect x="436.4" y="194.3" width="12.2" height="57.7"><title>270 to 279 in bed: 68 runs</title></rect><rect x="450.6" y="128.2" width="12.2" height="123.8"><title>280 to 289 in bed: 146 runs</title></rect><rect x="464.8" y="73.9" width="12.2" height="178.1"><title>290 to 299 in bed: 210 runs</title></rect><rect x="479.0" y="80.7" width="12.2" height="171.3"><title>300 to 309 in bed: 202 runs</title></rect><rect x="493.2" y="131.6" width="12.2" height="120.4"><title>310 to 319 in bed: 142 runs</title></rect><rect x="507.4" y="168.9" width="12.2" height="83.1"><title>320 to 329 in bed: 98 runs</title></rect><rect x="521.6" y="203.7" width="12.2" height="48.3"><title>330 to 339 in bed: 57 runs</title></rect><rect x="535.8" y="233.3" width="12.2" height="18.7"><title>340 to 349 in bed: 22 runs</title></rect><rect x="550.0" y="244.4" width="12.2" height="7.6"><title>350 to 359 in bed: 9 runs</title></rect><rect x="564.2" y="248.6" width="12.2" height="3.4"><title>360 to 369 in bed: 4 runs</title></rect><rect x="592.6" y="251.2" width="12.2" height="0.8"><title>380 to 389 in bed: 1 run</title></rect></g>
+      <line x1="436.1" y1="44" x2="436.1" y2="252" stroke="#231f20" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="430.1" y="56" font-size="15" fill="#231f20" text-anchor="end">5th: 270</text>
+      <line x1="531.2" y1="44" x2="531.2" y2="252" stroke="#231f20" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="537.2" y="56" font-size="15" fill="#231f20" text-anchor="start">95th: 337</text>
+      <line x1="475.9" y1="44" x2="475.9" y2="252" stroke="#d7000f" stroke-width="2" stroke-dasharray="3 4"/>
+      <text x="480.9" y="56" font-size="15" fill="#231f20">1978</text>
+    </svg>
+    <figcaption>The worst day in 1,000 runs of the 1978 flu with dice. The 12 runs on the left fizzled out. 9 runs in 10 lie between the two dashed lines. The dotted line is the real 1978: 298. On a computer, point at a bar to see its number.</figcaption>
+  </figure>
+
+  <p><strong>Optional practice.</strong> In the workshop the presentation and the computer do the long work, so you do not need to. If you want to see why the numbers come out as they do, try these with a calculator, a die or Google Sheets.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone</span> Two dice. List all 36 ways two dice can land. How many give a total of 7? What is the chance of a 7, and which total is most likely?</li>
+    <li><span class="tag">Team</span> The one-die game. Play it 10 times with a real die. How many games fizzled? Put the whole class's games together: is it close to 48%?</li>
+    <li><span class="tag">Alone</span> The first step of 1978 with dice. Each of 760 healthy boys catches it with chance 0.00069. Show that nobody catches it with chance (1 − 0.00069)<sup>760</sup>, and work it out. Then: an ill boy gets better with chance 0.045 each 0.1 day. What is the chance he is still ill after 1 day (10 steps)? After 2.2 days (22 steps)?</li>
+    <li><span class="tag">Alone</span> A rule of thumb: when one ill person starts it, the chance it fizzles is about 1 ÷ R0. Work it out for the 1978 flu, R0 = 3.85. Three boys at the start: each boy's chain must die out, so multiply. Compare with the runs: 250 of 1,000 runs fizzled with 1 ill boy, and 12 of 1,000 with 3.</li>
+    <li><span class="tag">Team</span> Percentiles. The worst days of the first 20 runs were 307, 282, 294, 336, 333, 314, 309, 307, 310, 284, 290, 310, 312, 303, 291, 318, 314, 302, 308, 308. Put them in order. Find the median, the 5th percentile (run 1 of 20) and the 95th percentile (run 19 of 20). Compare them with the 1,000 runs.</li>
+    <li><span class="tag">Team</span> Google Sheets. Type <code>=RANDBETWEEN(1,6)+RANDBETWEEN(1,6)</code> in cell A1 and fill it down to A10000. Then <code>=AVERAGE(A1:A10000)</code> and <code>=COUNTIF(A1:A10000,7)/10000</code>. Now type anything in an empty cell. What happens to the 10,000 rolls, and to your two answers?</li>
+  </ol>
+  <details>
+    <summary>My figures: the answers to the practice tasks</summary>
+    <p><strong>Two dice.</strong> 36 ways, 6 of them give 7: 1 and 6, 2 and 5, 3 and 4, 4 and 3, 5 and 2, 6 and 1. The chance is 6 ÷ 36 = 1 ÷ 6, about 16.7%, and 7 is the most likely total. The mean total is 7.</p>
+    <p><strong>The one-die game.</strong> Ten games can give anything from about 2 to 8 fizzles: ten games are too few to say much. The computer: 470 of 1,000 games, 4,810 of 10,000 (48.1%). The exact chance is 15 ÷ 31 = 48.4%. With no stop at 5 ill, it would be 1 ÷ R0 = 1 ÷ 2 = 50%.</p>
+    <p><strong>The first step.</strong> Each boy escapes with chance 1 − 0.00069; all 760 escape with chance (1 − 0.00069)<sup>760</sup> = <strong>0.59</strong>. Still ill after 1 day: 0.955<sup>10</sup> = <strong>0.63</strong>; after 2.2 days: 0.955<sup>22</sup> = <strong>0.36</strong>. So some boys are ill for much less than 2.2 days and some for much more; 2.2 days is the average.</p>
+    <p><strong>The rule of thumb.</strong> 1 ÷ 3.85 = 0.26, about 1 in 4. Three boys: 0.26 × 0.26 × 0.26 = 0.0175, about 2 in 100. The runs: 25% and 1.2%; with 10,000 runs each, 24.1% and 1.46%. The rule is close.</p>
+    <p><strong>Percentiles.</strong> In order: 282, 284, 290, 291, 294, 302, 303, 307, 307, 308, 308, 309, 310, 310, 312, 314, 314, 318, 333, 336. Median 308 (runs 10 and 11 are both 308); 5th percentile 282; 95th percentile 333. From 1,000 runs: 301, 270 and 337. With 20 runs the numbers are rough, worst of all at the two ends, where only one or two runs decide the answer.</p>
+    <p><strong>Google Sheets.</strong> Every change in the sheet rolls all 10,000 dice again. The mean moves a little around 7, such as 6.98 or 7.03, and the share of 7s a little around 16.7%. Google Sheets has no seed: to keep one set of rolls, copy them and paste values only.</p>
+  </details>
+
+  <h2 class="wy-section-title" id="ai"><span class="num">3</span>With an AI agent</h2>
+  <div class="tile">
+    <span class="label">Problem</span>
+    <p>Your client is the school nurse. It is 22 January 1978, and 3 boys are in the sick bay with flu. Workshop 4 told the nurse: 298 boys in bed on the worst day. The nurse asks: how sure is that? How many beds should I plan for? And for next winter: what share of the boys must have a jab before term, so that the worst day stays under 100 boys in bed in at least 19 Januarys in 20?</p>
+  </div>
+  <p>Use the AI agent your coach has set up, and ask it to run the code and show you the results. If your team cannot use one, your coach types for you on the screen and you tell the coach exactly what to type. Copy each prompt below as it is; change only the parts in square brackets.</p>
+  <p><strong>Team time: 20 minutes.</strong> The Data lead types; everyone checks.</p>
+  <ol class="tasks">
+    <li><span class="tag">Test 1 · two dice</span>
+<pre class="code">Write and run a Python program that rolls two dice 10,000 times.
+Use a fixed seed, [2026], so that the same rolls come out every time.
+Print the mean of the totals, and the share of rolls with a total of 7.</pre>
+      The mean must be close to 7 (between 6.95 and 7.05) and the share of 7s close to 1 in 6 (between 16% and 17.4%). Run it again with the same seed: the answers must be exactly the same. Do not go on until it is right.</li>
+    <li><span class="tag">Test 2 · the one-die game</span>
+<pre class="code">Simulate this game 10,000 times, with a fixed seed.
+Start with 1 ill student. Each turn, one ill student rolls a die:
+1 or 2, they get better (ill goes down by 1); 3 to 6, they pass it to a new
+student (ill goes up by 1). Stop when nobody is ill (fizzled) or 5 are ill (took off).
+Print the share of games that fizzled, and the average number of rolls.</pre>
+      About 48% must fizzle (between 47% and 50%), in about 5 rolls. Now run it with three different seeds: the answers must differ a little, not a lot.</li>
+    <li><span class="tag">Test 3 · 1978 with dice</span>
+<pre class="code">Now the 1978 flu at a school of 763 boys, with chance.
+Start: 760 can catch it, 3 ill, 0 better. Every 0.1 day:
+- each ill boy gets better with chance 0.1 / 2.2;
+- each boy who can catch it catches it with chance 1.75 × (ill boys) / 763 × 0.1.
+Run 60 days. The worst day of a run is the most boys ill at the end of any whole day.
+Do 1,000 runs with a fixed seed. Print the median, the 5th percentile and the
+95th percentile of the worst day, and how many runs had fewer than 50 boys ever ill.</pre>
+      The median must be about 300 (between 297 and 305), the 5th percentile about 270 and the 95th about 335 (each within about 5). Between 5 and 25 runs of 1,000 should fizzle out. The Modeller checks one more thing: what is the median if you leave out "× 0.1"? Why?</li>
+    <li><span class="tag">The client · a jab</span>
+<pre class="code">Before term, a jab protects a share v of the 760 healthy boys: they start as
+better, not as can-catch-it (round to whole boys). For v = 40%, 45% and 50%,
+do 1,000 runs each and print how many runs have a worst day of 100 or more in bed,
+and the 95th percentile of the worst day. Then find the smallest v, in whole per cent,
+for which at most 50 runs in 1,000 have a worst day of 100 or more.</pre>
+      Workshop 4, with no chance, said that a jab for 40% keeps the worst day under 100. What do the runs say about 40%?</li>
+    <li><span class="tag">Our school</span> Change 763 to the number of students in our school. What else is different for us, and which chance does it change? For example: we go home every evening, so we meet fewer people; classes in the same form meet more than other classes. Change only one thing at a time.</li>
+    <li><span class="tag">Every team</span> Write your answer for the nurse in two sentences: how many beds to plan for, and the jab you would choose, each with how sure you are. Do not ask the AI for these sentences: they are your team's judgement.</li>
+    <li><span class="tag">Writer</span> Add every prompt to your AI Log, with what came back, the seed, and how you checked it.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>Test 1:</strong> with our own random numbers and seed 7, a mean of 6.958 and 16.19% sevens; yours will be a little different. If the mean is about 6 or 8, the AI's dice have the wrong faces, such as 0 to 5 or 1 to 7: tell it so.</p>
+    <p><strong>Test 2:</strong> exactly 15 ÷ 31 = 48.4% in the long run; our 10,000 games gave 48.1%, in 4.8 rolls on average. If the AI gives about 50%, check that it stops at 5 ill.</p>
+    <p><strong>Test 3:</strong> our 1,000 runs gave a median of 301, a 5th percentile of 270, a 95th percentile of 337, and 12 fizzles. Five more sets of 10,000 runs all gave a median of 301 or 302 and a 95th percentile of 334 or 335. Without "× 0.1", each boy's chance is ten times too big, as if every step were a whole day: the flu runs far too fast: our runs give a median worst day of about 620 boys in bed, only a day after the start. A chance must match the length of the step.</p>
+    <table>
+      <tr><th>Jab</th><th>Runs of 1,000 with 100 or more in bed</th><th>Median worst day</th><th>95th percentile</th></tr>
+      <tr><td>30%</td><td>951</td><td>145</td><td>174</td></tr>
+      <tr><td>35%</td><td>864</td><td>121</td><td>147</td></tr>
+      <tr><td>40%</td><td>491</td><td>99</td><td>126</td></tr>
+      <tr><td>45%</td><td>82</td><td>78</td><td>103</td></tr>
+      <tr><td>46%</td><td>56</td><td>74</td><td>100</td></tr>
+      <tr><td>47%</td><td>23</td><td>69</td><td>95</td></tr>
+      <tr><td>50%</td><td>2</td><td>58</td><td>83</td></tr>
+      <tr><td>55%</td><td>0</td><td>41</td><td>64</td></tr>
+      <tr><td>60%</td><td>0</td><td>27</td><td>48</td></tr>
+    </table>
+    <p>40% works for the middle January, but fails in about 1 January in 2. The smallest jab that keeps 100 or more in bed to at most 1 January in 20: <strong>47%</strong>. 46% is on the edge: with other seeds it may pass or fail, so run more, or choose 47%.</p>
+    <p><strong>For the nurse</strong>, for example: "Plan for up to about 340 boys in bed on the worst day: that covers 19 Januarys in 20, and about 300 is most likely. To keep the worst day under 100 in 19 Januarys in 20, give the jab to at least 47% of the boys, not the 40% that the model without chance gave."</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">4</span>Break it</h2>
+  <p>A simulation that works only on a good day is not ready. The AI does the runs, you find the reasons.</p>
+  <ol class="tasks">
+    <li><span class="tag">Every team</span> Too few runs. Each member of the team asks for the 45% jab test with only <strong>20 runs</strong>, each with a different seed. Is 45% safe: 100 or more in bed in at most 1 January in 20? Do you all agree? How many runs do you need before you always agree?</li>
+    <li><span class="tag">Every team</span> The seed. Run Test 3 twice with the same seed, then with a new seed. What changes? Why should a paper say which seed it used, and how many runs?</li>
+    <li><span class="tag">Every team</span> The average. In the class of 30, the average is about 12 students ill. How many of 1,000 classes had between 9 and 14? What would you tell the head teacher instead of the average?</li>
+    <li><span class="tag">Extra</span> Change the die so that 1, 2 or 3 makes a student better and 4, 5 or 6 passes it on. What is R0 now? Play the one-die game: how often does it fizzle?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>Too few runs.</strong> We gave the 45% test to 50 "teams" of 20 runs each. 22 teams saw 100 or more in bed at most once in 20 and said "safe"; 28 saw it two times or more and said "not safe". Eleven teams never saw it in their 20 Januarys; two saw it in 5 of 20 (25%). Five teams with 1,000 runs each all agreed: 5.8%, 8.0%, 8.2%, 8.5% and 7.2%, about 1 January in 12, so not safe. To tell 5% from 8% you need hundreds of runs; start with 1,000, and check with a second seed.</p>
+    <p><strong>The seed.</strong> The same seed gives exactly the same runs, so anyone can check your figures. A new seed changes every run, but the median and percentiles of 1,000 runs move by only a few boys. If your answer moves more than that, you need more runs.</p>
+    <p><strong>The average.</strong> Only 39 of the 1,000 classes, about 1 in 25, had between 9 and 14 ill. Tell the head teacher instead: "In about half the classes the flu stops at 5 students or fewer; in about a third it reaches 20 or more. Plan for both."</p>
+    <p><strong>R0 = 1.</strong> 3 ÷ 3 = 1. It fizzles 4 games in 5 before 5 are ill. Without the stop at 5 it would always fizzle in the end, but some games go on for a very long time.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">5</span>In winning papers</h2>
+  <p>Three papers, three simulations. Each team takes one. The page numbers are the ones printed on each page.</p>
+  <ul>
+    <li><strong>Junior Team A:</strong> the football paper, Team 2025006, IMMC 2025, pages 10 to 12. You have it from Phase One.</li>
+    <li><strong>Junior Team B:</strong> the Pui Kiu College pet paper, Team 2024020, IMMC 2024, pages 14 and 15, and the results on page 22. It is free on the <a href="https://immchallenge.org/2024-results/">IMMC 2024 results page</a>.</li>
+    <li><strong>Senior Team:</strong> the evacuation sweep paper from Workshop 3, Team 16603, HiMCM 2025, Problem A: pages 1, 14 and 21. It is free inside COMAP's <a href="https://contest.comap.com/highschool/contests/himcm/flyers/Cons_HiMCM.pdf">article on the 2025 HiMCM</a>: page 1 of the paper is page 92 of the PDF, page 14 is page 105, and page 21 is page 112.</li>
+  </ul>
+  <ol class="tasks">
+    <li><span class="tag">Team · 6 min</span> Answer four questions about your paper. (1) What is one run? (2) What is left to chance, and where do its chances come from? (3) How many runs? (4) Which number do they report: the average, the median, a percentile?</li>
+    <li><span class="tag">Writer · 1 min each</span> Tell the other teams your four answers, and the one question a judge would ask.</li>
+  </ol>
+  <details>
+    <summary>What I found: open after the reports</summary>
+    <p><strong>Football paper, Team 2025006.</strong> One run is a whole tournament for 20 national teams. What is left to chance: who wins each match. The chance that A beats B comes from the two teams' Elo ratings (page 10), P = 1 ÷ (1 + 10<sup>(B − A) ÷ 400</sup>). Then "a random real value between 0 and 1 is generated", and A wins if it is less than that chance (page 11): today's rule, RAND() less than the chance. There are no draws (Assumption 5). Each of seven formats is run 1,000 times, and the paper reports averages: games, flight hours, and a "loss" that grows each time a weaker team finishes above a stronger one. A single round robin: 190 games, 3,783 hours, loss 1.48 (page 12). Assumption 3 says a team's chance always follows its rating, so the model "can not model for major upsets". A judge would ask: how much do the 1,000 runs differ from each other? The chosen format scores 0.721 and the single round robin 0.704 (pages 12 and 13); would another 1,000 runs keep that order?</p>
+    <p><strong>Pet paper, Pui Kiu College, Team 2024020.</strong> One run is one made-up household. What is left to chance: three numbers that differ from home to home, the income, the time spent at home and the size of the home. For each, the team fitted a curve (normal or gamma) to real data, then drew 10,000 made-up households from the curves; a random number between 0 and 1 picks a point along each curve (page 14, z = F<sup>−1</sup>(rand)). They score each household and count the share ready for a cat: 67.20% in Hong Kong, 69.30% in the UK and 68.90% in the US (page 22). Their reason for simulating is a good one (page 14): taking the lowest households for each factor separately "assumes that for each household, their ranking of all of the factor are the same which is completely wrong". A judge would ask three things. With 10,000 households, a share like 67.20% moves by about 1 percentage point either way from one set of 10,000 to the next, so the 0.4 gap between the UK and the US is too small to tell from luck, and two decimal places are too many. Each factor is drawn on its own, as if income and the size of the home were unrelated. And page 15 stops in the middle of a sentence; the program on pages 26 and 27 picks random points under the curve, not the method page 14 describes, and its loop stops at 9,999 households.</p>
+    <p><strong>Evacuation sweep, Team 16603.</strong> One run is one sweep of the building by K responders. What is left to chance (page 14): which rooms have people in them, which corridors are blocked, how long doors take, how long each rescue takes. The team used 1,000 runs for each K to choose K = 3, then 100,000 runs for the final answer: a few runs to explore, many runs to report. Their main message (page 1) is today's: plan with the 95th percentile, because "the mean time (4.1 minutes) is a dangerously optimistic metric", against 8.4 minutes for the 95th percentile. But Table 4 on page 21 gives the office with K = 3 a mean of 3.26 and a 95th percentile of 5.04 minutes in an earthquake (2.91 and 4.61 in a fire). On the same page, the school fire's 95th percentile is 43.7 minutes in the text and 28.63 in the table. A judge would ask: which runs do these figures come from? Every figure in a summary must match the results. A good habit: write the number of runs and the seed next to every figure.</p>
+    <p>All three ask the same question of the reader: where do the chances come from, and how many runs is enough?</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">6</span>Your Model Card</h2>
+  <p>Fill in Model Card 5 on its own, in your own words. Use the template on the <a href="models.html">Model Cards page</a>.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone · 4 min</span> Fill in Model Card 5: Simulation with chance.</li>
+    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) one sign in a problem that tells you to simulate; (2) why is the average not enough for the nurse?</li>
+  </ol>
+
+  <h2 class="wy-section-title"><span class="num">7</span>Senior Team: go further</h2>
+  <p>About 20 minutes more, with the AI writing the code and you doing the checking. Use Google Colab.</p>
+  <ol class="tasks">
+    <li><span class="tag">Fast runs</span> Ask the AI for Python with <code>numpy</code>: <code>rng = np.random.default_rng(2026)</code>, and in each step of 0.1 day, catch = <code>rng.binomial(S, p)</code> and better = <code>rng.binomial(I, 0.1 / 2.2)</code>, which count how many boys "roll a success" in one go. Run 10,000 Januarys starting with 1 ill boy, and 10,000 with 3. What share fizzle out? Compare with the rule of thumb 1 ÷ R0, and its cube.</li>
+    <li><span class="tag">How many runs?</span> Work out the 95th percentile of the worst day with 100 runs, five times with five seeds. Then with 1,000 runs, then 10,000. How much does it move each time? How many runs do you need to give it to within 5 boys?</li>
+    <li><span class="tag">How long ill?</span> In our model each ill boy gets better with chance 4.5% each step, so some are ill for an hour and some for over a week. Change it so that every boy is ill for exactly 2.2 days (22 steps). Start with 1 ill boy: what share of 10,000 runs fizzle out now? Why is it so different? Which is closer to real flu?</li>
+    <li><span class="tag">A real problem</span> Read the IMMC 2022 problem "Aboard! Boarding and Disembarking a Plane", free on the <a href="https://immchallenge.org/Contests/2022/2022_IMMC_Problem.pdf">IMMC site</a>. Requirement 2a asks for "the average, practical maximum (95th percentile) and practical minimum (5th percentile) boarding times". In one paragraph: what is one run, what is left to chance, and how many runs would you do?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried all four</summary>
+    <p><strong>Fast runs.</strong> Our 10,000 runs: 24.1% fizzle with 1 ill boy, 1.46% with 3. The rule says 26% and 1.75%: close, a little high. The small gap comes from the steps: in our model every boy is ill for at least one step of 0.1 day, so a few fewer chains end at once. For a very large school, this model's exact answers are 24.3% and 1.43%. Yours will differ a little, because numpy's random numbers are not ours.</p>
+    <p><strong>How many runs?</strong> Our five sets each (median; 95th percentile): 100 runs, medians 295 to 303 and 95th percentiles 326 to 337; 1,000 runs, 301 to 302 and 333 to 335; 10,000 runs, 301 to 302 and 334 to 335. The 95th percentile needs more runs than the median, because only the runs near the top decide it. 1,000 runs give it to within about 3 boys.</p>
+    <p><strong>How long ill?</strong> About <strong>2.5%</strong> of 10,000 runs fizzle (ours: 2.55%), against 24% before: ten times less likely. When every boy is ill for 2.2 days, no first boy gets better within an hour by luck: he always has 2.2 days to pass it on. Real flu is somewhere in between. A choice that looks like a detail can change the answer ten times over, so say which you chose and why. Ask the AI for the rule for this case: it may give q = e<sup>−R0 × (1 − q)</sup>, which gives 2.3%. Check it against your runs.</p>
+    <p><strong>Aboard!</strong> One run: one boarding of the whole plane, from the first passenger at the door to the last one seated. Left to chance: the order the passengers arrive in, how many bags each one has, how long each takes to stow them, and who does not follow the method. Run each boarding method 1,000 times or more, with the same seeds for every method so that the comparison is fair, and report the average with the 5th and 95th percentiles, as the problem asks.</p>
+  </details>
+
+  <div class="tile">
+    <span class="label">Simulation with chance in one box</span>
+    <p><strong>Use it when</strong> luck plays a part, so the same story played twice gives two different answers: chance, likely, might, risk, queue, how long, at random, small numbers at the start.</p>
+    <p><strong>Steps:</strong> decide what is left to chance; give each chance a number with a source; write one run, step by step; test it on cases with known answers; run it 1,000 times or more, with a seed; look at the whole spread, the median, the 5th and 95th percentiles and how often the bad thing happens; run again with another seed to check you have enough runs; answer with a chance or a range.</p>
+    <p><strong>With AI:</strong> test it on two dice and the one-die game first; follow one run by hand; ask for a seed; run it with a few seeds: the answers should differ a little, not a lot.</p>
+    <p><strong>Weak points:</strong> a chance that is a guess gives an answer that is a guess; too few runs give noise; an average can hide two different stories; a choice that looks like a detail, such as how long each boy is ill, can change the answer a lot.</p>
+    <p><strong>What a judge wants:</strong> what is left to chance and why; a source for every chance; how many runs and why that is enough; the seed; a picture of the spread; percentiles, not just the average; and an answer in the client's words, such as "in 19 Januarys in 20".</p>
+  </div>
+
+  <p class="note">Model Workshop 5 of 6. Next: Workshop 6, The best plan, the last one. <a href="04.html">Workshop 4</a> gave the nurse one number for the average January; today gave the spread around it, and a plan that works in 19 Januarys in 20.</p>
+</main>
+
+<footer class="site"><div class="wrap"><span>Wah Yan College, Hong Kong · Maths Team</span><span>Model Workshop 5</span></div></footer>
+</body>
+</html>
