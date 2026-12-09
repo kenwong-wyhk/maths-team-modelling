@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Workshop 6: The best plan</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../index.html"><img class="wy-signature" src="../assets/brand/signature-en-horizontal.svg" alt="Wah Yan College, Hong Kong"></a>
+  <div class="running"><a href="../index.html">Maths Team · Mathematical Modelling</a><br>Model Workshop 6 of 6 · <a href="06-live.html">Presentation version</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="kicker">Model Workshop 6 of 6 · The best plan</p>
+  <h1>The best plan: the most you can get, under the rules</h1>
+  <p class="lede">Many problems ask you to choose: which zones to guard, how many buses to hire, where to put three depots. You want the most of something, or the least, and something limits you: money, people, time. Today you learn the model for these problems: optimisation. Say what you decide, the one number you want to make as big or as small as possible, and every rule; then let the computer find the best plan that obeys every rule. You will use it on a made-up nature reserve, a small copy of the park in IMMC 2026, see how it works with moving pictures, use it with an AI agent, try to break it, then find it in two winning papers. At the end you will see one winning paper that used all six workshops. 75 minutes, in your team. This is the reading version: the workshop itself runs from the <a href="06-live.html">presentation version</a>.</p>
+
+  <div class="rule">
+    <p><strong>Today's rule: test the AI first.</strong> The AI writes the model and runs it, but only after it passes two tests with answers you already know: the Mini Reserve and the rangers and drones from section 2. Then check its best plan against <strong>every rule in the story, one by one, by hand</strong>: an AI often leaves out a rule, or turns "at most 10" into "fewer than 10". The AI never decides which rules are real, or which plan goes to the client: your team does, with a reason. Every use goes in your team's <a href="../sessions/05.html">AI Log</a>.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Words you will meet</span>
+    <div class="table-wrap">
+    <table class="left">
+      <tr><th>English</th><th>中文</th><th>What it means here</th></tr>
+      <tr><td>optimisation</td><td>最優化</td><td>finding the best plan that obeys every rule</td></tr>
+      <tr><td>decision variables</td><td>決策變數</td><td>what you choose: which zones to guard; x ranger teams and y drones</td></tr>
+      <tr><td>objective (goal)</td><td>目標函數</td><td>the one number you want as big, or as small, as possible: animals kept safe; km² watched each day</td></tr>
+      <tr><td>constraint (rule)</td><td>限制條件</td><td>a limit every plan must obey, written with ≤ or ≥, such as 5x + 7y ≤ 90</td></tr>
+      <tr><td>feasible plan</td><td>可行解</td><td>a plan that obeys every rule. Papers say "feasible"</td></tr>
+      <tr><td>optimal plan</td><td>最優解</td><td>the feasible plan with the best goal number. There can be more than one</td></tr>
+      <tr><td>greedy method</td><td>貪婪算法</td><td>take the choice that looks best right now, again and again, and never go back. Quick, but not always the best</td></tr>
+      <tr><td>linear programming (LP)</td><td>線性規劃</td><td>a best-plan problem where the goal and every rule are straight-line formulas, like 5x + 7y ≤ 90, and parts such as 9.6 are allowed. The best plan is at a corner</td></tr>
+      <tr><td>integer programming</td><td>整數規劃</td><td>the same, but the answers must be whole numbers, or yes or no (1 or 0)</td></tr>
+      <tr><td>MILP</td><td>混合整數線性規劃</td><td>"mixed-integer linear program": some answers whole numbers or yes or no, some may be parts. What winning papers usually solve</td></tr>
+      <tr><td>solver</td><td>求解器</td><td>a program that finds the best plan for you, such as Solver in Excel, or scipy in Python</td></tr>
+      <tr><td>binary search (halving)</td><td>二分搜尋</td><td>finding a number by trying the middle of a range, then keeping the half where the answer must be</td></tr>
+      <tr><td>sensitivity</td><td>敏感度</td><td>how much the best plan changes when one number in the story changes a little</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <h2 class="wy-section-title"><span class="num">1</span>Which problems need this model?</h2>
+  <p>Problems from the last five workshops, and three new ones.</p>
+  <div class="table-wrap">
+  <table class="left">
+    <tr><th>Card</th><th>Problem</th></tr>
+    <tr><td>1</td><td>Which of six districts should get Hong Kong's next public swimming pool?</td></tr>
+    <tr><td>2</td><td>How many people will visit Hong Kong in 2035?</td></tr>
+    <tr><td>3</td><td>How long does it take to empty the school hall after assembly?</td></tr>
+    <tr><td>4</td><td>With $5,000, which books should the library buy?</td></tr>
+    <tr><td>5</td><td>Rank ten Hong Kong beaches for a family day out.</td></tr>
+    <tr><td>6</td><td>What is the cheapest way to hire coaches for Sports Day?</td></tr>
+    <tr><td>7</td><td>When will Hong Kong's population reach 8 million?</td></tr>
+    <tr><td>8</td><td>What is the quickest way from school to Kai Tak Stadium by public transport?</td></tr>
+    <tr><td>9</td><td>How many bees will a hive have next spring? (HiMCM 2022)</td></tr>
+    <tr><td>10</td><td>Is a family suitable to keep a pet? (IMMC 2024)</td></tr>
+    <tr><td>11</td><td>Rubbish goes into the harbour each day; the tide takes some out. How much builds up?</td></tr>
+    <tr><td>12</td><td>In what order should a school bus pick up students at nine stops?</td></tr>
+    <tr><td>13</td><td>How long is the tuck shop queue at lunch?</td></tr>
+    <tr><td>14</td><td>Plan the exam timetable in the fewest days, with no clashes.</td></tr>
+    <tr><td>15</td><td>Where should three new ambulance depots go?</td></tr>
+    <tr><td>16</td><td>Passengers board a plane: back rows first, or window seats first? (IMMC 2022)</td></tr>
+  </table>
+  </div>
+  <ol class="tasks">
+    <li><span class="tag">Team · 3 min</span> Which cards ask for <strong>the best plan, with limits</strong>: you choose something, and something limits you? Write their numbers, and underline the words that told you.</li>
+  </ol>
+  <details>
+    <summary>My answers: open when your team agrees</summary>
+    <p>Cards 4, 6, 12, 14 and 15. The words that tell you: <strong>best, most, least, cheapest, fewest, with only $5,000</strong>, and a choice to make. Card 4: decide which books; the goal, the most use; the rule, at most $5,000. Card 6: decide how many coaches of each size; the goal, the lowest cost; the rule, every student gets a seat. Card 12: decide the order of the stops; the goal, the shortest drive. <a href="03.html">Workshop 3</a> tried all 2,520 orders of a room sweep; nine stops have 362,880 orders. Card 14: decide a day for each exam; the goal, the fewest days; the rule, no student has two exams at the same time. Card 15: decide three places; the goal, the shortest time to reach the farthest call, or the average call.</p>
+    <p>Card 8 asks for the best too, the quickest way, but Workshop 3 has a quick method made for it, the shortest route. Card 3 asks "how long", not "what should we choose"; add "with $50,000, which doors should we widen?" and it becomes a best-plan problem on top of Workshop 3's model. The other cards are as before: 1, 5 and 10 are Workshop 1; 2 is Workshop 2; 7 is Workshop 2 or 4; 9 and 11 are Workshop 4; 13 and 16 are Workshop 5.</p>
+    <p>Often a best plan comes <strong>after</strong> another model: Workshop 1 scores the zones, Workshop 2 forecasts the calls, and then today's model chooses. Section 6 shows a winning paper that used all six.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">2</span>How it works</h2>
+  <p>Every best-plan problem has the same three parts, and the same steps.</p>
+  <ol>
+    <li><strong>Decide:</strong> what do you choose? Give each choice a letter: x ranger teams, y drones; or yes or no for each zone.</li>
+    <li><strong>Goal:</strong> one number to make as big, or as small, as possible, written with your letters: 30x + 40y.</li>
+    <li><strong>Rules:</strong> every limit in the story, written with ≤ or ≥: money, people, time, and the rules the client takes for granted, such as "a gate is guarded". Check "at most" (≤) against "fewer than" (&lt;).</li>
+    <li><strong>Test on a small example</strong> where you can try every plan, or draw the graph.</li>
+    <li><strong>Choose a method:</strong> try every plan when there are few; greedy when you need a quick plan that is close; linear programming when parts are allowed; integer programming, with a solver, when the answers must be whole numbers or yes or no.</li>
+    <li><strong>Check the best plan against every rule</strong>, one by one.</li>
+    <li><strong>Change the numbers</strong> (sensitivity): if a number in the story changes a little, does the best plan change? If two very different plans are almost as good, say so.</li>
+    <li><strong>Answer the client</strong> in the client's words: the plan, what it gives, which rule is full, and what one more of it would give.</li>
+  </ol>
+
+  <div class="tile">
+    <span class="label">Small example 1: the Mini Reserve</span>
+    <p>A made-up reserve, a small copy of Etosha, the park in IMMC 2026. Six zones. Poachers come in through the two gates. Today we have <strong>10 ranger teams</strong>. A zone gets all the teams it needs, or none.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Zone</th><th>Teams it needs</th><th>Animals kept safe</th><th>Animals per team</th></tr>
+      <tr><td>A North Gate (gate)</td><td>1</td><td>7</td><td>7</td></tr>
+      <tr><td>B Big Waterhole</td><td>6</td><td>30</td><td>5</td></tr>
+      <tr><td>C River</td><td>3</td><td>25</td><td>8.3</td></tr>
+      <tr><td>D Hills</td><td>4</td><td>14</td><td>3.5</td></tr>
+      <tr><td>E South Gate (gate)</td><td>2</td><td>9</td><td>4.5</td></tr>
+      <tr><td>F Small Waterhole</td><td>1</td><td>15</td><td>15</td></tr>
+    </table>
+    </div>
+    <p><strong>Decide:</strong> which zones get teams. <strong>Goal:</strong> the most animals safe. <strong>Rules:</strong> (1) at most 10 teams; (2) at least one gate is guarded.</p>
+    <p><strong>Try every plan.</strong> Each zone is guarded or not: 2 × 2 × 2 × 2 × 2 × 2 = 64 plans. 30 of them obey both rules. The best is <strong>C, D, E, F: 10 teams, 63 animals</strong>. It leaves out the Big Waterhole, the zone with the most animals, and guards the Hills, the zone with the fewest animals per team. Judge whole plans, not zones one by one.</p>
+    <p><strong>Greedy.</strong> Rule 2 first: the gate with more animals per team, A. Then the zone with the most animals per team that still fits, again and again: F fits, C fits, B does not (11 teams), E fits, D does not. Greedy gets A, C, E, F: <strong>56 animals, with 3 teams doing nothing</strong>. Quick and close, not always the best.</p>
+    <p><strong>When there are many choices,</strong> trying every plan is too slow: 20 zones give 1,048,576 plans and 30 zones over a billion. Winning paper 2026025 chose from about 10<sup>17</sup> plans: at a million plans a second, about 3,200 years. Then you need greedy, or a solver that searches cleverly.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Small example 2: rangers and drones</span>
+    <p>Next year. <strong>Decide:</strong> x ranger teams and y drones. <strong>Goal:</strong> the most area watched each day: a ranger team watches 30 km² and a drone 40 km², so 30x + 40y. <strong>Rules:</strong> a team costs 5 points a year and a drone 7, the costs in winning paper 2026033, and we have 90 points; a team is 5 people and 2 people fly a drone, and we have 60 staff; we have licences for at most 8 drones.</p>
+    <p style="text-align:center">money: 5x + 7y ≤ 90 &nbsp;&nbsp; staff: 5x + 2y ≤ 60 &nbsp;&nbsp; drones: y ≤ 8</p>
+    <p>Each rule is a straight line on a graph, with the allowed plans on one side. The plans that obey every rule fill a shape with straight sides. Every plan on a line 30x + 40y = (a number) watches the same area; slide that line out, away from 0, and the last point of the shape it touches is the best plan. That point is always a <strong>corner</strong>, so the computer needs to check only the corners: here, 5 of them. This is <strong>linear programming</strong>.</p>
+  </div>
+  <figure class="tile">
+    <svg viewBox="0 0 640 384" role="img" aria-label="Graph of the plans for x ranger teams and y drones. Three rules are straight lines: money 5x + 7y at most 90, staff 5x + 2y at most 60, and y at most 8. The plans that obey all three fill a blue shape with five corners: (0, 0) watching 0 km squared, (12, 0) 360, (9.6, 6) 528, (6.8, 8) 524 and (0, 8) 320. The dashed goal line through (9.6, 6), where every plan watches 528 km squared, touches the shape only at that corner." style="width:100%;height:auto;display:block">
+      <g stroke="#e6e7e8" stroke-width="1"><line x1="112" y1="24" x2="112" y2="330"/><line x1="168" y1="24" x2="168" y2="330"/><line x1="224" y1="24" x2="224" y2="330"/><line x1="280" y1="24" x2="280" y2="330"/><line x1="336" y1="24" x2="336" y2="330"/><line x1="392" y1="24" x2="392" y2="330"/><line x1="448" y1="24" x2="448" y2="330"/><line x1="504" y1="24" x2="504" y2="330"/><line x1="560" y1="24" x2="560" y2="330"/><line x1="616" y1="24" x2="616" y2="330"/><line x1="56" y1="286.3" x2="616" y2="286.3"/><line x1="56" y1="242.6" x2="616" y2="242.6"/><line x1="56" y1="198.9" x2="616" y2="198.9"/><line x1="56" y1="155.1" x2="616" y2="155.1"/><line x1="56" y1="111.4" x2="616" y2="111.4"/><line x1="56" y1="67.7" x2="616" y2="67.7"/><line x1="56" y1="24" x2="616" y2="24"/></g>
+      <polygon points="56,330 392,330 324.8,198.9 246.4,155.1 56,155.1" fill="#004898" fill-opacity="0.14"/>
+      <line x1="56" y1="330" x2="616" y2="330" stroke="#231f20" stroke-width="1.2"/><line x1="56" y1="330" x2="56" y2="24" stroke="#231f20" stroke-width="1.2"/>
+      <g font-size="14" fill="#6d6e71" text-anchor="middle"><text x="56" y="348">0</text><text x="112" y="348">2</text><text x="168" y="348">4</text><text x="224" y="348">6</text><text x="280" y="348">8</text><text x="336" y="348">10</text><text x="392" y="348">12</text><text x="448" y="348">14</text><text x="504" y="348">16</text><text x="560" y="348">18</text><text x="616" y="348">20</text></g>
+      <g font-size="14" fill="#6d6e71" text-anchor="end"><text x="48" y="335">0</text><text x="48" y="291.3">2</text><text x="48" y="247.6">4</text><text x="48" y="203.9">6</text><text x="48" y="160.1">8</text><text x="48" y="116.4">10</text><text x="48" y="72.7">12</text><text x="48" y="29">14</text></g>
+      <text x="336" y="372" font-size="15" fill="#6d6e71" text-anchor="middle">Ranger teams, x</text>
+      <text x="48" y="14" font-size="15" fill="#6d6e71">Drones, y</text>
+      <g stroke="#6d6e71" stroke-width="1.6" fill="none">
+        <line x1="56" y1="49" x2="560" y2="330"/>
+        <line x1="235.2" y1="24" x2="392" y2="330"/>
+        <line x1="56" y1="155.1" x2="616" y2="155.1"/>
+      </g>
+      <g font-size="14" fill="#6d6e71"><text x="431.2" y="255.7">money: 5x + 7y ≤ 90</text><text x="291.2" y="98.3">staff: 5x + 2y ≤ 60</text><text x="509.6" y="147.5">drones: y ≤ 8</text></g>
+      <line x1="56" y1="41.5" x2="548.8" y2="330" stroke="#004898" stroke-width="2" stroke-dasharray="7 5"/>
+      <circle cx="56" cy="330" r="5" fill="#fff" stroke="#231f20" stroke-width="2"><title>(0, 0): 0 km²</title></circle><text x="64.4" y="320.2" font-size="14" fill="#231f20" text-anchor="start">(0, 0): 0</text>
+      <circle cx="392" cy="330" r="5" fill="#fff" stroke="#231f20" stroke-width="2"><title>(12, 0): 360 km²</title></circle><text x="401.8" y="320.2" font-size="14" fill="#231f20" text-anchor="start">(12, 0): 360</text>
+      <circle cx="246.4" cy="155.1" r="5" fill="#fff" stroke="#231f20" stroke-width="2"><title>(6.8, 8): 524 km²</title></circle><text x="238" y="172.6" font-size="14" fill="#231f20" text-anchor="end">(6.8, 8): 524</text>
+      <circle cx="56" cy="155.1" r="5" fill="#fff" stroke="#231f20" stroke-width="2"><title>(0, 8): 320 km²</title></circle><text x="64.4" y="145.3" font-size="14" fill="#231f20" text-anchor="start">(0, 8): 320</text>
+      <circle cx="324.8" cy="198.9" r="7" fill="#004898" stroke="#fff" stroke-width="2"><title>(9.6, 6): 528 km², the best</title></circle><text x="338.8" y="193.4" font-size="15" fill="#004898">(9.6, 6): 528, the best</text>
+    </svg>
+    <figcaption>The plans that obey all three rules: the blue shape. The best corner is where the money line meets the staff line: 9.6 ranger teams and 6 drones, 528 km², with all 90 points and all 60 staff used. The dashed line: every plan on it watches 528 km². It is nearly parallel to the money line, so the corner (6.8, 8) is almost as good: 524 km². On a computer, point at a corner to see its area.</figcaption>
+  </figure>
+  <div class="tile">
+    <p><strong>Whole numbers only.</strong> We cannot hire 0.6 of a team. Rounding 9.6 up to 10 teams with 6 drones needs 92 points and 62 staff: it breaks two rules. Rounding down to 9 and 6 gives 510 km². Checking all 96 whole-number plans that obey the rules gives the best: <strong>8 teams and 7 drones, 520 km²</strong> (money 89, staff 54). It is not the rounded corner. This is <strong>integer programming</strong>: with many choices, a solver searches the whole-number plans cleverly instead of one by one.</p>
+  </div>
+
+  <div class="tile">
+    <span class="label">Small example 3: how many staff?</span>
+    <p>IMMC 2026 asked how many staff the park needs. Keep the money (90 points) and the drones (at most 8), and find the best whole-number plan again for every number of staff from 0 to 100.</p>
+  </div>
+  <figure class="tile">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Step chart: the most area watched each day for each number of staff, with 90 points of money and at most 8 drones. The line climbs fast up to 16 staff, 320 km squared, using drones only; then 30 km squared for every 5 more staff, ranger teams, up to 500 at 46 staff; then slowly: 520 at 54, 530 at 65, 540 at 90, and flat after that. The dashed goal line at 500 km squared is first reached at 46 staff." style="width:100%;height:auto;display:block">
+      <g stroke="#e6e7e8" stroke-width="1"><line x1="60" y1="213.3" x2="612" y2="213.3"/><line x1="60" y1="176.7" x2="612" y2="176.7"/><line x1="60" y1="140" x2="612" y2="140"/><line x1="60" y1="103.3" x2="612" y2="103.3"/><line x1="60" y1="66.7" x2="612" y2="66.7"/><line x1="60" y1="30" x2="612" y2="30"/></g>
+      <line x1="60" y1="250" x2="612" y2="250" stroke="#231f20" stroke-width="1.2"/>
+      <g font-size="15" fill="#6d6e71" text-anchor="end"><text x="52" y="255">0</text><text x="52" y="218.3">100</text><text x="52" y="181.7">200</text><text x="52" y="145">300</text><text x="52" y="108.3">400</text><text x="52" y="71.7">500</text><text x="52" y="35">600</text></g>
+      <g font-size="15" fill="#6d6e71" text-anchor="middle"><text x="60" y="270">0</text><text x="115.2" y="270">10</text><text x="170.4" y="270">20</text><text x="225.6" y="270">30</text><text x="280.8" y="270">40</text><text x="336" y="270">50</text><text x="391.2" y="270">60</text><text x="446.4" y="270">70</text><text x="501.6" y="270">80</text><text x="556.8" y="270">90</text><text x="612" y="270">100</text></g>
+      <text x="336" y="292" font-size="15" fill="#6d6e71" text-anchor="middle">Staff (money 90 points, at most 8 drones)</text>
+      <text x="52" y="18" font-size="15" fill="#6d6e71">Area watched each day, km²</text>
+      <line x1="60" y1="66.7" x2="612" y2="66.7" stroke="#d7000f" stroke-width="1.6" stroke-dasharray="6 5"/>
+      <text x="612" y="84.7" font-size="14" fill="#231f20" text-anchor="end">goal: 500 km²</text>
+      <line x1="313.9" y1="66.7" x2="313.9" y2="250" stroke="#231f20" stroke-width="1.6" stroke-dasharray="2 4"/>
+      <path d="M60 250 H71 V235.3 H82.1 V220.7 H93.1 V206 H104.2 V191.3 H115.2 V176.7 H126.2 V162 H137.3 V147.3 H148.3 V132.7 H175.9 V121.7 H203.5 V110.7 H231.1 V99.7 H258.7 V88.7 H286.3 V77.7 H313.9 V66.7 H358.1 V59.3 H418.8 V55.7 H556.8 V52 H612" fill="none" stroke="#004898" stroke-width="2.5"/>
+      <circle cx="148.3" cy="132.7" r="4" fill="#004898" stroke="#fff" stroke-width="2"><title>16 staff: 0 teams, 8 drones, 320 km²</title></circle>
+      <circle cx="313.9" cy="66.7" r="6" fill="#004898" stroke="#fff" stroke-width="2"><title>46 staff: 6 teams, 8 drones, 500 km²</title></circle>
+      <circle cx="358.1" cy="59.3" r="4" fill="#004898" stroke="#fff" stroke-width="2"><title>54 staff: 8 teams, 7 drones, 520 km²</title></circle>
+      <circle cx="418.8" cy="55.7" r="4" fill="#004898" stroke="#fff" stroke-width="2"><title>65 staff: 11 teams, 5 drones, 530 km²</title></circle>
+      <circle cx="556.8" cy="52" r="4" fill="#004898" stroke="#fff" stroke-width="2"><title>90 staff: 18 teams, 0 drones, 540 km²</title></circle>
+      <text x="305.9" y="54.7" font-size="15" fill="#004898" text-anchor="end">46 staff</text>
+      <text x="65.5" y="123.5" font-size="14" fill="#231f20">drones first</text>
+    </svg>
+    <figcaption>The best area for each number of staff. The first 16 staff fly drones: 40 km² for every 2 people. Then ranger teams: 30 km² for every 5 people. After 46 staff the money runs out and each extra person adds almost nothing: 520 at 54, 530 at 65, 540 at 90. <strong>Each extra person helps less.</strong> Team 2026025 drew a curve like this (page 18), and Team 2026033's score levels off in the same way as its money runs out (page 12). On a computer, point at a dot to see the plan.</figcaption>
+  </figure>
+  <div class="tile">
+    <p><strong>The fewest staff for 500 km².</strong> Instead of trying 0, 1, 2, … up to 100, try the middle and keep the half where the answer must be: 50 is enough; 25 is not; 37 is not; 43 is not; 46 is enough; 44 is not; 45 is not. So <strong>46 staff</strong> (6 teams, 8 drones), in 7 tries, not 100. This is a <strong>binary search</strong>. Winning paper 2026033 found its staff numbers in the same way (page 15).</p>
+  </div>
+
+  <p><strong>Optional practice.</strong> In the workshop the presentation and the computer do the long work, so you do not need to. If you want to see why the numbers come out as they do, try these with a calculator.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone</span> The Mini Reserve. Find a plan with 10 teams that guards a gate and keeps more than 56 animals, without looking at the answer above. Then explain in one sentence why greedy left 3 teams doing nothing.</li>
+    <li><span class="tag">Alone</span> The best corner. Solve 5x + 7y = 90 and 5x + 2y = 60 as simultaneous equations. Then work out 30x + 40y there.</li>
+    <li><span class="tag">Alone</span> Work out the area at each of the five corners: (0, 0), (12, 0), (9.6, 6), (6.8, 8), (0, 8). Then do it again for a better drone that watches 50 km², so the goal is 30x + 50y. Which corner wins now?</li>
+    <li><span class="tag">Team</span> Whole numbers. For x = 6, 7, 8, 9 and 10 ranger teams, find the largest whole number of drones y that obeys all three rules, and the area. Which plan is best?</li>
+    <li><span class="tag">Alone</span> Halving. How many tries does a binary search need, at most, to find a number from 0 to 100? From 0 to 1,000? From 0 to a million?</li>
+  </ol>
+  <details>
+    <summary>My figures: the answers to the practice tasks</summary>
+    <p><strong>The Mini Reserve.</strong> C, D, E, F keeps 25 + 14 + 9 + 15 = 63 with 3 + 4 + 2 + 1 = 10 teams. A, B, C keeps 62, and A, C, D, F or A, B, E, F keep 61. Greedy had 3 teams left, but the next zones needed 6 (B) and 4 (D): it could not go back and swap A for E, or C for something else, to make room. Taking the best-looking step each time does not give the best whole plan.</p>
+    <p><strong>The best corner.</strong> Subtract the equations: 5y = 30, so y = 6. Then 5x = 90 − 42 = 48, so x = 9.6. Area 30 × 9.6 + 40 × 6 = 288 + 240 = <strong>528 km²</strong>.</p>
+    <p><strong>The five corners.</strong> For 30x + 40y: 0, 360, 528, 524 and 320, so (9.6, 6) wins. For 30x + 50y: 0, 360, 588, 604 and 400, so (6.8, 8) wins, with 604 km². A better drone makes the plan with more drones best. The corner changes at 42 km² a drone; above 42 the drone corner wins, below 12 the corner with no drones at all.</p>
+    <p><strong>Whole numbers.</strong> x = 6: y = 8, 500 km². x = 7: y = 7, 490. x = 8: y = 7, <strong>520</strong>. x = 9: y = 6, 510. x = 10: y = 5, 500. The best is 8 teams and 7 drones. The money rule usually decides y: for x = 8, 7y ≤ 50, so y ≤ 7.1.</p>
+    <p><strong>Halving.</strong> Each try halves what is left: 100, 50, 25, 13, 7, 4, 2, 1, so 7 tries for 0 to 100 (2<sup>7</sup> = 128). 0 to 1,000: 10 tries (2<sup>10</sup> = 1,024). 0 to a million: 20 tries (2<sup>20</sup> = 1,048,576).</p>
+  </details>
+
+  <h2 class="wy-section-title" id="ai"><span class="num">3</span>With an AI agent</h2>
+  <div class="tile">
+    <span class="label">Problem</span>
+    <p>Your client is the manager of the Mini Reserve. For next year there are 90 points of money and 60 staff, and licences for at most 8 drones. The manager asks: how many ranger teams and how many drones should we have, and how much area will we watch each day? Then: "Drones cannot stop anyone: keep at least 10 ranger teams." And for the year after: how many staff do we need to watch 500 km² a day?</p>
+  </div>
+  <p>Use the AI agent your coach has set up, and ask it to run the code and show you the results. If your team cannot use one, your coach types for you on the screen and you tell the coach exactly what to type. Copy each prompt below as it is; change only the parts in square brackets.</p>
+  <p><strong>Team time: 20 minutes.</strong> The Data lead types; everyone checks.</p>
+  <ol class="tasks">
+    <li><span class="tag">Test 1 · the Mini Reserve</span>
+<pre class="code">A nature reserve has six zones. A zone gets all the ranger teams it needs, or none.
+Zone, teams it needs, animals kept safe:
+A North Gate 1 7; B Big Waterhole 6 30; C River 3 25; D Hills 4 14;
+E South Gate 2 9; F Small Waterhole 1 15.
+Rule 1: at most 10 teams in all. Rule 2: at least one gate (A or E) is guarded.
+Write and run Python that tries every plan (each zone guarded or not).
+Print how many plans obey both rules, and the five best plans with their teams and animals.</pre>
+      64 plans, and 30 obey both rules. The best must be C, D, E, F, with 10 teams and 63 animals. Do not go on until it is right.</li>
+    <li><span class="tag">Test 2 · rangers and drones</span>
+<pre class="code">We choose x ranger teams and y drones. A ranger team watches 30 km² a day, a drone 40 km².
+Rules: money 5x + 7y &lt;= 90; staff 5x + 2y &lt;= 60; at most 8 drones; x and y not negative.
+Goal: watch the most area.
+(a) Allow parts of a team. Solve it with scipy.optimize.linprog.
+(b) Whole numbers only. Solve it with scipy.optimize.milp, and check the answer
+    by trying every whole-number plan.
+For each, print x, y, the area, the money used and the staff used.</pre>
+      (a) must give 9.6 teams and 6 drones, 528 km². (b) must give 8 teams and 7 drones, 520 km². Junior teams can do (b) in Google Sheets instead:
+<pre class="code">Make a Google Sheets grid: x = 0 to 18 ranger teams down column A,
+y = 0 to 8 drones across row 1. In each cell, the area 30x + 40y if the plan obeys
+5x + 7y &lt;= 90 and 5x + 2y &lt;= 60, or leave it empty if not.
+Then give me a formula for the biggest area in the grid, and conditional formatting
+that colours that cell.</pre>
+      96 cells should have a number in them.</li>
+    <li><span class="tag">Check every rule</span> Ask the AI: "Show me the line of code (or the cell) for each rule." The Modeller ticks each rule in the story: is every one there, with the right sign, ≤ or ≥, and the right numbers? Then take the AI's best plan and check every rule by hand.</li>
+    <li><span class="tag">The client · at least 10 teams</span>
+<pre class="code">Add one rule: at least 10 ranger teams. Solve the whole-number problem again.
+Print the best plan, its area, and the money and staff it uses.</pre>
+      What does the manager's rule cost, in km² a day?</li>
+    <li><span class="tag">The client · how many staff</span>
+<pre class="code">Keep the money at 90 points and at most 8 drones, whole numbers only. For every number
+of staff from 0 to 100, find the best plan and its area. Draw the area against the
+staff as a line chart. Then find the fewest staff that can watch 500 km² by binary
+search: start with 0 to 100, try the middle, keep the half where the answer must be.
+Print every try.</pre>
+      Does the chart match the one in section 2? How many tries did it take?</li>
+    <li><span class="tag">A rule we forgot</span> Think of one rule the story left out: drones cannot fly in strong wind, every team needs a day off a week, the South Gate needs 2 teams at night. Write it with ≤ or ≥, ask the AI to add it, and see what it costs. Change only one thing at a time.</li>
+    <li><span class="tag">Every team</span> Write your answer for the manager in two sentences: the plan for next year, with what it gives and which rule limits it; and what the manager's "at least 10 teams" costs. Do not ask the AI for these sentences: they are your team's judgement.</li>
+    <li><span class="tag">Writer</span> Add every prompt to your AI Log, with what came back and how you checked it.</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>Test 1:</strong> 64 plans, 30 obey both rules. Best five: C, D, E, F 63; A, B, C 62; A, C, D, F 61; A, B, E, F 61; A, C, E, F 56. If the AI's best is B, C, F with 70 animals, it left out rule 2. If it is A, C, D, F with 61, it read "at most 10" as "fewer than 10".</p>
+    <p><strong>Test 2:</strong> (a) 9.6 teams and 6 drones, 528 km², money 90 and staff 60: both full. If it says 0 teams and 0 drones, the AI forgot that linprog makes the goal as <em>small</em> as possible: the goal needs a minus sign, −30x − 40y. (b) 8 teams and 7 drones, 520 km², money 89, staff 54. If it gives 10 and 6, or 9 and 6, it rounded the answer of (a) instead of solving with whole numbers. In Google Sheets, 96 cells have a number, and the biggest is 520, at x = 8 and y = 7.</p>
+    <p><strong>At least 10 teams:</strong> 10 teams and 5 drones, <strong>500 km²</strong> (money 85, staff 60). The manager's rule costs <strong>20 km² a day</strong>. That is the client's choice to make, but now it has a price.</p>
+    <p><strong>How many staff:</strong> 46 staff, with 6 teams and 8 drones. Our tries: 50 yes, 25 no, 37 no, 43 no, 46 yes, 44 no, 45 no; 7 tries. If the AI rounds the middle up, its tries differ a little, but the answer must still be 46. The chart: 40 km² for every 2 staff up to 16, then 30 km² for every 5 staff up to 46, then 520 at 54, 530 at 65, 540 at 90, and flat after 90.</p>
+    <p><strong>For the manager</strong>, for example: "With 90 points and 60 staff, have 8 ranger teams and 7 drones: 520 km² a day, the most any whole-number plan can watch; money is the rule that limits us. Keeping at least 10 ranger teams, as you asked, gives 10 teams and 5 drones and costs 20 km² a day."</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">4</span>Break it</h2>
+  <p>A best plan is only as good as its rules. The AI does the solving, you find the reasons.</p>
+  <ol class="tasks">
+    <li><span class="tag">Every team</span> A rule left out. Ask the AI to solve the Mini Reserve without rule 2. How many more animals does it keep on paper? What happens in the story?</li>
+    <li><span class="tag">Every team</span> "Fewer than 10 teams". Ask for the Mini Reserve with "fewer than 10 teams". What changes?</li>
+    <li><span class="tag">Every team</span> A recount. The Big Waterhole has 32 animals, not 30. What is the best plan now, and how many animals does the old plan keep? Then try 31. What would you tell the manager?</li>
+    <li><span class="tag">Every team</span> One number changes. A ranger team watches 5% less: 28.5 km², not 30. With parts allowed, which corner is best now? And with whole numbers?</li>
+    <li><span class="tag">Extra</span> Round the answer of Test 2(a) in all four ways: 9 or 10 teams, 6 or 7 drones. Which break a rule? Is any of them the best whole-number plan?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried them</summary>
+    <p><strong>A rule left out.</strong> B, C, F: 70 animals, 7 more on paper, but no gate is guarded: the poachers walk in. Leaving out a rule always makes the answer look better. That is why you check every rule against the story.</p>
+    <p><strong>Fewer than 10.</strong> A, C, D, F: 9 teams, 61 animals, 2 fewer, with 1 team doing nothing. A small slip in the words, a different plan.</p>
+    <p><strong>A recount.</strong> With 32: A, B, C, 64 animals; the old plan, C, D, E, F, keeps 63, just 1 fewer. Only the River is in both plans. With 31: a tie at 63. Two animals change five of the six zones, but only one animal between the two plans, less than the counting error. Tell the manager <strong>both</strong> plans, and what would make you choose one: a recount, or something the model left out, such as which animals are rarer.</p>
+    <p><strong>One number changes.</strong> Parts allowed: the best corner jumps from (9.6, 6) to (6.8, 8): 513.8 km² against 513.6. The best plan changes a lot; the best area hardly at all. Whole numbers: 8 teams and 7 drones stays the best, 508 km². When two very different plans are almost as good, say so: the client may have a reason to prefer one.</p>
+    <p><strong>Rounding.</strong> 9 and 6: allowed, 510. 9 and 7: money 94, breaks the money rule. 10 and 6: money 92 and staff 62, breaks two rules. 10 and 7: breaks both. None gives 520: the best whole-number plan, 8 and 7, is not next to the corner.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">5</span>In winning papers</h2>
+  <p>Both papers answer the same problem, IMMC 2026 "Protecting Wildlife at Scale", about Etosha National Park, and both were Outstanding. They are free on the <a href="https://immchallenge.org/2026-results/">IMMC 2026 results page</a>. The page numbers are the ones printed on each page.</p>
+  <ul>
+    <li><strong>Junior Team A:</strong> Team 2026033, pages 10, 11 and 18.</li>
+    <li><strong>Junior Team B:</strong> Team 2026025, pages 14, 15, 18 and 19.</li>
+    <li><strong>Senior Team:</strong> Team 2026025's chain of models: the summary on page 1, and pages 11, 15, 19 and 20 for the numbers in section 6.</li>
+  </ul>
+  <ol class="tasks">
+    <li><span class="tag">Team · 6 min</span> Answer four questions about your paper. (1) What do they decide? (2) What is the goal? (3) What are the rules? (4) How do they find the best plan, and is it surely the best?</li>
+    <li><span class="tag">Writer · 1 min each</span> Tell the other teams your four answers, and the one question a judge would ask.</li>
+  </ol>
+  <details>
+    <summary>What I found: open after the reports</summary>
+    <p><strong>Team 2026033: greedy.</strong> They decide how many ranger squads, drones, AI cameras and volunteer teams, and where each goes on a grid over the park. The goal is one protection score, F, made from three scores: against poaching, against fire, and for the fence. The rules (page 10): a budget of 300 points, with a ranger squad costing 5, a drone 7, a volunteer team 2 and a camera 0.2; at most 16 drones; at most 3 cameras at a waterhole. The method (page 11): exact solvers would take too long, so they start with nothing and each time add the one thing that adds the most protection per point, until the money runs out: today's greedy, written in C++. Their plan (page 1): 39 squads, 9 drones, 59 cameras and 15 volunteer teams: 39 × 5 + 9 × 7 + 59 × 0.2 + 15 × 2 = 299.8 of the 300 points, with a score of 0.787. They say it themselves (page 18, weakness 3): greedy is "myopic" and may settle on a plan that is not the best, as our greedy did with 56 instead of 63. For staff (page 15), a binary search with the greedy inside finds the fewest staff on duty for a score of 0.7: 105 on a dry day, 290 on a wet night, so the wet night needs 1.92 times as many staff in all. A judge would ask: how far from the best is the greedy plan? Test it on a small park where every plan can be tried, as we did with the Mini Reserve.</p>
+    <p><strong>Team 2026025: MILP.</strong> They first make lists of possible patrol routes, drone flights and sensor sites: 24, 12 and 26 of them (page 33). Then they decide yes or no for each one. The goal: the most harm prevented over the park's grid squares. The rules (page 15): at most 10 patrol routes, 4 drone flights and 12 sensors, and limits on patrol and drone hours. More patrols watching the same square help less each time, so on page 14 they replace that curve with straight pieces; then everything is straight-line and yes or no, a <strong>MILP</strong>, and a solver finds the best plan for sure, out of about 10<sup>17</sup>. Staff (page 18): the plan needs 83 people on duty, 12 + 6 × 10 + 2 × 4 + 3; at about 3.5 people for each job kept going around the clock, that is 291 staff, just under the park's 295. Page 19: protection levels off near 167 on duty, "about 585 payroll staff". But the summary on page 1 says 595; 167 × 3.5 = 584.5, so page 19 is right. A judge would ask: the solver finds the best plan for the straight-piece version; how close is that to the real curve? And every number in the summary must match the results.</p>
+    <p>Same problem, two methods: 2026033 used greedy because its score is not a straight-line formula; 2026025 made its model straight-line so that a solver could find the best for sure. Both say what they decide, the goal, the rules, and why that method.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">6</span>One problem, six models</h2>
+  <p>Winning paper 2026025 used all six workshops, one after the other. Each model passes a number on to the next.</p>
+  <ol>
+    <li><strong>Workshop 1, scoring:</strong> maps of value and threat, each scaled from 0 to 1; four threats weighted 0.40, 0.35, 0.15 and 0.10.</li>
+    <li><strong>Workshop 3, graphs:</strong> roads weighted by travel time; half the park's squares can be reached within 1.94 hours.</li>
+    <li><strong>Workshop 2, curves:</strong> a logistic S-curve turns the travel time into the chance of stopping the harm in time.</li>
+    <li><strong>Workshop 6, the best plan:</strong> a MILP picks the patrol routes, drone flights and sensors.</li>
+    <li><strong>Workshop 4, change over time:</strong> if the plan is never changed, protection falls from 0.135 to 0.064 in 8 periods, so the plan must be run again.</li>
+    <li><strong>Workshop 5, chance:</strong> random changes to the inputs: 9 runs in 10 give protection between 0.120 and 0.134.</li>
+  </ol>
+  <ol class="tasks">
+    <li><span class="tag">Team · 5 min</span> Take one problem. Which model cards, in which order? Draw the arrows, and write on each arrow the number it passes on. (A) Where should Hong Kong put three new ambulance depots? (B) How should our school spend $200,000 to cut its electricity bill?</li>
+  </ol>
+  <details>
+    <summary>One answer: open after you have drawn yours</summary>
+    <p><strong>(A)</strong> Forecast the calls in each district (Workshop 2) → travel times on the roads (Workshop 3) → choose the 3 sites, with the shortest time to the farthest call (Workshop 6) → test the plan with calls at random times (Workshop 5). <strong>(B)</strong> Score the ideas: solar panels, new lights, air-conditioners (Workshop 1) → forecast the electricity use (Workshop 2) → the savings year by year, as the panels age (Workshop 4) → the best mix for $200,000 (Workshop 6). Other orders can be right too, if every arrow passes on a number the next model needs.</p>
+  </details>
+
+  <h2 class="wy-section-title"><span class="num">7</span>Your Model Card</h2>
+  <p>Fill in Model Card 6 on its own, in your own words. Use the template on the <a href="models.html">Model Cards page</a>.</p>
+  <ol class="tasks">
+    <li><span class="tag">Alone · 4 min</span> Fill in Model Card 6: Optimisation, the best plan. When to use it, the three parts, the AI test, two strengths, two weak points, one winning paper.</li>
+    <li><span class="tag">Exit slip · 1 min</span> On a slip, alone: (1) the three parts of every best-plan problem; (2) why might "the best plan" not be the only plan to give the client?</li>
+  </ol>
+  <p>Six cards: your model handbook. Take it to every competition.</p>
+
+  <h2 class="wy-section-title"><span class="num">8</span>Senior Team: go further</h2>
+  <p>About 20 minutes more, with the AI writing the code and you doing the checking. Use Google Colab.</p>
+  <ol class="tasks">
+    <li><span class="tag">What is one more worth?</span> Solve Test 2(a) with <code>scipy.optimize.linprog</code> and print <code>res.ineqlin.marginals</code>. Then solve it again with 61 staff, and again with 91 points. By how much does the best area go up each time? Check one of them by solving the two equations of the corner by hand.</li>
+    <li><span class="tag">Each one helps less</span> One drone over a square spots a poacher with chance 0.3. With n drones over the same square, each looking on its own, the chance that at least one spots the poacher is 1 − 0.7<sup>n</sup>. Work it out for n = 1 to 5, and how much each extra drone adds. Then read page 14 of 2026025: why did the team replace this kind of curve with straight pieces?</li>
+    <li><span class="tag">Yes or no</span> Write the Mini Reserve with yes-or-no letters: a = 1 if zone A is guarded, 0 if not, and so on. Goal: 7a + 30b + 25c + 14d + 9e + 15f. Rules: a + 6b + 3c + 4d + 2e + f ≤ 10, and a + e ≥ 1. Solve it with <code>scipy.optimize.milp</code>. Then ask the AI for 30 made-up zones, with a seed, and compare the solver, greedy, and trying every plan: how long would trying all 2<sup>30</sup> plans take?</li>
+    <li><span class="tag">A real problem</span> Read requirement 3 of the IMMC 2026 problem, "Protecting Wildlife at Scale", free on the <a href="https://immchallenge.org/2026-results/">results page</a>: "estimate the number of human personnel required to maintain your chosen level of protection". In one paragraph: how would today's staff curve and binary search answer it, and what would you add?</li>
+  </ol>
+  <details>
+    <summary>My figures: open when you have tried all four</summary>
+    <p><strong>What is one more worth?</strong> The marginals are −5.6 for money and −0.4 for staff (minus signs because linprog makes −area as small as possible). With 61 staff the corner moves to (9.88, 5.8): 528.4 km², <strong>0.4 more</strong>. With 91 points it moves to (9.52, 6.2): 533.6, <strong>5.6 more</strong>. By hand, at the corner y = (money − staff) ÷ 5 and x = (7 × staff − 2 × money) ÷ 25, so the area is 0.4 × staff + 5.6 × money. With 60 staff, one more point of money is worth 14 more people. These numbers hold only while the same two rules are full. Papers call them <strong>shadow prices</strong>.</p>
+    <p><strong>Each one helps less.</strong> 1 − 0.7<sup>n</sup>: 0.3, 0.51, 0.657, 0.760, 0.832. Each extra drone adds 0.3, 0.21, 0.147, 0.103, 0.072: each one 70% of the one before. A curve like this is not a straight line, so a MILP solver cannot use it as it is. 2026025 put straight pieces along it, each less steep than the one before; then the solver can find the best plan for sure, and the pieces keep "each one helps less".</p>
+    <p><strong>Yes or no.</strong> The solver gives c = d = e = f = 1 and a = b = 0: 63 animals, as before. For 30 made-up zones, the solver takes well under a second. Trying all 2<sup>30</sup> = 1,073,741,824 plans at a million a second takes about 18 minutes; with 60 zones, about 37,000 years. In our 100 tests with made-up zones (up to 6 teams and 30 animals each, 40 teams), greedy found the best plan 45 times and was never more than 3% short; yours will differ. Close, but a judge will ask how close, and a solver answers that.</p>
+    <p><strong>A real problem.</strong> For example: choose a level of protection with the client; then, for each number of staff, find the best plan and its protection: the staff curve. A binary search on the curve finds the fewest staff for the level. Add the hours: people on duty are not the staff on the payroll (2026025 used 3.5 for each job kept going around the clock); and check the answer against the park's 295 staff. Then a sensitivity test: how does the answer change in the wet season, or at night? 2026033 found 1.92 times as many staff for a wet night.</p>
+  </details>
+
+  <div class="tile">
+    <span class="label">The best plan in one box</span>
+    <p><strong>Use it when</strong> you choose something and something limits you: best, most, least, cheapest, fewest, with only $5,000, how many do we need.</p>
+    <p><strong>Steps:</strong> decide (the letters); the goal (one number, as big or as small as possible); the rules (every limit, with ≤ or ≥); test on a small example; choose a method: try every plan, greedy, linear programming, or integer programming with a solver; check the best plan against every rule; change the numbers; answer the client.</p>
+    <p><strong>With AI:</strong> test it on the Mini Reserve and on rangers and drones first; ask it to show where each rule is in the code; check its best plan against every rule by hand; never round a part-number answer, solve with whole numbers.</p>
+    <p><strong>Weak points:</strong> a rule left out makes the answer look better than it is; "at most" and "fewer than" give different plans; greedy is quick but may miss the best; the best plan can jump when one number changes a little, even when the best area hardly changes.</p>
+    <p><strong>What a judge wants:</strong> the three parts written clearly; a reason for every rule and every number; why that method, and whether it gives the best for sure; a check of the best plan against every rule; what happens when the numbers change; and an answer in the client's words, with the plans that are almost as good.</p>
+  </div>
+
+  <p class="note">Model Workshop 6 of 6, the last one. Six models: scoring, curves, graphs, change over time, chance and the best plan. In a competition, start from the client's question, choose the cards, and chain them, as Team 2026025 did. <a href="models.html">Your six Model Cards</a> are your handbook.</p>
+</main>
+
+<footer class="site"><div class="wrap"><span>Wah Yan College, Hong Kong · Maths Team</span><span>Model Workshop 6</span></div></footer>
+</body>
+</html>
